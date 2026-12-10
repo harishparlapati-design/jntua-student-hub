@@ -152,7 +152,9 @@ body.theme-night .top-theme{background:#fff!important;color:#111827!important;bo
 .top-theme:active .theme-icon{transform:rotate(25deg) scale(.88)}
 body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#405777}
 
-\n.profile-menu{position:fixed;right:14px;top:76px;z-index:1000;width:min(440px,calc(100vw - 24px));max-height:82vh;overflow:auto;padding:16px;border:1px solid #dce3ee;border-radius:18px;background:#fff;color:#172033;box-shadow:0 18px 55px rgba(16,24,40,.2)}.profile-menu[hidden]{display:none}.profile-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.profile-menu .card{box-shadow:none}.profile-menu .field input,.profile-menu .field select{background:#fff;color:#172033}.profile-menu .sub{color:#667085}.result-link{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.result-link a{font-weight:650}.result-meta{font-size:12px;color:var(--muted)}.result-empty{padding:18px;color:var(--muted);text-align:center}.result-semester{min-height:46px}.top-actions{position:relative}\n</style>
+
+.profile-menu{position:fixed;right:14px;top:76px;z-index:1000;width:min(440px,calc(100vw - 24px));max-height:82vh;overflow:auto;padding:16px;border:1px solid #dce3ee;border-radius:18px;background:#fff;color:#172033;box-shadow:0 18px 55px rgba(16,24,40,.2)}.profile-menu[hidden]{display:none}.profile-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.profile-menu .card{box-shadow:none}.profile-menu .field input,.profile-menu .field select{background:#fff;color:#172033}.profile-menu .sub{color:#667085}.result-link{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.result-link a{font-weight:650}.result-meta{font-size:12px;color:var(--muted)}.result-empty{padding:18px;color:var(--muted);text-align:center}.result-semester{min-height:46px}.top-actions{position:relative}
+</style>
 
 </head>
 
@@ -164,7 +166,8 @@ body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#40577
 
 
 
-<div class="stats" hidden><div id="statCgpa"></div><div id="statSemesters"></div><div id="statBacklogs"></div></div>\n<div class="layout"><aside class="nav"><button class="active" data-page="sgpa">∑ SGPA Calculator</button><button data-page="cgpa">◈ CGPA Calculator</button><button data-page="results">▤ Results</button><button data-page="guide">▣ Regulations</button><button data-page="papers">▤ Previous Papers</button></aside>
+<div class="stats" hidden><div id="statCgpa"></div><div id="statSemesters"></div><div id="statBacklogs"></div></div>
+<div class="layout"><aside class="nav"><button class="active" data-page="sgpa">∑ SGPA Calculator</button><button data-page="cgpa">◈ CGPA Calculator</button><button data-page="results">▤ Results</button><button data-page="guide">▣ Regulations</button><button data-page="papers">▤ Previous Papers</button></aside>
 
 <main class="content">
 
@@ -190,7 +193,9 @@ body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#40577
 
 <section class="page" id="page-backlogs" hidden><div class="card"><h3>Backlog tracker</h3><p class="sub">Track subjects yourself. This list does not automatically change official SGPA/CGPA.</p><div class="fields"><div class="field"><label>Subject name or code</label><input id="backlogName" placeholder="e.g. Engineering Mathematics"></div><div class="field"><label>Semester</label><select id="backlogSem"><option>1-1</option><option>1-2</option><option>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option><option>4-1</option><option>4-2</option></select></div></div><div class="actions"><button class="btn" id="addBacklog">＋ Add backlog</button></div><div id="backlogList" class="empty" style="margin-top:10px">No backlogs recorded.</div></div></section>
 
-<section class="page" id="page-results"><div class="card"><h3>Official Examination Results</h3><p class="sub">Choose regulation and semester to find the latest JNTUACEP result application links. Links open on the official university portal.</p><div id="resultsStatus" class="notice" role="status">Loading official results…</div><div id="resultsRegulations" class="reg-list"><button class="reg-chip" data-result-reg="R20">R20</button><button class="reg-chip" data-result-reg="R23">R23</button></div><div id="resultsSemesters" class="v4-semester-grid" hidden></div><div id="resultsList"></div><p class="sub"><a href="https://jntuacep.ac.in/results/" target="_blank" rel="noopener">View the complete official results portal ↗</a></p></div></section>\n\n<section class="page" id="page-guide">
+<section class="page" id="page-results"><div class="card"><h3>Official Examination Results</h3><p class="sub">Choose regulation and semester to find the latest JNTUACEP result application links. Links open on the official university portal.</p><div id="resultsStatus" class="notice" role="status">Loading official results…</div><div id="resultsRegulations" class="reg-list"><button class="reg-chip" data-result-reg="R20">R20</button><button class="reg-chip" data-result-reg="R23">R23</button></div><div id="resultsSemesters" class="v4-semester-grid" hidden></div><div id="resultsList"></div><p class="sub"><a href="https://jntuacep.ac.in/results/" target="_blank" rel="noopener">View the complete official results portal ↗</a></p></div></section>
+
+<section class="page" id="page-guide">
 
 <div class="card"><h3>Available Regulations</h3>
 
@@ -274,7 +279,8 @@ body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#40577
  </div>
 </div>
 
-<div class="footer">JNTUA Student Hub · Independent student project · Free to use</div></div>\n<div class="profile-menu" id="profileMenu" hidden><div class="profile-menu-head"><strong>Student profile</strong><button class="btn secondary mini" id="closeProfile">Close</button></div><div id="profileGoogleSlot"></div><section id="studentProfileForm"><p class="sub">Your student details are managed here. These details are stored in this browser until cloud profile support is configured.</p><div class="fields"><div class="field"><label>Full name</label><input id="studentFullName" autocomplete="name"></div><div class="field"><label>Roll number</label><input id="studentRollNumber" autocomplete="off"></div><div class="field"><label>Branch</label><select id="studentBranch"><option value="">Select branch</option><option>CE</option><option>EEE</option><option>ECE</option><option>ME</option><option>CSE</option></select></div><div class="field"><label>Regulation</label><select id="studentRegulation"><option value="">Select regulation</option><option>R20</option><option>R23</option></select></div><div class="field"><label>Admission year</label><input id="studentAdmissionYear" inputmode="numeric" maxlength="4"></div></div><div class="actions"><button class="btn" id="saveStudentProfile">Save student details</button><button class="btn secondary" data-page="history" id="profileHistory">Academic history</button></div><p class="sub" id="profileSaveStatus" aria-live="polite"></p></section></div>
+<div class="footer">JNTUA Student Hub · Independent student project · Free to use</div></div>
+<div class="profile-menu" id="profileMenu" hidden><div class="profile-menu-head"><strong>Student profile</strong><button class="btn secondary mini" id="closeProfile">Close</button></div><div id="profileGoogleSlot"></div><section id="studentProfileForm"><p class="sub">Your student details are managed here. These details are stored in this browser until cloud profile support is configured.</p><div class="fields"><div class="field"><label>Full name</label><input id="studentFullName" autocomplete="name"></div><div class="field"><label>Roll number</label><input id="studentRollNumber" autocomplete="off"></div><div class="field"><label>Branch</label><select id="studentBranch"><option value="">Select branch</option><option>CE</option><option>EEE</option><option>ECE</option><option>ME</option><option>CSE</option></select></div><div class="field"><label>Regulation</label><select id="studentRegulation"><option value="">Select regulation</option><option>R20</option><option>R23</option></select></div><div class="field"><label>Admission year</label><input id="studentAdmissionYear" inputmode="numeric" maxlength="4"></div></div><div class="actions"><button class="btn" id="saveStudentProfile">Save student details</button><button class="btn secondary" data-page="history" id="profileHistory">Academic history</button></div><p class="sub" id="profileSaveStatus" aria-live="polite"></p></section></div>
 
 <div hidden>
 <input id="attemptS" value=""><select id="adminCollege"></select>
@@ -438,7 +444,8 @@ update();
 <script src="./papers.js"></script>
 <script src="./regulation-wizard-v4.js"></script>
 
-<script src="./student-sync.js"></script>\n<script src="./results.js"></script>
+<script src="./student-sync.js"></script>
+<script src="./results.js"></script>
 
 <script>
 (()=>{const $=id=>document.getElementById(id);const menu=$('profileMenu'),profile=$('profileButton'),googleCard=$('googleCard'),slot=$('profileGoogleSlot');
