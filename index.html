@@ -251,8 +251,8 @@ body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#40577
    <button type="button" class="btn secondary" id="closeRegWizard">Close</button>
   </div>
   <div class="wizard-grid">
-   <div class="field"><label>Regulation code</label><input id="v4RegCode" placeholder="R26"></div>
-   <div class="field"><label>Start year</label><input id="v4StartYear" type="number" placeholder="2026"></div>
+   <div class="field"><label>Regulation code</label><input id="v4RegCode" placeholder="R20 or R23"></div>
+   <div class="field"><label>Start year</label><input id="v4StartYear" type="number" placeholder="2020 or 2023"></div>
    <div class="field"><label>Branch</label><select id="v4Branch"><option value="">Select branch</option></select></div>
   </div>
   <select id="v4Semester" hidden aria-hidden="true"><option value="">Select semester</option></select>
@@ -262,7 +262,7 @@ body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#40577
   </section>
   <section id="v4Editor" hidden>
    <h3 id="v4EditorTitle">Subjects</h3>
-   <div class="tablewrap" style="margin-top:12px"><table class="subject-editor"><thead><tr><th>Subject name</th><th>Credits</th><th>Edit</th></tr></thead><tbody id="v4SubjectRows"></tbody></table></div>
+   <div class="tablewrap" style="margin-top:12px"><table class="subject-editor"><thead><tr><th>Subject code (optional)</th><th>Subject name</th><th>Credits</th><th>Edit</th></tr></thead><tbody id="v4SubjectRows"></tbody></table></div>
    <div class="wizard-actions">
     <button type="button" class="btn secondary" id="v4AddRow">＋ Add subjects</button>
     <button type="button" class="btn secondary" id="v4Back">Back</button>
