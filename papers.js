@@ -2,7 +2,6 @@
   const $ = id => document.getElementById(id);
   let supabase = null, currentUser = null;
   const status = (id,msg) => { const el=$(id); if(el)el.textContent=msg; };
-  const getLabel=(id)=>$(id)?.selectedOptions?.[0]?.textContent||"";
   function initialize(client){
     if(supabase)return;supabase=client;
     supabase.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;});
@@ -29,17 +28,24 @@
   async function upload(){
     try{
       if(!supabase)throw new Error("Supabase is still loading.");
+      // Revalidate the session at the point of upload; cached auth state can be stale
+      // immediately after page load, sign-out, or token refresh.
+      const {data:authData,error:authError}=await supabase.auth.getUser();
+      if(authError)throw authError;
+      currentUser=authData?.user||null;
+      if(!currentUser)throw new Error("Sign in with Google before uploading a question paper.");
       const file=$("paperFile")?.files?.[0];if(!file)throw new Error("Choose a question paper first.");
+      if(file.size<=0)throw new Error("The selected file is empty.");
       if(file.size>50*1024*1024)throw new Error("Maximum file size is 50 MB.");
       if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Only PDF, JPG, PNG and WEBP files are allowed.");
       const s=await selected(), subject=$("paperSubject").value;
       if(!subject)throw new Error("Choose a subject before uploading.");
       if(!s.subjects.some(x=>x.subject_name===subject))throw new Error("This subject is not in the published catalogue.");
       status("paperUploadStatus","Uploading paper…");
-      const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),folder=currentUser?currentUser.id:"public-inbox",path=`${folder}/${Date.now()}_${safe}`;
+      const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=`${currentUser.id}/${crypto.randomUUID()}_${safe}`;
       const {error:up}=await supabase.storage.from("question-papers").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(up)throw up;
       const {data:sub}=await supabase.from("academic_subjects").select("id,subject_code").eq("regulation_id",$("paperReg").value).eq("branch_id",$("paperBranch").value).eq("semester_id",$("paperSem").value).eq("subject_name",subject).single();
-      const {error:ins}=await supabase.from("question_papers").insert({regulation:s.regulation,semester:s.semester,branch:s.branch,subject_name:subject,subject_code:sub?.subject_code||null,file_name:file.name,file_path:path,file_type:file.type,uploaded_by:currentUser?.id||null});
+      const {error:ins}=await supabase.from("question_papers").insert({regulation:s.regulation,semester:s.semester,branch:s.branch,subject_name:subject,subject_code:sub?.subject_code||null,file_name:file.name,file_path:path,file_type:file.type,uploaded_by:currentUser.id});
       if(ins){await supabase.storage.from("question-papers").remove([path]);throw ins;}
       status("paperUploadStatus","Paper uploaded successfully.");$("paperFile").value="";await searchPapers();
     }catch(e){status("paperUploadStatus","Upload failed: "+e.message);}
