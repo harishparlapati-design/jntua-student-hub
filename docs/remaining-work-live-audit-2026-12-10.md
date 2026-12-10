@@ -68,3 +68,24 @@ No guessed curriculum rows were inserted. The correct next step is to obtain rea
 3. Test installed PWA cache refresh and navigation on Android and desktop.
 4. Obtain the remaining official branch-specific PDFs and complete the 47 empty catalogue groups without inferring missing course titles.
 5. Enable leaked-password protection in Supabase Auth dashboard and re-run the security advisor.
+
+## Additional official-source sweep and Results fix
+
+A second sweep checked every branch's official syllabus index and followed the linked R20/R23 documents. The official index pages link the following R20 course-structure PDFs:
+- Civil: `Civil_R20_Full_Course_Structure_Syllabus.pdf`
+- EEE: `EEE_R20_Full_Course_Structure_Syllabus[1].pdf`
+- ECE: `ECE_R20_Full_Course_Structure_Syllabus.pdf`
+- Mechanical: `Mech_R20_Full_Course_Structure_Syllabus[1].pdf`
+- CSE: `cse_syllabus_full.pdf`
+
+The automated PDF reader returned inaccessible responses for those files in this environment, even though the links are present on the official pages. This is why the missing R20 rows were not inferred from other branches.
+
+For R23, the official CSE page exposes a branch course-structure PDF. Search indexing also exposed files with the same CSE document title/content under the EEE and Mechanical directory paths. Those copies are not valid proof of EEE or Mechanical curricula. The R23 CSE structure itself contains blank branch-specific subject titles in later semesters. Therefore it cannot safely fill all missing branch/semester groups. The EEE R23 syllabus PDF is a first-year syllabus document, not a complete branch course structure.
+
+The official Results Portal was freshly indexed on 10 December 2026 and lists recent November 2026 R23 results. A code review found a real parser issue: a single official link covering I, II, III and IV B.Tech was being deduplicated to only one semester. Fixed in commit `0c88b494115e080d22240e7258bfbd7e806375ac` by deduplicating on regulation + semester + URL. A Node regression check confirmed all four semester entries are retained.
+
+## Updated blockers
+
+- The 47 empty catalogue groups remain blocked on readable, branch-specific official course structures. Do not substitute another college's syllabus, another branch's course structure, or search snippets with blank titles.
+- The leaked-password protection warning remains an Auth dashboard setting; the connected Supabase project tools expose database and project operations but no Auth password-protection configuration action.
+- Real Google OAuth browser testing and installed-PWA device testing require an interactive browser/device session. These were not simulated or represented as complete.
