@@ -174,7 +174,7 @@
       const { data: authData, error: authError } = await client.auth.getUser();
       if (authError) throw authError;
       const user = authData?.user;
-      if (!user) throw new Error("Please sign in with Google before publishing. Your contributor identity is attached automatically.");
+      if (!user || user.is_anonymous || !(user.app_metadata?.provider === "google" || user.app_metadata?.providers?.includes("google"))) throw new Error("A Google-authenticated account is required to publish. Your contributor identity is attached automatically.");
 
       const payload=[];
       for(const group of batch){
