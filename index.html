@@ -175,7 +175,7 @@ body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#40577
 <div id="googleProfile" style="display:none;align-items:center;gap:12px;margin:10px 0 14px"><img id="googlePhoto" alt="Google profile photo" style="width:54px;height:54px;border-radius:50%;object-fit:cover;display:none"><div><strong id="googleName"></strong><p class="sub" id="googleEmail" style="margin:4px 0 0"></p></div></div>
 <p class="sub" id="googleIntro">Sign in securely with your Google account to access your JNTUA Student Hub. Keep your academic journey organized in one place.</p>
 <p id="googleStatus" class="sub">Not signed in.</p>
-<div class="actions"><button class="btn" id="googleConnect">Sign in with Google</button><button class="btn secondary" id="googleSignOut" style="display:none">Sign out</button><button class="btn secondary" id="driveSave" hidden disabled>Back up to my Drive</button><button class="btn secondary" id="driveRestore" hidden disabled>Restore from my Drive</button></div>
+<div class="actions"><button class="btn" id="googleConnect">Sign in with Google</button><button class="btn secondary" id="googleSignOut" style="display:none">Sign out</button></div>
 <p class="sub" id="googlePrivacy">Your Google account is used for sign-in. Never enter your Google password into this website.</p></div>
 
 <div class="card" style="border:1px solid rgba(93,224,193,.28);background:linear-gradient(120deg,rgba(35,100,91,.15),rgba(18,26,45,.96))"><h3>Previous Question Papers (PQP) 📚</h3><p class="sub">Find and access previous question papers for your JNTUA B.Tech subjects.</p><div class="actions"><button class="btn" data-go="papers">Open Previous Papers →</button></div></div>
@@ -241,7 +241,7 @@ body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#40577
 
 <p class="sub" id="paperUploadStatus" aria-live="polite"></p><div id="paperResults"></div>
 
-<div style="display:none"><input id="paperEmail"><input id="paperPassword"><button id="paperSignUp"></button><button id="paperSignIn"></button><button id="paperSignOut"></button><span id="paperAuthStatus"></span></div>
+
 
 </div></section></main>
 <div class="modal-backdrop" id="regWizard" aria-modal="true" role="dialog" aria-labelledby="regWizardTitle">
@@ -292,11 +292,24 @@ function show(name){document.querySelectorAll('.page').forEach(p=>p.classList.to
 
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>show(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 
-function addSubject(n='',c='',g=''){let tr=document.createElement('tr');const gradeOptions=[['10','A+ (Outstanding) — 10 points'],['9','A (Excellent) — 9 points'],['8','B (Very Good) — 8 points'],['7','C (Good) — 7 points'],['6','D (Fair) — 6 points'],['5','E (Satisfactory) — 5 points'],['0','F (Fail) — 0 points'],['0','Ab (Absent) — 0 points'],['0','MP (Malpractice) — 0 points']];tr.innerHTML='<td><textarea aria-label="Subject name" placeholder="Subject name" rows="1">'+esc(n)+'</textarea></td><td><input aria-label="Credits" type="number" min=".1" max="30" step=".5" placeholder="e.g. 3 or 4" value="'+c+'"></td><td><select aria-label="Letter grade">'+gradeOptions.map(([v,label])=>'<option value="'+v+'" '+(String(g)===v?'selected':'')+'>'+label+'</option>').join('')+'</select></td><td><button class="btn danger mini" aria-label="Remove subject">×</button></td>';if(g==='')tr.querySelector('select').selectedIndex=-1;tr.querySelector('button').onclick=()=>tr.remove();$('subjects').appendChild(tr)}
+const GRADE_POINTS={A_PLUS:10,A:9,B:8,C:7,D:6,E:5,F:0,AB:0,MP:0};
+function normalizeGrade(g){
+  const value=String(g??'').trim().toUpperCase();
+  if(Object.prototype.hasOwnProperty.call(GRADE_POINTS,value))return value;
+  const legacy={'10':'A_PLUS','9':'A','8':'B','7':'C','6':'D','5':'E','0':'F'};
+  return legacy[value]||'';
+}
+function addSubject(n='',c='',g='',obtained=''){
+  let tr=document.createElement('tr');
+  const gradeOptions=[['A_PLUS','A+ (Outstanding) — 10 points'],['A','A (Excellent) — 9 points'],['B','B (Very Good) — 8 points'],['C','C (Good) — 7 points'],['D','D (Fair) — 6 points'],['E','E (Satisfactory) — 5 points'],['F','F (Fail) — 0 points'],['AB','Ab (Absent) — 0 points'],['MP','MP (Malpractice) — 0 points']];
+  const selected=normalizeGrade(g);
+  tr.innerHTML='<td><textarea aria-label="Subject name" placeholder="Subject name" rows="1">'+esc(n)+'</textarea></td><td><input aria-label="Credits" type="number" min=".1" max="30" step=".5" placeholder="e.g. 3 or 4" value="'+c+'"></td><td><select aria-label="Letter grade"><option value="">Select grade</option>'+gradeOptions.map(([v,label])=>'<option value="'+v+'" '+(selected===v?'selected':'')+'>'+label+'</option>').join('')+'</select></td><td><button class="btn danger mini" aria-label="Remove subject">×</button></td>';
+  tr.querySelector('button').onclick=()=>tr.remove();$('subjects').appendChild(tr);
+}
 
 $('addSubject').onclick=()=>addSubject();
 
-$('calcSgpa').onclick=()=>{let rows=[...$('subjects').querySelectorAll('tr')].map(tr=>{let nameField=tr.querySelector('[aria-label="Subject name"]'),creditField=tr.querySelector('[aria-label="Credits"]');return{name:nameField.value.trim(),credits:Number(creditField.value),grade:tr.querySelector('select').value===''?NaN:Number(tr.querySelector('select').value)}}).filter(x=>x.name||x.credits||Number.isFinite(x.grade));if(!rows.length||rows.some(x=>!x.name||!Number.isFinite(x.credits)||x.credits<=0||!Number.isFinite(x.grade)||x.grade<0||x.grade>10)){alert('Enter a subject name, credits greater than 0, and select a letter grade for every used row.');return}let credits=rows.reduce((s,x)=>s+x.credits,0),points=rows.reduce((s,x)=>s+x.credits*x.grade,0);last={regulation:$('regS').value,semester:$('semS').value,branch:$('branchS').value,label:$('attemptS').value,credits,sgpa:Number((points/credits).toFixed(2)),subjects:rows,createdAt:new Date().toISOString()};last.id=Date.now().toString()+'-'+Math.random().toString(36).slice(2,8);attempts.push({...last});write('jsh_history',attempts);const existing=semesters.findIndex(s=>s.regulation===last.regulation&&s.semester===last.semester&&s.branch===last.branch);if(existing>=0){semesters[existing]={...last,id:semesters[existing].id}}else{semesters.push({...last})}write('jsh_semesters',semesters);window.dispatchEvent(new Event('jsh-sgpa-calculated'));$('sgpaValue').textContent=(points/credits).toFixed(2);$('sgpaDetails').textContent='Weighted points '+points.toFixed(2)+' ÷ '+credits+' total credits · Automatically saved and added to CGPA';$('sgpaResult').style.display='block';update();$('saveSemester').textContent='View CGPA semester list →';$('saveSemester').onclick=()=>show('cgpa')};
+$('calcSgpa').onclick=()=>{let rows=[...$('subjects').querySelectorAll('tr')].map(tr=>{let nameField=tr.querySelector('[aria-label="Subject name"]'),creditField=tr.querySelector('[aria-label="Credits"]');return{name:nameField.value.trim(),credits:Number(creditField.value),grade:tr.querySelector('select').value===''?NaN:(GRADE_POINTS[tr.querySelector('select').value]??NaN),letterGrade:tr.querySelector('select').value}}).filter(x=>x.name||x.credits||Number.isFinite(x.grade));if(!rows.length||rows.some(x=>!x.name||!Number.isFinite(x.credits)||x.credits<=0||!Number.isFinite(x.grade)||x.grade<0||x.grade>10)){alert('Enter a subject name, credits greater than 0, and select a letter grade for every used row.');return}let credits=rows.reduce((s,x)=>s+x.credits,0),points=rows.reduce((s,x)=>s+x.credits*x.grade,0);last={regulation:$('regS').value,semester:$('semS').value,branch:$('branchS').value,label:$('attemptS').value,credits,sgpa:Number((points/credits).toFixed(2)),subjects:rows,createdAt:new Date().toISOString()};last.id=Date.now().toString()+'-'+Math.random().toString(36).slice(2,8);attempts.push({...last});write('jsh_history',attempts);const existing=semesters.findIndex(s=>s.regulation===last.regulation&&s.semester===last.semester&&s.branch===last.branch);if(existing>=0){semesters[existing]={...last,id:semesters[existing].id}}else{semesters.push({...last})}write('jsh_semesters',semesters);window.dispatchEvent(new Event('jsh-sgpa-calculated'));$('sgpaValue').textContent=(points/credits).toFixed(2);$('sgpaDetails').textContent='Weighted points '+points.toFixed(2)+' ÷ '+credits+' total credits · Automatically saved and added to CGPA';$('sgpaResult').style.display='block';update();$('saveSemester').textContent='View CGPA semester list →';$('saveSemester').onclick=()=>show('cgpa')};
 
 $('saveSemester').onclick=()=>show('cgpa');
 
