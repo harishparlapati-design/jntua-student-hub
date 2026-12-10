@@ -154,6 +154,34 @@ body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#40577
 
 
 .profile-menu{position:fixed;right:14px;top:76px;z-index:1000;width:min(440px,calc(100vw - 24px));max-height:82vh;overflow:auto;padding:16px;border:1px solid #dce3ee;border-radius:18px;background:#fff;color:#172033;box-shadow:0 18px 55px rgba(16,24,40,.2)}.profile-menu[hidden]{display:none}.profile-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.profile-menu .card{box-shadow:none}.profile-menu .field input,.profile-menu .field select{background:#fff;color:#172033}.profile-menu .sub{color:#667085}.result-link{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.result-link a{font-weight:650}.result-meta{font-size:12px;color:var(--muted)}.result-empty{padding:18px;color:var(--muted);text-align:center}.result-semester{min-height:46px}.top-actions{position:relative}
+
+/* Lightweight CSS-only dancing robot inspired by Aradhya-B/Dancing-Robot. */
+body:before{content:"";position:fixed;inset:-18%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 18% 20%,rgba(49,94,251,.08),transparent 36%),radial-gradient(ellipse at 82% 72%,rgba(15,157,128,.08),transparent 38%);animation:jsh-atmosphere 22s ease-in-out infinite alternate}
+@keyframes jsh-atmosphere{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1%,1%,0) scale(1.04)}}
+.hub-robot-wrap{position:fixed;right:10px;bottom:8px;width:84px;height:145px;z-index:40;pointer-events:none;overflow:visible;opacity:.72}
+.hub-robot{position:absolute;right:0;bottom:0;width:300px;height:550px;transform:scale(.27);transform-origin:bottom right}
+.hub-robot-head,.hub-robot-arm,.hub-robot-torso,.hub-robot-leg{background:#5f93e8;display:block}
+.hub-robot-head{width:200px;height:150px;margin:0 auto 10px;border-radius:200px 200px 0 0;position:relative;animation:hub-bob 1.25s ease-in-out infinite}
+.hub-robot-eyes{position:absolute;inset:0}
+.hub-robot-eyes i{position:absolute;top:80px;width:20px;height:20px;border-radius:50%;background:#fff}
+.hub-robot-eyes i:first-child{left:40px}.hub-robot-eyes i:last-child{right:40px}
+.hub-robot-upper{margin:0 auto;width:300px;height:150px;display:flex;justify-content:center;align-items:flex-start}
+.hub-robot-arm{width:40px;height:125px;border-radius:100px;transform-origin:50% 12px}
+.hub-robot-arm.left{margin-right:10px;animation:hub-left-dance 1.1s ease-in-out infinite alternate}
+.hub-robot-arm.right{margin-left:10px;animation:hub-right-dance 1.1s ease-in-out infinite alternate}
+.hub-robot-torso{width:200px;height:200px;border-radius:0 0 50px 50px}
+.hub-robot-lower{width:200px;height:200px;margin:0 auto;position:relative}
+.hub-robot-leg{position:absolute;top:0;width:40px;height:120px;border-radius:0 0 100px 100px;transform-origin:50% 0}
+.hub-robot-leg.left{left:45px;animation:hub-leg-left .72s ease-in-out infinite alternate}
+.hub-robot-leg.right{right:45px;animation:hub-leg-right .72s ease-in-out infinite alternate}
+@keyframes hub-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+@keyframes hub-left-dance{from{transform:rotate(24deg)}to{transform:rotate(-42deg)}}
+@keyframes hub-right-dance{from{transform:rotate(-24deg)}to{transform:rotate(42deg)}}
+@keyframes hub-leg-left{from{transform:rotate(-12deg)}to{transform:rotate(16deg)}}
+@keyframes hub-leg-right{from{transform:rotate(14deg)}to{transform:rotate(-16deg)}}
+@media(max-width:520px){.hub-robot-wrap{right:4px;bottom:4px;transform:scale(.78);transform-origin:bottom right;opacity:.48}}
+@media(prefers-reduced-motion:reduce){body:before,.hub-robot-head,.hub-robot-arm,.hub-robot-leg{animation:none!important}}
+
 </style>
 
 </head>
@@ -280,7 +308,8 @@ body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#40577
 </div>
 
 <div class="footer">JNTUA Student Hub · Independent student project · Free to use</div></div>
-<div class="profile-menu" id="profileMenu" hidden><div class="profile-menu-head"><strong>Student profile</strong><button class="btn secondary mini" id="closeProfile">Close</button></div><div id="profileGoogleSlot"></div><section id="studentProfileForm"><p class="sub">Your student details are managed here. These details are stored in this browser until cloud profile support is configured.</p><div class="fields"><div class="field"><label>Full name</label><input id="studentFullName" autocomplete="name"></div><div class="field"><label>Roll number</label><input id="studentRollNumber" autocomplete="off"></div><div class="field"><label>Branch</label><select id="studentBranch"><option value="">Select branch</option><option>CE</option><option>EEE</option><option>ECE</option><option>ME</option><option>CSE</option></select></div><div class="field"><label>Regulation</label><select id="studentRegulation"><option value="">Select regulation</option><option>R20</option><option>R23</option></select></div><div class="field"><label>Admission year</label><input id="studentAdmissionYear" inputmode="numeric" maxlength="4"></div></div><div class="actions"><button class="btn" id="saveStudentProfile">Save student details</button><button class="btn secondary" data-page="history" id="profileHistory">Academic history</button></div><p class="sub" id="profileSaveStatus" aria-live="polite"></p></section></div>
+<div class="hub-robot-wrap" aria-hidden="true"><div class="hub-robot"><div class="hub-robot-head"><div class="hub-robot-eyes"><i></i><i></i></div></div><div class="hub-robot-upper"><i class="hub-robot-arm left"></i><i class="hub-robot-torso"></i><i class="hub-robot-arm right"></i></div><div class="hub-robot-lower"><i class="hub-robot-leg left"></i><i class="hub-robot-leg right"></i></div></div></div>
+<div class="profile-menu" id="profileMenu" hidden><div class="profile-menu-head"><strong>Student profile</strong><button class="btn secondary mini" id="closeProfile">Close</button></div><div id="profileGoogleSlot"></div><section id="studentProfileForm"><p class="sub">Your student details are managed here. Sign in with Google to sync them privately with your account; otherwise they stay on this device.</p><div class="fields"><div class="field"><label>Full name</label><input id="studentFullName" autocomplete="name"></div><div class="field"><label>Roll number</label><input id="studentRollNumber" autocomplete="off"></div><div class="field"><label>Branch</label><select id="studentBranch"><option value="">Select branch</option><option>CE</option><option>EEE</option><option>ECE</option><option>ME</option><option>CSE</option></select></div><div class="field"><label>Regulation</label><select id="studentRegulation"><option value="">Select regulation</option><option>R20</option><option>R23</option></select></div><div class="field"><label>Admission year</label><input id="studentAdmissionYear" inputmode="numeric" maxlength="4"></div></div><div class="actions"><button class="btn" id="saveStudentProfile">Save student details</button><button class="btn secondary" data-page="history" id="profileHistory">Academic history</button></div><p class="sub" id="profileSaveStatus" aria-live="polite"></p></section></div>
 
 <div hidden>
 <input id="attemptS" value=""><select id="adminCollege"></select>
