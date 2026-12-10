@@ -11,7 +11,7 @@
     try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; }
     catch { return []; }
   };
-  const setStatus = message => { const el = $("googleStatus"); if (el) el.textContent = message; };
+  const readProfile = () => { try { const value = JSON.parse(localStorage.getItem("jsh_student_profile") || "{}"); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch { return {}; } };\n  const setStatus = message => { const el = $("googleStatus"); if (el) el.textContent = message; };
   const setSignedOutUI = () => {
     if ($("googleCardTitle")) $("googleCardTitle").textContent = "Sign in with Google";
     if ($("googleIntro")) $("googleIntro").textContent = "Sign in securely with your Google account to access your JNTUA Student Hub. Your academic records will sync automatically.";
@@ -60,7 +60,7 @@
         semesters: readLocal("jsh_semesters"),
         backlogs: readLocal("jsh_backlogs"),
         history: readLocal("jsh_history"),
-        sgpa_draft: (() => { try { return JSON.parse(localStorage.getItem("jsh_sgpa_draft") || "{}"); } catch { return {}; } })(),
+        sgpa_draft: (() => { try { return JSON.parse(localStorage.getItem("jsh_sgpa_draft") || "{}"); } catch { return {}; } })(),\n        student_profile: readProfile(),
         updated_at: new Date().toISOString()
       };
       const { error } = await sb.from("student_academic_records").upsert(payload, { onConflict: "user_id" });
@@ -97,7 +97,7 @@
       let localSemesters = sameAccount ? readLocal("jsh_semesters") : [];
       let localBacklogs = sameAccount ? readLocal("jsh_backlogs") : [];
       const { data, error } = await sb.from("student_academic_records")
-        .select("semesters,backlogs,history,sgpa_draft,updated_at").eq("user_id", user.id).maybeSingle();
+        .select("semesters,backlogs,history,sgpa_draft,student_profile,updated_at").eq("user_id", user.id).maybeSingle();
       if (error) throw error;
       // A sign-out or account switch may happen while the fetch is in flight.
       // Never restore the previous account's data into the newly signed-out session.
@@ -107,7 +107,7 @@
       localSemesters = sameAccount ? readLocal("jsh_semesters") : [];
       localBacklogs = sameAccount ? readLocal("jsh_backlogs") : [];
       const localHistory = sameAccount ? readLocal("jsh_history") : [];
-      const localDraft = sameAccount ? (() => { try { return JSON.parse(localStorage.getItem("jsh_sgpa_draft") || "{}"); } catch { return {}; } })() : {};
+      const localDraft = sameAccount ? (() => { try { return JSON.parse(localStorage.getItem("jsh_sgpa_draft") || "{}"); } catch { return {}; } })() : {};\n      const localProfile = sameAccount ? readProfile() : {};
       const modifiedAfterFetch = sameAccount ? localStorage.getItem(LOCAL_MODIFIED_KEY) : null;
       const changedDuringFetch = sameAccount && modifiedAfterFetch !== modifiedBeforeFetch;
       const localIsNewer = sameAccount && modifiedAfterFetch &&
@@ -125,7 +125,7 @@
       localStorage.setItem("jsh_semesters", JSON.stringify(mergedSemesters));
       localStorage.setItem("jsh_backlogs", JSON.stringify(mergedBacklogs));
       localStorage.setItem("jsh_history", JSON.stringify(mergedHistory));
-      localStorage.setItem("jsh_sgpa_draft", JSON.stringify(restoredDraft));
+      localStorage.setItem("jsh_sgpa_draft", JSON.stringify(restoredDraft));\n      localStorage.setItem("jsh_student_profile", JSON.stringify(restoredProfile));
       localStorage.setItem("jsh_owner_uid", user.id);
       // Keep the existing calculator/history UI in sync with the restored cloud records.
       if (typeof semesters !== "undefined") semesters = mergedSemesters;
@@ -135,7 +135,7 @@
       if (typeof update === "function") update();
       const { error: saveError } = await sb.from("student_academic_records").upsert({
         user_id: user.id, semesters: mergedSemesters, backlogs: mergedBacklogs,
-        history: mergedHistory, sgpa_draft: restoredDraft,
+        history: mergedHistory, sgpa_draft: restoredDraft, student_profile: restoredProfile,
         updated_at: new Date().toISOString()
       }, { onConflict: "user_id" });
       if (saveError) throw saveError;
@@ -177,7 +177,7 @@
     if (error) { setStatus("Sign-out failed: " + error.message); return; }
     activeUser = null;
     clearTimeout(saveTimer);
-    ["jsh_semesters","jsh_backlogs","jsh_history","jsh_sgpa_draft"].forEach(k => localStorage.removeItem(k));
+    ["jsh_semesters","jsh_backlogs","jsh_history","jsh_sgpa_draft","jsh_student_profile"].forEach(k => localStorage.removeItem(k));
     if (typeof semesters !== "undefined") semesters = [];
     if (typeof backlogs !== "undefined") backlogs = [];
     if (typeof attempts !== "undefined") attempts = [];
