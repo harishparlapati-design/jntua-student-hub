@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  let supabase = null, currentUser = null;
+  let supabase = null, currentUser = null, searchToken = 0;
   const status = (id,msg) => { const el=$(id); if(el)el.textContent=msg; };
   function initialize(client){
     if(supabase)return;supabase=client;
@@ -26,6 +26,9 @@
     return {regulation:reg.regulation_code,semester,branch:branch.branch_code,subjects:visibleSubjects};
   }
   async function upload(){
+    const uploadButton=$("paperUpload");
+    if(uploadButton?.disabled)return;
+    if(uploadButton)uploadButton.disabled=true;
     try{
       if(!supabase)throw new Error("Supabase is still loading.");
       // Revalidate the session at the point of upload; cached auth state can be stale
@@ -62,14 +65,17 @@
       }
       status("paperUploadStatus","Paper uploaded successfully.");$("paperFile").value="";await searchPapers();
     }catch(e){status("paperUploadStatus","Upload failed: "+e.message);}
+    finally{if(uploadButton)uploadButton.disabled=false;}
   }
   async function searchPapers(){
+    const token=++searchToken;
     try{
       if(!supabase)throw new Error("Supabase is still loading.");
       const s=await selected();status("paperResults","Searching…");
       let q=supabase.from("question_papers").select("*").eq("regulation",s.regulation).eq("semester",s.semester).eq("branch",s.branch).order("created_at",{ascending:false});
       if($("paperSubject").value)q=q.eq("subject_name",$("paperSubject").value);
       const {data,error}=await q;if(error)throw error;
+      if(token!==searchToken)return;
       const root=$("paperResults");root.replaceChildren();
       if(!data?.length){root.textContent="No question papers found.";return;}
       data.forEach(p=>{
@@ -79,7 +85,7 @@
         const a=document.createElement("a");a.textContent="View / Download";a.href="#";a.onclick=e=>{e.preventDefault();const {data:u}=supabase.storage.from("question-papers").getPublicUrl(p.file_path);if(u?.publicUrl)window.open(u.publicUrl,"_blank","noopener");};
         item.append(detail,a);root.append(item);
       });
-    }catch(e){status("paperResults","Search failed: "+e.message);}
+    }catch(e){if(token===searchToken)status("paperResults","Search failed: "+e.message);}
   }
   wait();
 })();
