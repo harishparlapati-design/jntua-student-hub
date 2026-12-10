@@ -28,7 +28,7 @@ function render(){
  if(!activeReg){list.innerHTML='<div class="result-empty">Select R20 or R23 to view available semester results.</div>';return}
  if(!activeSem){list.innerHTML='<div class="result-empty">Select a semester. Only semesters with published links will show results.</div>';return}
  const matches=all.filter(x=>x.reg===activeReg&&x.semester===activeSem);
- matches.sort((a,b)=>b.title.localeCompare(a.title));
+ // Keep the order published by JNTUACEP (the portal lists newest results first).
  if(!matches.length){list.innerHTML='<div class="result-empty">No '+activeReg+' result link for '+activeSem+' was found in the official listing. Check the official portal for updates.</div>';return}
  list.replaceChildren();
  matches.forEach(item=>{const row=document.createElement("div");row.className="result-link";const left=document.createElement("div");const title=document.createElement("div");title.textContent=item.title;const meta=document.createElement("div");meta.className="result-meta";meta.textContent="Official JNTUACEP result application";left.append(title,meta);const a=document.createElement("a");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open result ↗";row.append(left,a);list.append(row)});
@@ -44,7 +44,7 @@ async function load(){
   const re=/\[([^\]]{8,300})\]\((https?:\/\/[^\s)]+)\)/g;let m;
   while((m=re.exec(text))){const item=parseTitle(m[1],m[2]);if(item)links.push(item)}
   // Also support HTML-like anchors if the reader changes its output format.
-  if(!links.length){const doc=new DOMParser().parseFromString(text,"text/html");doc.querySelectorAll("a[href]").forEach(a=>{const item=parseTitle(a.textContent,a.href);if(item)links.push(item)})}
+  if(!links.length){const doc=new DOMParser().parseFromString(text,"text/html");doc.querySelectorAll("a[href]").forEach(a=>{const item=parseTitle(a.textContent,a.href);if(Array.isArray(item))links.push(...item);else if(item)links.push(item)})}
   const unique=new Map();links.forEach(x=>unique.set(x.url,x));all=[...unique.values()];
   status.textContent=all.length?"Loaded "+all.length+" R20/R23 B.Tech result links from the official listing.":"The listing was reached, but its result links could not be parsed. Use the official portal link below.";
   render();
