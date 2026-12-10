@@ -292,16 +292,24 @@ function show(name){document.querySelectorAll('.page').forEach(p=>p.classList.to
 
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>show(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 
-const GRADE_POINTS={A_PLUS:10,A:9,B:8,C:7,D:6,E:5,F:0,AB:0,MP:0};
+const GRADE_POINTS={S:10,A_PLUS:10,A:9,B:8,C:7,D:6,E:5,F:0,AB:0,MP:0};
+function currentRegulationCode(){
+  const label=$('regS')?.selectedOptions?.[0]?.textContent||'';
+  return /\\bR23\\b/i.test(label)?'R23':'R20';
+}
 function normalizeGrade(g){
   const value=String(g??'').trim().toUpperCase();
+  if(currentRegulationCode()==='R23' && value==='A_PLUS')return 'S';
+  if(currentRegulationCode()==='R20' && value==='S')return 'A_PLUS';
   if(Object.prototype.hasOwnProperty.call(GRADE_POINTS,value))return value;
-  const legacy={'10':'A_PLUS','9':'A','8':'B','7':'C','6':'D','5':'E','0':'F'};
+  const legacy={'10':currentRegulationCode()==='R23'?'S':'A_PLUS','9':'A','8':'B','7':'C','6':'D','5':'E','0':'F'};
   return legacy[value]||'';
 }
 function addSubject(n='',c='',g='',obtained=''){
   let tr=document.createElement('tr');
-  const gradeOptions=[['A_PLUS','A+ (Outstanding) — 10 points'],['A','A (Excellent) — 9 points'],['B','B (Very Good) — 8 points'],['C','C (Good) — 7 points'],['D','D (Fair) — 6 points'],['E','E (Satisfactory) — 5 points'],['F','F (Fail) — 0 points'],['AB','Ab (Absent) — 0 points'],['MP','MP (Malpractice) — 0 points']];
+  const gradeOptions=currentRegulationCode()==='R23'
+    ? [['S','S (Superior) — 10 points'],['A','A (Excellent) — 9 points'],['B','B (Very Good) — 8 points'],['C','C (Good) — 7 points'],['D','D (Average) — 6 points'],['E','E (Pass) — 5 points'],['F','F (Fail) — 0 points'],['AB','Ab (Absent) — 0 points'],['MP','MP (Malpractice) — 0 points']]
+    : [['A_PLUS','A+ (Outstanding) — 10 points'],['A','A (Excellent) — 9 points'],['B','B (Very Good) — 8 points'],['C','C (Good) — 7 points'],['D','D (Fair) — 6 points'],['E','E (Satisfactory) — 5 points'],['F','F (Fail) — 0 points'],['AB','Ab (Absent) — 0 points'],['MP','MP (Malpractice) — 0 points']];
   const selected=normalizeGrade(g);
   tr.innerHTML='<td><textarea aria-label="Subject name" placeholder="Subject name" rows="1">'+esc(n)+'</textarea></td><td><input aria-label="Credits" type="number" min=".1" max="30" step=".5" placeholder="e.g. 3 or 4" value="'+c+'"></td><td><select aria-label="Letter grade"><option value="">Select grade</option>'+gradeOptions.map(([v,label])=>'<option value="'+v+'" '+(selected===v?'selected':'')+'>'+label+'</option>').join('')+'</select></td><td><button class="btn danger mini" aria-label="Remove subject">×</button></td>';
   tr.querySelector('button').onclick=()=>tr.remove();$('subjects').appendChild(tr);
