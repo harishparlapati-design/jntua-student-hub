@@ -11,8 +11,10 @@ function parseTitle(title,url){
  const t=title.replace(/\s+/g," ").trim();
  let reg=(t.match(/\b(R20|R23)\b/i)||[])[1]?.toUpperCase();
  if(!reg)return null;
+ let m=t.match(/\bI,\s*II,\s*III,\s*IV\s+B\.Tech\s+(I{1,2})\s+Semester\b/i);
+ if(m){const sem=romanYear(m[1]);return [1,2,3,4].map(year=>({reg,semester:year+"-"+sem,title:t,url}));}
  let year=0,sem=0;
- let m=t.match(/\b(I{1,3}|IV)\s+B\.Tech\s+(I{1,2})\s+Semester\b/i);
+ m=t.match(/\b(I{1,3}|IV)\s+B\.Tech\s+(I{1,2})\s+Semester\b/i);
  if(m){year=romanYear(m[1]);sem=romanYear(m[2]);}
  if(!year){m=t.match(/\bB\.Tech\s+(I{1,2})\s+Year\s+(I{1,2})\s*[- ]?Sem\b/i);if(m){year=romanYear(m[1]);sem=romanYear(m[2]);}}
  if(!year){m=t.match(/\b(I{1,3}|IV)\s+B\.Tech\s+(I{1,2})\s*[- ]?Sem\b/i);if(m){year=romanYear(m[1]);sem=romanYear(m[2]);}}
@@ -41,8 +43,8 @@ async function load(){
   if(!response.ok)throw new Error("The public listing mirror returned HTTP "+response.status);
   const text=await response.text();const links=[];
   // Jina Reader returns Markdown links. Keep the official destination URL from each anchor.
-  const re=/\[([^\]]{8,300})\]\((https?:\/\/[^\s)]+)\)/g;let m;
-  while((m=re.exec(text))){const item=parseTitle(m[1],m[2]);if(item)links.push(item)}
+  const re=/\[([^\]]{8,300})\]\(([^\s)]+)\)/g;let m;
+  while((m=re.exec(text))){const href=m[2].startsWith("http")?m[2]:new URL(m[2],PORTAL).href;const item=parseTitle(m[1],href);if(Array.isArray(item))links.push(...item);else if(item)links.push(item)}
   // Also support HTML-like anchors if the reader changes its output format.
   if(!links.length){const doc=new DOMParser().parseFromString(text,"text/html");doc.querySelectorAll("a[href]").forEach(a=>{const item=parseTitle(a.textContent,a.href);if(Array.isArray(item))links.push(...item);else if(item)links.push(item)})}
   const unique=new Map();links.forEach(x=>unique.set(x.url,x));all=[...unique.values()];
