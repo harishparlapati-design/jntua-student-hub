@@ -293,10 +293,6 @@ function show(name){document.querySelectorAll('.page').forEach(p=>p.classList.to
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>show(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 
 const GRADE_POINTS={S:10,A:9,B:8,C:7,D:6,E:5,F:0,AB:0,MP:null};
-function currentRegulationCode(){
-  const label=$('regS')?.selectedOptions?.[0]?.textContent||'';
-  return label.toUpperCase().includes('R23')?'R23':'R20';
-}
 function normalizeGrade(g){
   const value=String(g??'').trim().toUpperCase();
   // JNTUA R20 and R23 both award S (Superior) = 10 points.
