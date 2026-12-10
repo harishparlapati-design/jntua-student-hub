@@ -104,3 +104,5 @@ This is a policy-definition audit, not a complete two-account browser penetratio
 - The regulation/year placeholders now reflect the active R20/R23 scope instead of suggesting R26.
 - Service-worker cache version advanced from v6 to v7 so the updated HTML, wizard and RPC client are refreshed for installed PWA users.
 - Related commits: `21e86e34fd8e7f8930c18f738c3520cac882b186` (modal table and placeholders), `775745ab7f150529904e44d8c28bd2c908e6265f` (PWA cache v7).
+- PDF import now groups extracted text by visual baseline and sorts text by horizontal position before parsing. This preserves likely table rows instead of joining every PDF text item into one page-wide line. Imported results remain review-required; unusual PDF layouts still need manual correction.
+- Follow-up commits: `327ac1c45c305faf28e72d6d99386631247b3bef` (PDF row grouping), `5b7093f4f353d77d086f7a3cb7e243eff375d311` (PWA cache v8).
