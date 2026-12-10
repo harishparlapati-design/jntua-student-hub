@@ -9,9 +9,10 @@
   const say = text => { if ($("v4Status")) $("v4Status").textContent = text; };
   const modal = open => $("regWizard")?.classList.toggle("open", open);
 
-  function addRow(name = "", credits = "") {
+  function addRow(name = "", credits = "", subjectCode = "") {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td><input class="v4name" placeholder="Subject name" aria-label="Subject name"></td><td><input class="v4credits" type="number" min="0.5" step="0.5" placeholder="Credits" aria-label="Credits"></td><td><button type="button" class="btn danger mini" aria-label="Delete subject">×</button></td>`;
+    tr.innerHTML = `<td><input class="v4code" placeholder="Subject code (optional)" aria-label="Subject code"></td><td><input class="v4name" placeholder="Subject name" aria-label="Subject name"></td><td><input class="v4credits" type="number" min="0.5" step="0.5" placeholder="Credits" aria-label="Credits"></td><td><button type="button" class="btn danger mini" aria-label="Delete subject">×</button></td>`;
+    tr.querySelector(".v4code").value = subjectCode;
     tr.querySelector(".v4name").value = name;
     tr.querySelector(".v4credits").value = credits;
     tr.querySelector("button").onclick = () => { tr.remove(); renumber(); };
@@ -23,6 +24,7 @@
   }
   function currentRows() {
     return [...$("v4SubjectRows").querySelectorAll("tr")].map(row => ({
+      subject_code: row.querySelector(".v4code").value.trim() || null,
       subject_name: row.querySelector(".v4name").value.trim(),
       credits: Number(row.querySelector(".v4credits").value)
     })).filter(row => row.subject_name || row.credits);
@@ -45,6 +47,8 @@
     if (!rows.length) throw new Error("Add at least one subject.");
     const names=rows.map(row=>row.subject_name.toLocaleLowerCase());
     if(new Set(names).size!==names.length)throw new Error("Remove duplicate subject names from this semester.");
+    const codes=rows.map(row=>row.subject_code?.toUpperCase()).filter(Boolean);
+    if(new Set(codes).size!==codes.length)throw new Error("Remove duplicate subject codes from this semester.");
     const key = `${semester}|${branch}`;
     batch = batch.filter(group => group.key !== key);
     batch.push({ key, semester, branch, subjects: rows });
@@ -52,7 +56,7 @@
   }
   function resetRows(rows = []) {
     $("v4SubjectRows").replaceChildren();
-    (rows.length ? rows : [{subject_name:"",credits:""}]).forEach(row => addRow(row.subject_name,row.credits));
+    (rows.length ? rows : [{subject_name:"",credits:"",subject_code:""}]).forEach(row => addRow(row.subject_name,row.credits,row.subject_code));
   }
   function renderSemesterButtons() {
     const order = ["1-1","2-1","3-1","4-1","1-2","2-2","3-2","4-2"];
@@ -117,7 +121,7 @@
         if (!code || !credit) continue;
         const title = line.slice(code.index + code[0].length).replace(/^[\s:.-]+/, "").replace(/\s+\d+(?:\.\d+)?$/, "").trim();
         const amount = Number(credit[1]);
-        if (title.length > 2 && amount > 0 && amount <= 10) detected.push({ subject_name: title, credits: amount });
+        if (title.length > 2 && amount > 0 && amount <= 10) detected.push({ subject_code: code[0].replace(/\s/g, ""), subject_name: title, credits: amount });
       }
       const unique = detected.filter((row, i, all) => all.findIndex(item => item.subject_name === row.subject_name) === i);
       if (!unique.length) {
@@ -125,7 +129,7 @@
         return;
       }
       $("v4SubjectRows").replaceChildren();
-      unique.forEach(row => addRow(row.subject_name, row.credits));
+      unique.forEach(row => addRow(row.subject_name, row.credits, row.subject_code));
       say(`Detected ${unique.length} possible subjects from ${doc.numPages} pages. Review and correct every row before publishing.`);
     } catch (error) {
       say("PDF scan failed: " + error.message);
@@ -168,7 +172,7 @@
       if (!batch.length) throw new Error("Choose a branch and save subjects for at least one semester.");
       const code = $("v4RegCode").value.trim().toUpperCase();
       const year = Number($("v4StartYear").value) || null;
-      if (!/^R\d{2,4}$/i.test(code)) throw new Error("Enter a regulation code such as R26.");
+      if (!/^R\d{2,4}$/i.test(code)) throw new Error("Enter a regulation code such as R20 or R23.");
       if (!year) throw new Error("Enter the starting year.");
 
       const { data: authData, error: authError } = await client.auth.getUser();
@@ -184,6 +188,7 @@
         group.subjects.forEach(subject=>payload.push({
           branch_id:branch.id,
           semester_id:semester.id,
+          subject_code:subject.subject_code || null,
           subject_name:subject.subject_name,
           credits:subject.credits,
           subject_type:inferSubjectType(subject.subject_name)
