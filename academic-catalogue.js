@@ -98,7 +98,7 @@
     return rows;
   }
   // Ignore older requests when students change regulation / semester / branch quickly.
-  let sgpaLoadToken = 0;
+  let sgpaLoadToken = 0, paperLoadToken = 0, regulationViewToken = 0;
   async function loadSubjectsForSgpa() {
     const token = ++sgpaLoadToken;
     if(!$("subjects"))return;
@@ -151,7 +151,10 @@
   }
   async function loadPaperSubjects(){
     if(!$("paperSubject"))return;
-    const rows=await subjectRows(val("paperCollege"),val("paperReg"),val("paperBranch"),val("paperSem"));
+    const token=++paperLoadToken;
+    const cid=val("paperCollege"),rid=val("paperReg"),bid=val("paperBranch"),sid=val("paperSem");
+    const rows=await subjectRows(cid,rid,bid,sid);
+    if(token!==paperLoadToken||cid!==val("paperCollege")||rid!==val("paperReg")||bid!==val("paperBranch")||sid!==val("paperSem"))return;
     const el=$("paperSubject"); const old=el.value;
     el.replaceChildren(new Option("All subjects",""));
     rows.forEach(s=>el.add(new Option(s.subject_name+" · "+Number(s.credits).toFixed(2).replace(/\.00$/,"")+" credits",s.subject_name)));
@@ -173,13 +176,15 @@
     if($("regulationDetails"))$("regulationDetails").textContent=r?`${r.regulation_code}: ${r.regulation_name}. ${r.start_year ? "Starting year: "+r.start_year+". " : ""}${r.submitted_by_label ? "Published by: "+r.submitted_by_label+". " : "Shared JNTUACEP catalogue. "}Subjects appear here after they are published.`:"Choose a regulation.";
   }
   async function loadRegulationView(){
+    const token=++regulationViewToken;
     const table=$("guideSubjectTable"), body=$("guideSubjectRows"), note=$("regulationDetails");
     if(!table||!body)return;
-    const rid=val("regGuide"),bid=val("guideBranch"),sid=val("guideSemester");
+    const cid=val("collegeGuide"),rid=val("regGuide"),bid=val("guideBranch"),sid=val("guideSemester");
     body.replaceChildren();table.hidden=true;
     if(!rid||!bid||!sid){note.textContent="Choose a regulation, branch and semester to view subjects.";return;}
     try{
-      const rows=await subjectRows(val("collegeGuide"),rid,bid,sid);
+      const rows=await subjectRows(cid,rid,bid,sid);
+      if(token!==regulationViewToken||cid!==val("collegeGuide")||rid!==val("regGuide")||bid!==val("guideBranch")||sid!==val("guideSemester"))return;
       if(!rows.length){note.textContent="No subjects are published for this selection yet.";return;}
       const {data:{user}}=await client().auth.getUser();
       rows.forEach(subject=>{
