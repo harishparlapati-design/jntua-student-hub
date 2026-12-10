@@ -83,7 +83,7 @@
   async function loadAndSync(user) {
     if (!sb || !user) return;
     if (syncing) {
-      if (activeUser?.id !== user.id) pendingUser = user;
+      if (activeUser?.id !== user.id) { pendingUser = user; activeUser = user; }
       else pendingSync = true;
       return;
     }
@@ -98,6 +98,9 @@
       const { data, error } = await sb.from("student_academic_records")
         .select("semesters,backlogs,history,sgpa_draft,updated_at").eq("user_id", user.id).maybeSingle();
       if (error) throw error;
+      // A sign-out or account switch may happen while the fetch is in flight.
+      // Never restore the previous account's data into the newly signed-out session.
+      if (activeUser?.id !== user.id) return;
       // Re-read local values after the request. A local edit during restore wins,
       // including deletions; blindly merging arrays would resurrect deleted rows.
       localSemesters = sameAccount ? readLocal("jsh_semesters") : [];
