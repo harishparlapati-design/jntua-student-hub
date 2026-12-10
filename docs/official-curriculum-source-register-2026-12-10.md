@@ -97,3 +97,10 @@ Live RLS policy inspection confirmed:
 - Security Advisor currently reports one warning: leaked-password protection is disabled. This is an Auth dashboard setting, not safely changeable through the current database migration.
 
 This is a policy-definition audit, not a complete two-account browser penetration test. The live site and PWA user flows still require end-to-end verification.
+
+### UI and installed-PWA follow-through
+
+- The regulation modal now visibly labels the optional Subject code column and the wizard has four matching columns.
+- The regulation/year placeholders now reflect the active R20/R23 scope instead of suggesting R26.
+- Service-worker cache version advanced from v6 to v7 so the updated HTML, wizard and RPC client are refreshed for installed PWA users.
+- Related commits: `21e86e34fd8e7f8930c18f738c3520cac882b186` (modal table and placeholders), `775745ab7f150529904e44d8c28bd2c908e6265f` (PWA cache v7).
