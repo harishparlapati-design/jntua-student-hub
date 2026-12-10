@@ -3,6 +3,7 @@
 drop policy if exists "Anyone can upload question paper files" on storage.objects;
 drop policy if exists "Anyone can submit question paper metadata" on public.question_papers;
 revoke insert on public.question_papers from anon;
+revoke insert on storage.objects from anon;
 update storage.buckets
 set public = true,
     file_size_limit = 52428800,
