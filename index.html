@@ -304,13 +304,14 @@ function normalizeGrade(g){
 }
 function addSubject(n='',c='',g='',obtained=''){
   let tr=document.createElement('tr');
+  const isR23=$('regS')?.selectedOptions?.[0]?.textContent?.toUpperCase().includes('R23');
   const gradeOptions=[
     ['S','S (Superior) — 10 points'],
     ['A','A (Excellent) — 9 points'],
     ['B','B (Very Good) — 8 points'],
     ['C','C (Good) — 7 points'],
     ['D','D (Average) — 6 points'],
-    ['E','E (Pass Average) — 5 points'],
+    ['E',isR23?'E (Pass) — 5 points':'E (Pass Average) — 5 points'],
     ['F','F (Fail) — 0 points'],
     ['AB','Ab (Absent) — 0 points'],
     ['MP','MP (Malpractice — result withheld; not calculated)']
