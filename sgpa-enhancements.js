@@ -4,7 +4,7 @@ Add before </body> in index.html:
 */
 (() => {
   const $ = id => document.getElementById(id);
-  const gradePoints = {"A+":10,"A":9,"B":8,"C":7,"D":6,"E":5,"F":0,"AB":0,"MP":0};
+  const gradePoints = {"S":10,"A+":10,"A":9,"B":8,"C":7,"D":6,"E":5,"F":0,"AB":0,"MP":0};
   const table = $("subjects")?.closest("table");
   if (!table) return;
 
