@@ -58,3 +58,42 @@ This is a live database count, not a claim that every populated group has passed
 ## Explicit blockers
 
 Some official PDF links on the department pages intermittently return inaccessible responses through automated retrieval. Search-indexed snippets are insufficient for a full subject import. Any group whose source cannot be read end-to-end stays marked pending rather than being populated from guesses.
+
+## Follow-up live audit and publishing fix (10 December 2026)
+
+A second live SQL audit reconfirmed the 80 target groups and 33 populated groups / 47 empty groups. The detailed distribution is:
+
+- R20: CE 4/8, CSE 8/8, ECE 8/8, EEE 2/8, ME 8/8 populated.
+- R23: CSE 3/8 populated (1-1, 1-2 and 4-2); CE, EEE, ECE and ME 0/8.
+- No duplicate active subject names were found within the same regulation/branch/semester.
+- No active rows had blank subject names, zero credits or missing subject types.
+- The four populated 4-2 groups (R20 CSE/ECE/ME and R23 CSE) each contain exactly one Project Work row at 12 credits. R23 CSE's project code is currently NULL because the earlier RPC dropped codes.
+
+### Bug fixed: subject codes lost during the V4 publish flow
+
+The V4 regulation wizard previously extracted a course code from a PDF but discarded it, did not provide a subject-code field for manual entry, and sent no subject_code in the publish payload. The database RPC also inserted NULL for every subject_code.
+
+Fixed in this pass:
+- V4 subject rows now include an optional subject-code field.
+- PDF extraction carries the detected code into the editable row.
+- Publish payload includes subject_code and rejects duplicate codes within the same branch/semester.
+- The live SECURITY INVOKER RPC now validates optional codes (maximum 32 characters) and persists them.
+- Existing rows were not modified or backfilled; the R23 CSE 4-2 code remains unverified and NULL until the official branch PDF is read.
+
+Migration applied to the live database and committed at:
+`supabase/migrations/20261210103930_preserve_subject_codes_in_regulation_publish.sql`
+
+GitHub code commit for the V4 wizard: `7c6989695c6bfc16cb28b10d51706328ff2bcb69`
+Migration-file commit: `028f4ac87942b825dce107950b8889e07dbf47e2`
+
+### Security audit update
+
+Live RLS policy inspection confirmed:
+- Student academic records: Google-authenticated owner-only SELECT/INSERT/UPDATE.
+- Personal credit overrides: Google-authenticated owner-only SELECT/INSERT/UPDATE/DELETE.
+- Academic catalogue: public read; Google-authenticated contributors can insert only under their own JNTUACEP regulation; catalogue admins retain controlled update/delete.
+- Question-paper metadata: public read; Google-authenticated upload requires uploader UID and UID-prefixed storage path; delete is restricted to Google paper admins.
+- Storage objects in question-papers: Google-authenticated upload requires UID folder and allowed file extension; delete is restricted to Google paper admins.
+- Security Advisor currently reports one warning: leaked-password protection is disabled. This is an Auth dashboard setting, not safely changeable through the current database migration.
+
+This is a policy-definition audit, not a complete two-account browser penetration test. The live site and PWA user flows still require end-to-end verification.
