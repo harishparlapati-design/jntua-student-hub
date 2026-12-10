@@ -457,7 +457,7 @@ document.addEventListener('click',e=>{if(menu&&!menu.contains(e.target)&&profile
 const fields=['studentFullName','studentRollNumber','studentBranch','studentRegulation','studentAdmissionYear'];
 let data={};try{data=JSON.parse(localStorage.getItem('jsh_student_profile')||'{}')}catch{}
 fields.forEach(id=>{const key=id.replace('student','').replace(/^./,x=>x.toLowerCase());if($(id))$(id).value=data[key]||''});
-$('saveStudentProfile')?.addEventListener('click',()=>{const value={};fields.forEach(id=>value[id.replace('student','').replace(/^./,x=>x.toLowerCase())]=$(id).value.trim());localStorage.setItem('jsh_student_profile',JSON.stringify(value));$('profileSaveStatus').textContent='Student details saved on this device.'});
+$('saveStudentProfile')?.addEventListener('click',()=>{const value={};fields.forEach(id=>value[id.replace('student','').replace(/^./,x=>x.toLowerCase())]=$(id).value.trim());localStorage.setItem('jsh_student_profile',JSON.stringify(value));localStorage.setItem('jsh_local_modified_at',new Date().toISOString());window.dispatchEvent(new CustomEvent('jsh-data-changed',{detail:{key:'jsh_student_profile'}}));$('profileSaveStatus').textContent='Student details saved to your signed-in account and this device.'});
 $('profileHistory')?.addEventListener('click',()=>{close();show('history')});
 document.querySelectorAll('#profileMenu [data-page]').forEach(b=>b.addEventListener('click',()=>{close();show(b.dataset.page)}));
 const refresh=()=>{if(typeof syncCgpaRows==='function')syncCgpaRows()};
