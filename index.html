@@ -490,6 +490,7 @@ $('saveStudentProfile')?.addEventListener('click',()=>{const value={};fields.for
 $('profileHistory')?.addEventListener('click',()=>{close();show('history')});
 document.querySelectorAll('#profileMenu [data-page]').forEach(b=>b.addEventListener('click',()=>{close();show(b.dataset.page)}));
 const refresh=()=>{if(typeof syncCgpaRows==='function')syncCgpaRows()};
+const hydrateProfile=value=>{const data=value||{};fields.forEach(id=>{const key=id.replace('student','').replace(/^./,x=>x.toLowerCase());if($(id))$(id).value=data[key]||''})};window.addEventListener('jsh-profile-restored',e=>hydrateProfile(e.detail));
 window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh-sgpa-calculated',refresh);profile?.addEventListener('click',refresh);document.querySelector('[data-page="cgpa"]')?.addEventListener('click',refresh);
 })();
 </script>
