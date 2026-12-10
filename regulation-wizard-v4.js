@@ -112,7 +112,22 @@
       for (let pageNo = 1; pageNo <= doc.numPages; pageNo++) {
         const page = await doc.getPage(pageNo);
         const content = await page.getTextContent();
-        text += "\n" + content.items.map(item => item.str).join(" ");
+        // Keep PDF text on its visual baseline. Joining every text item into
+        // one page-wide string destroys table rows and can pair a subject code
+        // with the wrong title or credit.
+        const lineMap = new Map();
+        for (const item of content.items) {
+          const transform = item.transform || [];
+          const y = Math.round((Number(transform[5]) || 0) * 2) / 2;
+          const x = Number(transform[4]) || 0;
+          if (!lineMap.has(y)) lineMap.set(y, []);
+          lineMap.get(y).push({ x, text: item.str || "" });
+        }
+        const pageLines = [...lineMap.entries()]
+          .sort((a, b) => b[0] - a[0])
+          .map(([, items]) => items.sort((a, b) => a.x - b.x).map(item => item.text).join(" ").replace(/\s+/g, " ").trim())
+          .filter(Boolean);
+        text += "\n" + pageLines.join("\n");
       }
       const detected = [];
       for (const line of text.split(/\n/).map(value => value.replace(/\s+/g, " ").trim()).filter(Boolean)) {
