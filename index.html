@@ -152,7 +152,7 @@ body.theme-night .top-theme{background:#fff!important;color:#111827!important;bo
 .top-theme:active .theme-icon{transform:rotate(25deg) scale(.88)}
 body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#405777}
 
-\n.profile-menu{position:absolute;right:14px;top:76px;z-index:1000;width:min(440px,calc(100vw - 24px));max-height:82vh;overflow:auto;padding:16px;border:1px solid #dce3ee;border-radius:18px;background:#fff;color:#172033;box-shadow:0 18px 55px rgba(16,24,40,.2)}.profile-menu[hidden]{display:none}.profile-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.profile-menu .card{box-shadow:none}.profile-menu .field input,.profile-menu .field select{background:#fff;color:#172033}.profile-menu .sub{color:#667085}.result-link{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.result-link a{font-weight:650}.result-meta{font-size:12px;color:var(--muted)}.result-empty{padding:18px;color:var(--muted);text-align:center}.result-semester{min-height:46px}.top-actions{position:relative}\n</style>
+\n.profile-menu{position:fixed;right:14px;top:76px;z-index:1000;width:min(440px,calc(100vw - 24px));max-height:82vh;overflow:auto;padding:16px;border:1px solid #dce3ee;border-radius:18px;background:#fff;color:#172033;box-shadow:0 18px 55px rgba(16,24,40,.2)}.profile-menu[hidden]{display:none}.profile-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.profile-menu .card{box-shadow:none}.profile-menu .field input,.profile-menu .field select{background:#fff;color:#172033}.profile-menu .sub{color:#667085}.result-link{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.result-link a{font-weight:650}.result-meta{font-size:12px;color:var(--muted)}.result-empty{padding:18px;color:var(--muted);text-align:center}.result-semester{min-height:46px}.top-actions{position:relative}\n</style>
 
 </head>
 
@@ -164,7 +164,7 @@ body.theme-night .top-theme{background:#243754;color:#ffe08a;border-color:#40577
 
 
 
-<div class="layout"><aside class="nav"><button class="active" data-page="sgpa">∑ SGPA Calculator</button><button data-page="cgpa">◈ CGPA Calculator</button><button data-page="results">▤ Results</button><button data-page="guide">▣ Regulations</button><button data-page="papers">▤ Previous Papers</button></aside>
+<div class="stats" hidden><div id="statCgpa"></div><div id="statSemesters"></div><div id="statBacklogs"></div></div>\n<div class="layout"><aside class="nav"><button class="active" data-page="sgpa">∑ SGPA Calculator</button><button data-page="cgpa">◈ CGPA Calculator</button><button data-page="results">▤ Results</button><button data-page="guide">▣ Regulations</button><button data-page="papers">▤ Previous Papers</button></aside>
 
 <main class="content">
 
@@ -440,6 +440,23 @@ update();
 
 <script src="./student-sync.js"></script>\n<script src="./results.js"></script>
 
+<script>
+(()=>{const $=id=>document.getElementById(id);const menu=$('profileMenu'),profile=$('profileButton'),googleCard=$('googleCard'),slot=$('profileGoogleSlot');
+if(googleCard&&slot)slot.appendChild(googleCard);
+const open=()=>{menu.hidden=false;profile.setAttribute('aria-expanded','true')},close=()=>{menu.hidden=true;profile.setAttribute('aria-expanded','false')};
+profile?.addEventListener('click',()=>menu.hidden?open():close());$('closeProfile')?.addEventListener('click',close);
+$('mailButton')?.addEventListener('click',()=>show('results'));
+document.addEventListener('click',e=>{if(menu&&!menu.contains(e.target)&&profile&&!profile.contains(e.target))close()});
+const fields=['studentFullName','studentRollNumber','studentBranch','studentRegulation','studentAdmissionYear'];
+let data={};try{data=JSON.parse(localStorage.getItem('jsh_student_profile')||'{}')}catch{}
+fields.forEach(id=>{const key=id.replace('student','').replace(/^./,x=>x.toLowerCase());if($(id))$(id).value=data[key]||''});
+$('saveStudentProfile')?.addEventListener('click',()=>{const value={};fields.forEach(id=>value[id.replace('student','').replace(/^./,x=>x.toLowerCase())]=$(id).value.trim());localStorage.setItem('jsh_student_profile',JSON.stringify(value));$('profileSaveStatus').textContent='Student details saved on this device.'});
+$('profileHistory')?.addEventListener('click',()=>{close();show('history')});
+document.querySelectorAll('#profileMenu [data-page]').forEach(b=>b.addEventListener('click',()=>{close();show(b.dataset.page)}));
+const refresh=()=>{if(typeof syncCgpaRows==='function')syncCgpaRows()};
+window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh-sgpa-calculated',refresh);profile?.addEventListener('click',refresh);document.querySelector('[data-page="cgpa"]')?.addEventListener('click',refresh);
+})();
+</script>
 <script>
 /* Theme preference, PWA installation and app-shell registration */
 (()=>{
