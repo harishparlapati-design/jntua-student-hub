@@ -1,6 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   let supabase = null, currentUser = null, searchToken = 0;
+  const isGoogleUser = user => !!user && !user.is_anonymous && (user.app_metadata?.provider === "google" || user.app_metadata?.providers?.includes("google"));
   const status = (id,msg) => { const el=$(id); if(el)el.textContent=msg; };
   function initialize(client){
     if(supabase)return;supabase=client;
@@ -36,7 +37,7 @@
       const {data:authData,error:authError}=await supabase.auth.getUser();
       if(authError)throw authError;
       currentUser=authData?.user||null;
-      if(!currentUser)throw new Error("Sign in with Google before uploading a question paper.");
+      if(!isGoogleUser(currentUser))throw new Error("A Google-authenticated account is required to upload a question paper.");
       const file=$("paperFile")?.files?.[0];if(!file)throw new Error("Choose a question paper first.");
       if(file.size<=0)throw new Error("The selected file is empty.");
       if(file.size>50*1024*1024)throw new Error("Maximum file size is 50 MB.");
