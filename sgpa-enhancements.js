@@ -69,7 +69,6 @@ Add before </body> in index.html:
       obtainedInput.dataset.edited = "yes";
       window.saveSgpaDraft?.();
     });
-    obtainedInput.addEventListener("input", () => { obtainedInput.dataset.edited = "yes"; window.saveSgpaDraft?.(); });
     // Subject rows are added from the catalogue and by manual entry.
     // Do not call an undefined sync() here; that stopped the loader after row one.
     creditInput.addEventListener("input", () => window.saveSgpaDraft?.());
