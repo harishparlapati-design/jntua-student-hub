@@ -339,7 +339,7 @@ $('addBacklog').onclick=()=>{let name=$('backlogName').value.trim();if(!name){al
 
 function home(){let el=$('homeRecent');if(!semesters.length){el.className='empty';el.textContent='No semesters saved yet. Calculate an SGPA and save it to begin.';return}el.className='';el.innerHTML=semesters.slice(-3).reverse().map(s=>'<div class="record"><div><strong>'+esc(s.semester)+' · SGPA '+Number(s.sgpa).toFixed(2)+'</strong><small>'+esc(s.regulation)+' · '+s.credits+' credits</small></div></div>').join('')}
 
-function syncCgpaRows(){const body=$('cgpaRows');body.innerHTML='';if(semesters.length){semesters.slice().sort((a,b)=>String(a.semester).localeCompare(String(b.semester))).forEach(s=>addCgpaRow(s.semester,s.sgpa,s.credits))}else{addCgpaRow('1-1','','');addCgpaRow('1-2','','')}}
+function syncCgpaRows(){const body=$('cgpaRows');if(!body)return;const order=['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'];const previous=new Map([...body.querySelectorAll('tr')].map(tr=>[tr.querySelector('select')?.value,{sgpa:tr.querySelectorAll('input')[0]?.value||'',credits:tr.querySelectorAll('input')[1]?.value||''}]));body.replaceChildren();order.forEach(sem=>{const saved=semesters.find(s=>s.semester===sem);const manual=previous.get(sem)||{};addCgpaRow(sem,saved?Number(saved.sgpa).toFixed(2):manual.sgpa,saved?saved.credits:manual.credits)})}
 
 function update(){let c=semesters.reduce((a,s)=>a+Number(s.credits),0),w=semesters.reduce((a,s)=>a+Number(s.credits)*Number(s.sgpa),0);$('statCgpa').textContent=c?(w/c).toFixed(2):'—';$('statSemesters').textContent=semesters.length;$('statBacklogs').textContent=backlogs.filter(b=>!b.cleared).length;home();history();backlogList();syncCgpaRows()}
 
