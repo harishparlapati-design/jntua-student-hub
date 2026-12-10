@@ -11,7 +11,8 @@
     try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; }
     catch { return []; }
   };
-  const readProfile = () => { try { const value = JSON.parse(localStorage.getItem("jsh_student_profile") || "{}"); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch { return {}; } };\n  const setStatus = message => { const el = $("googleStatus"); if (el) el.textContent = message; };
+  const readProfile = () => { try { const value = JSON.parse(localStorage.getItem("jsh_student_profile") || "{}"); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch { return {}; } };
+  const setStatus = message => { const el = $("googleStatus"); if (el) el.textContent = message; };
   const setSignedOutUI = () => {
     if ($("googleCardTitle")) $("googleCardTitle").textContent = "Sign in with Google";
     if ($("googleIntro")) $("googleIntro").textContent = "Sign in securely with your Google account to access your JNTUA Student Hub. Your academic records will sync automatically.";
@@ -60,7 +61,8 @@
         semesters: readLocal("jsh_semesters"),
         backlogs: readLocal("jsh_backlogs"),
         history: readLocal("jsh_history"),
-        sgpa_draft: (() => { try { return JSON.parse(localStorage.getItem("jsh_sgpa_draft") || "{}"); } catch { return {}; } })(),\n        student_profile: readProfile(),
+        sgpa_draft: (() => { try { return JSON.parse(localStorage.getItem("jsh_sgpa_draft") || "{}"); } catch { return {}; } })(),
+        student_profile: readProfile(),
         updated_at: new Date().toISOString()
       };
       const { error } = await sb.from("student_academic_records").upsert(payload, { onConflict: "user_id" });
@@ -107,7 +109,8 @@
       localSemesters = sameAccount ? readLocal("jsh_semesters") : [];
       localBacklogs = sameAccount ? readLocal("jsh_backlogs") : [];
       const localHistory = sameAccount ? readLocal("jsh_history") : [];
-      const localDraft = sameAccount ? (() => { try { return JSON.parse(localStorage.getItem("jsh_sgpa_draft") || "{}"); } catch { return {}; } })() : {};\n      const localProfile = sameAccount ? readProfile() : {};
+      const localDraft = sameAccount ? (() => { try { return JSON.parse(localStorage.getItem("jsh_sgpa_draft") || "{}"); } catch { return {}; } })() : {};
+      const localProfile = sameAccount ? readProfile() : {};
       const modifiedAfterFetch = sameAccount ? localStorage.getItem(LOCAL_MODIFIED_KEY) : null;
       const changedDuringFetch = sameAccount && modifiedAfterFetch !== modifiedBeforeFetch;
       const localIsNewer = sameAccount && modifiedAfterFetch &&
@@ -121,11 +124,13 @@
         modifiedAfterFetch ? (data?.history || []) : mergeById(data?.history || [], localHistory, "history");
       const restoredDraft = localWins ? localDraft :
         (data?.sgpa_draft && Object.keys(data.sgpa_draft).length ? data.sgpa_draft : localDraft);
+      const restoredProfile = localWins ? localProfile : (data?.student_profile && Object.keys(data.student_profile).length ? data.student_profile : localProfile);
       if (changedDuringFetch) pendingSync = true;
       localStorage.setItem("jsh_semesters", JSON.stringify(mergedSemesters));
       localStorage.setItem("jsh_backlogs", JSON.stringify(mergedBacklogs));
       localStorage.setItem("jsh_history", JSON.stringify(mergedHistory));
-      localStorage.setItem("jsh_sgpa_draft", JSON.stringify(restoredDraft));\n      localStorage.setItem("jsh_student_profile", JSON.stringify(restoredProfile));
+      localStorage.setItem("jsh_sgpa_draft", JSON.stringify(restoredDraft));
+      localStorage.setItem("jsh_student_profile", JSON.stringify(restoredProfile));
       localStorage.setItem("jsh_owner_uid", user.id);
       // Keep the existing calculator/history UI in sync with the restored cloud records.
       if (typeof semesters !== "undefined") semesters = mergedSemesters;
