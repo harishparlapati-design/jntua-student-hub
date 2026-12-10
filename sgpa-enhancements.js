@@ -142,13 +142,16 @@ Add before </body> in index.html:
       const result=await Tesseract.recognize(image,"eng");
       const parsed=[];
       for(const line of result.data.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){
-        const m=line.match(/\b(A\+|A|B|C|D|E|F|AB|MP)\b/i); if(!m)continue;
-        const grade=m[1].toUpperCase(), name=line.replace(m[0],"").replace(/\s{2,}/g," ").replace(/^[\W_]*\d{1,3}[\s.)-]+/,"").trim();
-        if(name.length>=3 && name.length<=100)parsed.push({name,grade,points:gradePoints[grade]??0});
+        // Match longer grade tokens first and do not rely on a trailing word
+        // boundary after '+': '+' is punctuation, so the old A+ pattern never matched.
+        const m=line.match(/(?:^|[^A-Z0-9])(A\s*\+|AB|MP|A|B|C|D|E|F)(?=$|[^A-Z0-9])/i); if(!m)continue;
+        const grade=m[1].replace(/\s+/g,"").toUpperCase();
+        const name=(line.slice(0,m.index)+line.slice(m.index+m[0].length)).replace(/\s{2,}/g," ").replace(/^[\W_]*\d{1,3}[\s.)-]+/,"").trim();
+        if(name.length>=3 && name.length<=100 && Object.prototype.hasOwnProperty.call(gradePoints,grade))parsed.push({name,grade,points:gradePoints[grade]});
       }
       if(!parsed.length){status.textContent="No likely subject/grade rows found. Try a clear, straight, well-lit memo photo.";return;}
       if(!confirm(`OCR found ${parsed.length} possible rows. Import for review? OCR may be wrong; verify all names, grades and credits.`)){status.textContent="Import cancelled.";return;}
-      parsed.forEach(x=>window.addSubject(x.name,"",String(x.points),"0"));
+      parsed.forEach(x=>window.addSubject(x.name,"",x.grade,"0"));
       window.saveSgpaDraft?.(); updateTotals();
       status.textContent=`Imported ${parsed.length} possible rows. Verify every row and enter max credits before calculating SGPA.`;
     }catch(e){console.error(e);status.textContent="OCR failed. Try another image or enter the marks manually."}
