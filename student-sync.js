@@ -4,7 +4,8 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  let sb = null, activeUser = null, syncing = false, pendingSync = false, saveTimer = null;
+  let sb = null, activeUser = null, syncing = false, pendingSync = false, pendingUser = null, saveTimer = null;
+  const LOCAL_MODIFIED_KEY = "jsh_local_modified_at";
   const readLocal = key => {
     try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; }
     catch { return []; }
@@ -50,44 +51,73 @@
   async function saveRemote(showMessage = false) {
     if (!sb || !activeUser) return;
     if (syncing) { pendingSync = true; return; }
-    const payload = {
-      user_id: activeUser.id,
-      semesters: readLocal("jsh_semesters"),
-      backlogs: readLocal("jsh_backlogs"),
-      history: readLocal("jsh_history"),
-      sgpa_draft: (() => { try { return JSON.parse(localStorage.getItem("jsh_sgpa_draft") || "{}"); } catch { return {}; } })(),
-      updated_at: new Date().toISOString()
-    };
-    const { error } = await sb.from("student_academic_records").upsert(payload, { onConflict: "user_id" });
-    if (error) {
+    syncing = true;
+    const userId = activeUser.id;
+    try {
+      const payload = {
+        user_id: userId,
+        semesters: readLocal("jsh_semesters"),
+        backlogs: readLocal("jsh_backlogs"),
+        history: readLocal("jsh_history"),
+        sgpa_draft: (() => { try { return JSON.parse(localStorage.getItem("jsh_sgpa_draft") || "{}"); } catch { return {}; } })(),
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await sb.from("student_academic_records").upsert(payload, { onConflict: "user_id" });
+      if (error) throw error;
+      if (showMessage) setStatus("Signed in · academic records synced successfully.");
+    } catch (error) {
       console.error("Student data sync failed:", error);
       setStatus("Signed in, but cloud save failed. " + error.message);
-      return;
+    } finally {
+      syncing = false;
+      if (pendingUser) {
+        const nextUser = pendingUser; pendingUser = null;
+        loadAndSync(nextUser);
+      } else if (pendingSync && activeUser?.id === userId) {
+        pendingSync = false;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => saveRemote(true), 0);
+      }
     }
-    if (showMessage) setStatus("Signed in · academic records synced successfully.");
   }
   async function loadAndSync(user) {
-    if (!sb || !user || syncing) return;
+    if (!sb || !user) return;
+    if (syncing) {
+      if (activeUser?.id !== user.id) pendingUser = user;
+      else pendingSync = true;
+      return;
+    }
     syncing = true;
     activeUser = user;
     try {
       const previousOwner = localStorage.getItem("jsh_owner_uid");
       const sameAccount = !previousOwner || previousOwner === user.id;
+      const modifiedBeforeFetch = sameAccount ? localStorage.getItem(LOCAL_MODIFIED_KEY) : null;
       let localSemesters = sameAccount ? readLocal("jsh_semesters") : [];
       let localBacklogs = sameAccount ? readLocal("jsh_backlogs") : [];
       const { data, error } = await sb.from("student_academic_records")
         .select("semesters,backlogs,history,sgpa_draft,updated_at").eq("user_id", user.id).maybeSingle();
       if (error) throw error;
-      const mergedSemesters = mergeById(data?.semesters || [], localSemesters, "semester");
-      const mergedBacklogs = mergeById(data?.backlogs || [], localBacklogs, "backlog");
-      // Re-read local data after the network request: the student may have edited
-      // records while the cloud restore was in flight. Never overwrite those edits.
+      // Re-read local values after the request. A local edit during restore wins,
+      // including deletions; blindly merging arrays would resurrect deleted rows.
       localSemesters = sameAccount ? readLocal("jsh_semesters") : [];
       localBacklogs = sameAccount ? readLocal("jsh_backlogs") : [];
       const localHistory = sameAccount ? readLocal("jsh_history") : [];
-      const mergedHistory = mergeById(data?.history || [], localHistory, "history");
       const localDraft = sameAccount ? (() => { try { return JSON.parse(localStorage.getItem("jsh_sgpa_draft") || "{}"); } catch { return {}; } })() : {};
-      const restoredDraft = data?.sgpa_draft && Object.keys(data.sgpa_draft).length ? data.sgpa_draft : localDraft;
+      const modifiedAfterFetch = sameAccount ? localStorage.getItem(LOCAL_MODIFIED_KEY) : null;
+      const changedDuringFetch = sameAccount && modifiedAfterFetch !== modifiedBeforeFetch;
+      const localIsNewer = sameAccount && modifiedAfterFetch &&
+        (!data?.updated_at || Date.parse(modifiedAfterFetch) > Date.parse(data.updated_at));
+      const localWins = sameAccount && (!data || changedDuringFetch || localIsNewer);
+      const mergedSemesters = localWins ? localSemesters :
+        modifiedAfterFetch ? (data?.semesters || []) : mergeById(data?.semesters || [], localSemesters, "semester");
+      const mergedBacklogs = localWins ? localBacklogs :
+        modifiedAfterFetch ? (data?.backlogs || []) : mergeById(data?.backlogs || [], localBacklogs, "backlog");
+      const mergedHistory = localWins ? localHistory :
+        modifiedAfterFetch ? (data?.history || []) : mergeById(data?.history || [], localHistory, "history");
+      const restoredDraft = localWins ? localDraft :
+        (data?.sgpa_draft && Object.keys(data.sgpa_draft).length ? data.sgpa_draft : localDraft);
+      if (changedDuringFetch) pendingSync = true;
       localStorage.setItem("jsh_semesters", JSON.stringify(mergedSemesters));
       localStorage.setItem("jsh_backlogs", JSON.stringify(mergedBacklogs));
       localStorage.setItem("jsh_history", JSON.stringify(mergedHistory));
@@ -111,7 +141,10 @@
       setStatus("Signed in, but database sync needs attention: " + error.message);
     } finally {
       syncing = false;
-      if (pendingSync && activeUser?.id === user.id) {
+      if (pendingUser) {
+        const nextUser = pendingUser; pendingUser = null;
+        loadAndSync(nextUser);
+      } else if (pendingSync && activeUser?.id === user.id) {
         pendingSync = false;
         clearTimeout(saveTimer);
         saveTimer = setTimeout(() => saveRemote(true), 0);
