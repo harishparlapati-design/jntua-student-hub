@@ -29,7 +29,7 @@
   }
   function inferSubjectType(name) {
     const value=String(name||"").toLowerCase();
-    if (/\\b(lab|laboratory|workshop)\\b/.test(value)) return "Lab";
+    if (/\b(lab|laboratory|workshop)\b/.test(value)) return "Lab";
     if (/project work|internship/.test(value)) return "Project";
     if (/elective/.test(value)) return "Elective";
     if (/skill enhancement|skill oriented|skill course/.test(value)) return "Skill";
@@ -168,7 +168,7 @@
       if (!batch.length) throw new Error("Choose a branch and save subjects for at least one semester.");
       const code = $("v4RegCode").value.trim().toUpperCase();
       const year = Number($("v4StartYear").value) || null;
-      if (!/^R\\d{2,4}$/i.test(code)) throw new Error("Enter a regulation code such as R26.");
+      if (!/^R\d{2,4}$/i.test(code)) throw new Error("Enter a regulation code such as R26.");
       if (!year) throw new Error("Enter the starting year.");
 
       const { data: authData, error: authError } = await client.auth.getUser();
