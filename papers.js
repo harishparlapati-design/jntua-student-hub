@@ -40,13 +40,26 @@
       if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Only PDF, JPG, PNG and WEBP files are allowed.");
       const s=await selected(), subject=$("paperSubject").value;
       if(!subject)throw new Error("Choose a subject before uploading.");
-      if(!s.subjects.some(x=>x.subject_name===subject))throw new Error("This subject is not in the published catalogue.");
+      const matchedSubject=s.subjects.find(x=>x.subject_name===subject);
+      if(!matchedSubject)throw new Error("This subject is not in the published catalogue.");
       status("paperUploadStatus","Uploading paper…");
       const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=`${currentUser.id}/${crypto.randomUUID()}_${safe}`;
-      const {error:up}=await supabase.storage.from("question-papers").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});if(up)throw up;
-      const {data:sub}=await supabase.from("academic_subjects").select("id,subject_code").eq("regulation_id",$("paperReg").value).eq("branch_id",$("paperBranch").value).eq("semester_id",$("paperSem").value).eq("subject_name",subject).single();
-      const {error:ins}=await supabase.from("question_papers").insert({regulation:s.regulation,semester:s.semester,branch:s.branch,subject_name:subject,subject_code:sub?.subject_code||null,file_name:file.name,file_path:path,file_type:file.type,uploaded_by:currentUser.id});
-      if(ins){await supabase.storage.from("question-papers").remove([path]);throw ins;}
+      const {error:up}=await supabase.storage.from("question-papers").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+      if(up)throw up;
+      // Reuse the already-loaded subject row; a second .single() query could
+      // fail on duplicate names and leave an orphaned Storage object.
+      try {
+        const {error:ins}=await supabase.from("question_papers").insert({
+          regulation:s.regulation,semester:s.semester,branch:s.branch,
+          subject_name:subject,subject_code:matchedSubject.subject_code||null,
+          file_name:file.name,file_path:path,file_type:file.type,uploaded_by:currentUser.id
+        });
+        if(ins)throw ins;
+      } catch(metadataError) {
+        const {error:cleanupError}=await supabase.storage.from("question-papers").remove([path]);
+        if(cleanupError)console.error("Could not remove orphaned paper upload:",cleanupError);
+        throw metadataError;
+      }
       status("paperUploadStatus","Paper uploaded successfully.");$("paperFile").value="";await searchPapers();
     }catch(e){status("paperUploadStatus","Upload failed: "+e.message);}
   }
