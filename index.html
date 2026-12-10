@@ -299,6 +299,7 @@ function currentRegulationCode(){
 }
 function normalizeGrade(g){
   const value=String(g??'').trim().toUpperCase();
+  if(value==='A+')return currentRegulationCode()==='R23'?'S':'A_PLUS';
   if(currentRegulationCode()==='R23' && value==='A_PLUS')return 'S';
   if(currentRegulationCode()==='R20' && value==='S')return 'A_PLUS';
   if(Object.prototype.hasOwnProperty.call(GRADE_POINTS,value))return value;
