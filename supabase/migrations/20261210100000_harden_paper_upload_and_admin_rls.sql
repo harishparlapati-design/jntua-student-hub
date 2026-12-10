@@ -35,3 +35,10 @@ drop policy if exists "Paper admins can read their own membership" on public.pap
 create policy "Paper admins can read their own membership"
 on public.paper_admins for select to authenticated
 using ((select auth.uid()) = user_id);
+
+
+-- Cover foreign-key joins used by regulation attribution and personal overrides.
+create index if not exists idx_academic_regulations_submitted_by
+  on public.academic_regulations(submitted_by);
+create index if not exists idx_academic_subject_credit_overrides_subject_id
+  on public.academic_subject_credit_overrides(subject_id);
