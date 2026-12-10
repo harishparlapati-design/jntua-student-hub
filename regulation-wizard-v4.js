@@ -27,13 +27,24 @@
       credits: Number(row.querySelector(".v4credits").value)
     })).filter(row => row.subject_name || row.credits);
   }
+  function inferSubjectType(name) {
+    const value=String(name||"").toLowerCase();
+    if (/\\b(lab|laboratory|workshop)\\b/.test(value)) return "Lab";
+    if (/project work|internship/.test(value)) return "Project";
+    if (/elective/.test(value)) return "Elective";
+    if (/skill enhancement|skill oriented|skill course/.test(value)) return "Skill";
+    if (/nss|ncc|activity|community service/.test(value)) return "Activity";
+    return "Theory";
+  }
   function saveBatch() {
     const semester = $("v4Semester").value;
     const branch = $("v4Branch").value;
     const rows = currentRows();
     if (!semester || !branch) throw new Error("Select a branch and semester.");
-    if (rows.some(row => !row.subject_name || !(row.credits > 0))) throw new Error("Complete every subject name and enter credits greater than zero.");
+    if (rows.some(row => !row.subject_name || !(row.credits >= 0.5) || row.credits > 30 || !Number.isInteger(row.credits * 2))) throw new Error("Complete every subject name and enter credits from 0.5 to 30 in 0.5 increments.");
     if (!rows.length) throw new Error("Add at least one subject.");
+    const names=rows.map(row=>row.subject_name.toLocaleLowerCase());
+    if(new Set(names).size!==names.length)throw new Error("Remove duplicate subject names from this semester.");
     const key = `${semester}|${branch}`;
     batch = batch.filter(group => group.key !== key);
     batch.push({ key, semester, branch, subjects: rows });
@@ -157,52 +168,41 @@
       if (!batch.length) throw new Error("Choose a branch and save subjects for at least one semester.");
       const code = $("v4RegCode").value.trim().toUpperCase();
       const year = Number($("v4StartYear").value) || null;
-      if (!/^R\d{2,4}$/i.test(code)) throw new Error("Enter a regulation code such as R26.");
+      if (!/^R\\d{2,4}$/i.test(code)) throw new Error("Enter a regulation code such as R26.");
       if (!year) throw new Error("Enter the starting year.");
-      if (!college) throw new Error("JNTUACEP college is not in the active catalogue.");
-      const collegeScope = collegeId;
 
       const { data: authData, error: authError } = await client.auth.getUser();
       if (authError) throw authError;
       const user = authData?.user;
-      if (!user) throw new Error("Please sign in to your student account before publishing. Your account name will be shown with the shared regulation.");
-      const meta = user.user_metadata || {};
-      const contributor = String(meta.full_name || meta.name || meta.display_name || user.email || "Signed-in student").trim();
-      const regulationPayload = {
-        college_id: collegeScope,
-        university_name: "JNTUA",
-        regulation_code: code,
-        regulation_name: code,
-        start_year: year,
-        submitted_by: user.id,
-        submitted_by_label: contributor,
-        is_active: true
-      };
-      const result = await client.from("academic_regulations").insert(regulationPayload).select().single();
-      if (result.error) {
-        if (result.error.code === "23505") throw new Error("This regulation code already exists. Choose a new regulation code instead of replacing the shared catalogue.");
-        throw result.error;
-      }
-      const regulation = result.data;
+      if (!user) throw new Error("Please sign in with Google before publishing. Your contributor identity is attached automatically.");
 
-      const payload = [];
-      for (const group of batch) {
-        const branch = branches.find(row => row.branch_code === group.branch);
-        const semester = semesters.find(row => row.semester_code === group.semester);
-        if (!branch || !semester) throw new Error(`Branch/semester mapping missing for ${group.branch} / ${group.semester}.`);
-        group.subjects.forEach((subject, index) => payload.push({
-          regulation_id: regulation.id,
-          branch_id: branch.id,
-          semester_id: semester.id,
-          subject_code: null,
-          subject_name: subject.subject_name,
-          credits: subject.credits,
-          subject_type: "Theory",
-          is_active: true
+      const payload=[];
+      for(const group of batch){
+        const branch=branches.find(row=>row.branch_code===group.branch);
+        const semester=semesters.find(row=>row.semester_code===group.semester);
+        if(!branch||!semester)throw new Error(`Branch/semester mapping missing for ${group.branch} / ${group.semester}.`);
+        group.subjects.forEach(subject=>payload.push({
+          branch_id:branch.id,
+          semester_id:semester.id,
+          subject_name:subject.subject_name,
+          credits:subject.credits,
+          subject_type:inferSubjectType(subject.subject_name)
         }));
       }
-      const { error: subjectError } = await client.from("academic_subjects").insert(payload);
-      if (subjectError) throw subjectError;
+
+      say("Publishing regulation and subjects atomically…");
+      const {data:regulationId,error:publishError}=await client.rpc("publish_jntuacep_regulation",{
+        p_regulation:{
+          college_id:collegeId,
+          regulation_code:code,
+          regulation_name:code,
+          start_year:year,
+          submitted_by_label:user.user_metadata?.full_name||user.user_metadata?.name||user.email||"Signed-in student"
+        },
+        p_subjects:payload
+      });
+      if(publishError)throw publishError;
+      if(!regulationId)throw new Error("Publish did not return a regulation ID.");
 
       say(`Published ${code} for ${college.college_name}: ${batch.length} branch/semester groups and ${payload.length} subjects. Everyone can now see the shared catalogue.`);
       await window.JSHV4?.reload?.();
