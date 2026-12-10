@@ -47,7 +47,7 @@ async function load(){
   while((m=re.exec(text))){const href=m[2].startsWith("http")?m[2]:new URL(m[2],PORTAL).href;const item=parseTitle(m[1],href);if(Array.isArray(item))links.push(...item);else if(item)links.push(item)}
   // Also support HTML-like anchors if the reader changes its output format.
   if(!links.length){const doc=new DOMParser().parseFromString(text,"text/html");doc.querySelectorAll("a[href]").forEach(a=>{const item=parseTitle(a.textContent,a.href);if(Array.isArray(item))links.push(...item);else if(item)links.push(item)})}
-  const unique=new Map();links.forEach(x=>unique.set(x.url,x));all=[...unique.values()];
+  const unique=new Map();links.forEach(x=>unique.set(x.reg+"|"+x.semester+"|"+x.url,x));all=[...unique.values()];
   status.textContent=all.length?"Loaded "+all.length+" R20/R23 B.Tech result links from the official listing.":"The listing was reached, but its result links could not be parsed. Use the official portal link below.";
   render();
  }catch(error){
