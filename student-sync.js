@@ -6,6 +6,7 @@
   const $ = id => document.getElementById(id);
   let sb = null, activeUser = null, syncing = false, pendingSync = false, pendingUser = null, saveTimer = null;
   const LOCAL_MODIFIED_KEY = "jsh_local_modified_at";
+  const isGoogleUser = user => !!user && !user.is_anonymous && (user.app_metadata?.provider === "google" || user.app_metadata?.providers?.includes("google"));
   const readLocal = key => {
     try { const value = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(value) ? value : []; }
     catch { return []; }
@@ -49,7 +50,7 @@
     return [...map.values()];
   };
   async function saveRemote(showMessage = false) {
-    if (!sb || !activeUser) return;
+    if (!sb || !isGoogleUser(activeUser)) return;
     if (syncing) { pendingSync = true; return; }
     syncing = true;
     const userId = activeUser.id;
@@ -81,7 +82,7 @@
     }
   }
   async function loadAndSync(user) {
-    if (!sb || !user) return;
+    if (!sb || !isGoogleUser(user)) return;
     if (syncing) {
       if (activeUser?.id !== user.id) { pendingUser = user; activeUser = user; }
       else pendingSync = true;
@@ -212,9 +213,13 @@
       // Defer database work out of the auth callback to avoid holding the auth lock.
       setTimeout(() => {
         window.dispatchEvent(new CustomEvent("jsh-auth-changed", { detail: { user: session?.user || null } }));
-        if (session?.user) {
+        if (session?.user && isGoogleUser(session.user)) {
           setSignedInUI(session.user);
           if (activeUser?.id !== session.user.id) loadAndSync(session.user);
+        } else if (session?.user) {
+          activeUser = null;
+          setSignedOutUI();
+          setStatus("Google sign-in is required. Anonymous or non-Google sessions cannot access student records.");
         } else if (event === "SIGNED_OUT") {
           activeUser = null;
           clearTimeout(saveTimer);
@@ -238,9 +243,12 @@
     });
     sb.auth.getSession().then(({ data, error }) => {
       if (error) { setStatus("Could not check sign-in status: " + error.message); return; }
-      if (data.session?.user) {
+      if (data.session?.user && isGoogleUser(data.session.user)) {
         setSignedInUI(data.session.user);
         loadAndSync(data.session.user);
+      } else if (data.session?.user) {
+        setSignedOutUI();
+        setStatus("Google sign-in is required. Anonymous or non-Google sessions cannot access student records.");
       } else {
         setSignedOutUI();
         setStatus("Not signed in. Calculations remain available on this device.");
