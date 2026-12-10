@@ -1,6 +1,18 @@
 /* JNTUA Student Hub — network-first app shell with offline fallback. */
-const CACHE_NAME = "jntua-student-hub-v5";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/jntua-hub.svg"];
+const CACHE_NAME = "jntua-student-hub-v6";
+const APP_SHELL = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icons/jntua-hub.svg",
+  "./academic-catalogue.js",
+  "./student-sync.js",
+  "./papers.js",
+  "./regulation-wizard-v4.js",
+  "./sgpa-enhancements.js",
+  "./supabase-config.js",
+  "./previous-papers.html"
+];
 
 self.addEventListener("install", event => event.waitUntil(
   caches.open(CACHE_NAME)
@@ -10,7 +22,7 @@ self.addEventListener("install", event => event.waitUntil(
 
 self.addEventListener("activate", event => event.waitUntil(
   caches.keys()
-    .then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key))))
+    .then(keys => Promise.all(keys.filter(key => key.startsWith("jntua-student-hub-") && key !== CACHE_NAME).map(key => caches.delete(key))))
     .then(() => self.clients.claim())
 ));
 
@@ -18,8 +30,6 @@ async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
     const response = await fetch(request);
-    // Cache only successful same-origin basic responses. Never replace a good
-    // cached asset with an error/opaque response.
     if (response && response.ok && response.type === "basic") {
       await cache.put(request, response.clone());
     }
