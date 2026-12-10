@@ -143,7 +143,7 @@ Add before </body> in index.html:
       for(const line of result.data.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){
         // Match longer grade tokens first and do not rely on a trailing word
         // boundary after '+': '+' is punctuation, so the old A+ pattern never matched.
-        const m=line.match(/(?:^|[^A-Z0-9])(A\s*\+|AB|MP|A|B|C|D|E|F)(?=$|[^A-Z0-9])/i); if(!m)continue;
+        const m=line.match(/(?:^|[^A-Z0-9])(A\s*\+|AB|MP|S|A|B|C|D|E|F)(?=$|[^A-Z0-9])/i); if(!m)continue;
         const grade=m[1].replace(/\s+/g,"").toUpperCase();
         const name=(line.slice(0,m.index)+line.slice(m.index+m[0].length)).replace(/\s{2,}/g," ").replace(/^[\W_]*\d{1,3}[\s.)-]+/,"").trim();
         if(name.length>=3 && name.length<=100 && Object.prototype.hasOwnProperty.call(gradePoints,grade))parsed.push({name,grade,points:gradePoints[grade]});
