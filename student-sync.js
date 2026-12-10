@@ -131,6 +131,7 @@
       localStorage.setItem("jsh_history", JSON.stringify(mergedHistory));
       localStorage.setItem("jsh_sgpa_draft", JSON.stringify(restoredDraft));
       localStorage.setItem("jsh_student_profile", JSON.stringify(restoredProfile));
+      window.dispatchEvent(new CustomEvent("jsh-profile-restored", { detail: restoredProfile }));
       localStorage.setItem("jsh_owner_uid", user.id);
       // Keep the existing calculator/history UI in sync with the restored cloud records.
       if (typeof semesters !== "undefined") semesters = mergedSemesters;
@@ -183,6 +184,7 @@
     activeUser = null;
     clearTimeout(saveTimer);
     ["jsh_semesters","jsh_backlogs","jsh_history","jsh_sgpa_draft","jsh_student_profile"].forEach(k => localStorage.removeItem(k));
+    window.dispatchEvent(new CustomEvent("jsh-profile-restored", { detail: {} }));
     if (typeof semesters !== "undefined") semesters = [];
     if (typeof backlogs !== "undefined") backlogs = [];
     if (typeof attempts !== "undefined") attempts = [];
