@@ -99,12 +99,28 @@
     const rows=result.data||[];
     const user=sessionResult.data?.session?.user;
     catalogueUserId=user?.id||null;
+    let personalMap=new Map();
     if(user && rows.length){
       const {data:overrides,error:overrideError}=await sb.from("academic_subject_credit_overrides").select("subject_id,credits").eq("user_id",user.id).in("subject_id",rows.map(x=>x.id));
       if(overrideError)throw overrideError;
-      const map=new Map((overrides||[]).map(x=>[x.subject_id,Number(x.credits)]));
-      rows.forEach(x=>{x.subject_name=cleanSubjectName(x.subject_name);x.official_credits=Number(x.credits);x.personal_credits=map.has(x.id)?map.get(x.id):null;if(map.has(x.id))x.credits=map.get(x.id);});
-    }else rows.forEach(x=>{x.subject_name=cleanSubjectName(x.subject_name);x.official_credits=Number(x.credits);x.personal_credits=null;});
+      personalMap=new Map((overrides||[]).map(x=>[x.subject_id,Number(x.credits)]));
+    }
+    let communityMap=new Map();
+    if(rows.length){
+      const {data:community,error:communityError}=await sb.from("academic_subject_community_consensus").select("subject_id,submission_count,average_credits,consensus_ready").in("subject_id",rows.map(x=>x.id));
+      if(communityError)console.warn("Community subject averages unavailable; using official credits.",communityError);
+      else communityMap=new Map((community||[]).map(x=>[x.subject_id,x]));
+    }
+    rows.forEach(x=>{
+      x.subject_name=cleanSubjectName(x.subject_name);
+      x.official_credits=Number(x.credits);
+      x.personal_credits=personalMap.has(x.id)?personalMap.get(x.id):null;
+      const consensus=communityMap.get(x.id);
+      x.community_credits=consensus?.consensus_ready?Number(consensus.average_credits):null;
+      // The calculator uses a community average only after 3 distinct student proposals.
+      // A student's own private override, if present, remains their personal choice.
+      x.credits=personalMap.has(x.id)?personalMap.get(x.id):(x.community_credits??x.official_credits);
+    });
     subjectCache.set([user?.id||"public",regulationId,branchId,semesterId].join("|"),{time:Date.now(),rows:rows.map(x=>({...x}))});
     return rows;
   }
@@ -155,7 +171,7 @@
       if(subjectTable)subjectTable.hidden=false;
       if(addButton)addButton.hidden=false;
       const note=document.querySelector("#page-sgpa .notice");
-      if(note)note.textContent=`Loaded all ${rows.length} subjects for this regulation, semester and branch. Enter obtained credits and select grades.`;
+      if(note){const communityCount=rows.filter(x=>x.community_credits!==null).length;note.textContent=`Loaded all ${rows.length} subjects for this regulation, semester and branch. ${communityCount?communityCount+" subjects use the 3+ student community average; official credits remain available in Regulations.":"Official credits are in use until a subject receives 3 student proposals."} Enter obtained credits and select grades.`;}
       // Restore this selection only; never replace another semester draft with blank catalogue rows.
       window.restoreSgpaDraftForCurrentSelection?.();
     }catch(e){
