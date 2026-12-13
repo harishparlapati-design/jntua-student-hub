@@ -42,8 +42,9 @@
     if ($("googleConnect")) $("googleConnect").style.display = "none";
     if ($("googleSignOut")) $("googleSignOut").style.display = "inline-flex";
     if ($("homeGreetingName")) $("homeGreetingName").textContent = first;
+    if ($("studentFullName") && !$("studentFullName").value.trim()) $("studentFullName").value = name;
     if ($("heroFirstName")) $("heroFirstName").textContent = first + "'s semester.";
-    if (photo && $("brandAvatar")) $("brandAvatar").innerHTML = '<img src="' + photo.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
+    if ($("brandAvatar")) $("brandAvatar").textContent = "J";
     if ($("profileButton")) $("profileButton").innerHTML = photo ? '<img src="' + photo.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">': '<span aria-hidden="true">👤</span>';
   };
   const mergeById = (remote, local, kind) => {
@@ -176,7 +177,7 @@
       provider: "google",
       // Do not force Google consent on every login. Supabase stores the app session;
       // Drive offline access is not used by this app currently.
-      options: { redirectTo }
+      options: { redirectTo, queryParams: { prompt: "select_account" } }
     });
     if (error) {
       $("googleConnect").disabled = false;
