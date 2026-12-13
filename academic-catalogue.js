@@ -170,7 +170,7 @@
     if(token!==paperLoadToken||cid!==val("paperCollege")||rid!==val("paperReg")||bid!==val("paperBranch")||sid!==val("paperSem"))return;
     const el=$("paperSubject"); const old=el.value;
     el.replaceChildren(new Option("All subjects",""));
-    rows.forEach(s=>el.add(new Option(s.subject_name+" · "+Number(s.credits).toFixed(2).replace(/\.00$/,"")+" credits",s.subject_name)));
+    rows.forEach(s=>el.add(new Option(s.subject_name,s.subject_name)));
     if([...el.options].some(o=>o.value===old))el.value=old;
   }
   function updateRegulationDetails(){
