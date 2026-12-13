@@ -25,6 +25,8 @@
 
   async function loadBase() {
     const sb = client(); if (!sb) return;
+    const {data:authState}=await sb.auth.getSession();
+    catalogueUserId=authState?.session?.user?.id||null;
     const [c,r,b,s] = await Promise.all([
       sb.from("academic_colleges").select("id,college_name,college_type,college_code").eq("is_active", true).order("college_name"),
       sb.from("academic_regulations").select("id,college_id,regulation_code,regulation_name,start_year,university_name,submitted_by,submitted_by_label").eq("is_active", true).order("start_year", {ascending:true}),
@@ -212,7 +214,7 @@
             try{
               const {error}=await client().from("academic_subject_credit_overrides").upsert({user_id:user.id,subject_id:subject.id,credits:value,updated_at:new Date().toISOString()},{onConflict:"user_id,subject_id"});
               if(error)throw error;
-              subject.credits=value;subject.personal_credits=value;
+              subject.credits=value;subject.personal_credits=value;subjectCache.clear();
               note.textContent="Personal credit saved. Only your signed-in account sees this change; the official catalogue remains unchanged.";
               loadSubjectsForSgpa().catch(console.error);loadPaperSubjects().catch(console.error);
             }catch(e){note.textContent="Could not save personal credit: "+e.message;input.value=String(subject.credits);}
