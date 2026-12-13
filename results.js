@@ -1,16 +1,14 @@
-/* JNTUA Student Hub — official results index reader.
-   Reads the published result-link directory; never asks for hall-ticket credentials. */
+/* JNTUA Student Hub — searchable official JNTUACEP results archive. */
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
 const PORTAL="https://jntuacep.ac.in/results/";
 const PROXY="https://r.jina.ai/http://jntuacep.ac.in/results/";
 const semesters=["1-1","1-2","2-1","2-2","3-1","3-2","4-1","4-2"];
-let all=[],activeReg="",activeSem="";
-function romanYear(n){return ({I:1,II:2,III:3,IV:4})[String(n||"").toUpperCase()]||0}
+let all=[],activeReg="",activeSem="",searchText="";
+const romanYear=n=>({I:1,II:2,III:3,IV:4})[String(n||"").toUpperCase()]||0;
 function parseTitle(title,url){
- const t=title.replace(/\s+/g," ").trim();
- let reg=(t.match(/\b(R20|R23)\b/i)||[])[1]?.toUpperCase();
- if(!reg)return null;
+ const t=String(title||"").replace(/\s+/g," ").trim();
+ const reg=(t.match(/\b(R20|R23)\b/i)||[])[1]?.toUpperCase();if(!reg)return null;
  let m=t.match(/\bI,\s*II,\s*III,\s*IV\s+B\.Tech\s+(I{1,2})\s+Semester\b/i);
  if(m){const sem=romanYear(m[1]);return [1,2,3,4].map(year=>({reg,semester:year+"-"+sem,title:t,url}));}
  let year=0,sem=0;
@@ -21,40 +19,48 @@ function parseTitle(title,url){
  if(!year||!sem)return null;
  return {reg,semester:year+"-"+sem,title:t,url};
 }
+function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function render(){
- const regBox=$("resultsRegulations"),semBox=$("resultsSemesters"),list=$("resultsList");
+ const regBox=$("resultsRegulations"),semBox=$("resultsSemesters"),list=$("resultsList"),summary=$("resultsSummary");
  if(!regBox||!semBox||!list)return;
- regBox.querySelectorAll("[data-result-reg]").forEach(b=>b.classList.toggle("active",b.dataset.resultReg===activeReg));
- semBox.hidden=!activeReg;semBox.replaceChildren();
- semesters.forEach(s=>{const b=document.createElement("button");b.className="btn secondary result-semester";b.textContent=s;b.classList.toggle("active",s===activeSem);b.onclick=()=>{activeSem=s;render()};semBox.append(b)});
- if(!activeReg){list.innerHTML='<div class="result-empty">Select R20 or R23 to view available semester results.</div>';return}
- if(!activeSem){list.innerHTML='<div class="result-empty">Select a semester. Only semesters with published links will show results.</div>';return}
+ regBox.querySelectorAll("[data-result-reg]").forEach(b=>{const on=b.dataset.resultReg===activeReg;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});
+ semBox.replaceChildren();
+ if(!activeReg){semBox.append(make("span","results-prompt","Choose a regulation first"));list.replaceChildren(make("div","results-empty","Select R20 or R23 to view published B.Tech results."));if(summary)summary.textContent="Select a regulation and semester to browse results.";return}
+ semesters.forEach(s=>{const b=make("button","btn secondary result-semester",s);b.type="button";b.classList.toggle("active",s===activeSem);b.setAttribute("aria-pressed",String(s===activeSem));b.onclick=()=>{activeSem=s;render()};semBox.append(b)});
+ if(!activeSem){list.replaceChildren(make("div","results-empty","Select a semester. The newest announcement and its previous result phases will appear here."));if(summary)summary.textContent="Choose a semester to see the latest result and archive.";return}
  const matches=all.filter(x=>x.reg===activeReg&&x.semester===activeSem);
- // Keep the order published by JNTUACEP (the portal lists newest results first).
- if(!matches.length){list.innerHTML='<div class="result-empty">No '+activeReg+' result link for '+activeSem+' was found in the official listing. Check the official portal for updates.</div>';return}
+ const filtered=matches.filter(x=>(x.title+" "+x.reg+" "+x.semester).toLowerCase().includes(searchText));
+ if(summary)summary.innerHTML="";
+ if(summary){const count=make("span","results-count",String(filtered.length));summary.append(count,document.createTextNode(" result announcement"+(filtered.length===1?"":"s")+" found for "+activeReg+" · "+activeSem+(searchText?" matching your search":"")+". Newest official listing appears first."))}
  list.replaceChildren();
- matches.forEach(item=>{const row=document.createElement("div");row.className="result-link";const left=document.createElement("div");const title=document.createElement("div");title.textContent=item.title;const meta=document.createElement("div");meta.className="result-meta";meta.textContent="Official JNTUACEP result application";left.append(title,meta);const a=document.createElement("a");a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open result ↗";row.append(left,a);list.append(row)});
+ if(!filtered.length){list.append(make("div","results-empty",matches.length?"No announcements match your search. Try another word or clear the search.":"No "+activeReg+" B.Tech "+activeSem+" link was found in the current official listing."));return}
+ filtered.forEach((item,index)=>{
+  const card=make("article","result-card"+(index===0&&!searchText?" latest":""));
+  const isSupp=/supplementary/i.test(item.title),isPhase=/phase\s*\d+/i.test(item.title);
+  const art=make("div","result-art "+(isSupp?"supp":isPhase?"phase":"regular"));
+  art.setAttribute("aria-hidden","true");art.append(make("span","",isSupp?"🔄":isPhase?"🏅":"🎓"));
+  const body=make("div","result-card-body"),title=make("div","result-card-title",item.title);
+  const meta=make("div","result-card-meta");meta.append(make("span","result-tag",item.reg),make("span","result-tag",item.semester),make("span","result-tag",isSupp?"Supplementary":/regular/i.test(item.title)?"Regular":"Examination"));
+  if(index===0&&!searchText)meta.append(make("span","result-tag","Latest listed"));
+  const actions=make("div","result-card-actions"),a=make("a","result-open","View on JNTUACEP ↗");
+  a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";a.setAttribute("aria-label","Open "+item.title+" on the official JNTUACEP website");
+  actions.append(a);body.append(title,meta,actions);card.append(art,body);list.append(card);
+ });
 }
 async function load(){
  const status=$("resultsStatus");if(!status)return;
  status.textContent="Fetching the official JNTUACEP results listing…";
  try{
-  const response=await fetch(PROXY,{headers:{Accept:"text/plain"},cache:"no-store"});
-  if(!response.ok)throw new Error("The public listing mirror returned HTTP "+response.status);
-  const text=await response.text();const links=[];
-  // Jina Reader returns Markdown links. Keep the official destination URL from each anchor.
-  const re=/\[([^\]]{8,300})\]\(([^\s)]+)\)/g;let m;
-  while((m=re.exec(text))){const href=m[2].startsWith("http")?m[2]:new URL(m[2],PORTAL).href;const item=parseTitle(m[1],href);if(Array.isArray(item))links.push(...item);else if(item)links.push(item)}
-  // Also support HTML-like anchors if the reader changes its output format.
-  if(!links.length){const doc=new DOMParser().parseFromString(text,"text/html");doc.querySelectorAll("a[href]").forEach(a=>{const item=parseTitle(a.textContent,a.href);if(Array.isArray(item))links.push(...item);else if(item)links.push(item)})}
+  const response=await fetch(PROXY,{headers:{Accept:"text/plain"},cache:"no-store"});if(!response.ok)throw new Error("Official listing mirror returned HTTP "+response.status);
+  const text=await response.text(),links=[];const re=/\[([^\]]{8,300})\]\(([^\s)]+)\)/g;let m;
+  while((m=re.exec(text))){const href=m[2].startsWith("http")?m[2]:new URL(m[2],PORTAL).href;const parsed=parseTitle(m[1],href);if(Array.isArray(parsed))links.push(...parsed);else if(parsed)links.push(parsed)}
+  if(!links.length){const doc=new DOMParser().parseFromString(text,"text/html");doc.querySelectorAll("a[href]").forEach(a=>{const parsed=parseTitle(a.textContent,a.href);if(Array.isArray(parsed))links.push(...parsed);else if(parsed)links.push(parsed)})}
   const unique=new Map();links.forEach(x=>unique.set(x.reg+"|"+x.semester+"|"+x.url,x));all=[...unique.values()];
-  status.textContent=all.length?"Loaded "+all.length+" R20/R23 B.Tech result links from the official listing.":"The listing was reached, but its result links could not be parsed. Use the official portal link below.";
+  status.textContent=all.length?"Loaded "+all.length+" R20/R23 B.Tech result entries from the official JNTUACEP listing. The first matching entry is the latest published listing.":"The official listing opened, but its links could not be read. Use the official portal link below.";
   render();
- }catch(error){
-  status.textContent="Automatic listing is temporarily unavailable ("+error.message+"). The official portal remains available below; this page will retry when refreshed.";
-  render();
- }
+ }catch(error){status.textContent="Automatic results refresh is temporarily unavailable ("+error.message+"). Previously cached links are not shown as current; open the official portal below or refresh later.";render()}
 }
 document.querySelectorAll("[data-result-reg]").forEach(b=>b.addEventListener("click",()=>{activeReg=b.dataset.resultReg;activeSem="";render()}));
+$("resultsSearch")?.addEventListener("input",e=>{searchText=e.target.value.trim().toLowerCase();render()});
 window.addEventListener("load",load,{once:true});
 })();
