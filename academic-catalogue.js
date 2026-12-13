@@ -73,7 +73,7 @@
       const allRows=regsForCollege(val(cid));
       const rows=allRows;
       const previous=$(rid)?.value;
-      setOptions(rid,rows,r=>rid==="regS"?r.regulation_code:`${r.regulation_code} — ${r.regulation_name}`,r=>r.id,"Select regulation");
+      setOptions(rid,rows,r=>r.regulation_code,r=>r.id,"Select regulation");
       if(rid==="regS") {
         const addOption=new Option("＋ Add Regulation","__add_regulation__");
         $(rid).add(addOption);
