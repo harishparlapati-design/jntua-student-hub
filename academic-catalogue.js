@@ -189,8 +189,7 @@
     if($("regulationDetails"))$("regulationDetails").textContent=r?`${r.regulation_code}: ${r.regulation_name}. ${r.start_year ? "Starting year: "+r.start_year+". " : ""}${r.submitted_by_label ? "Published by: "+r.submitted_by_label+". " : "Shared JNTUACEP catalogue. "}Subjects appear here after they are published.`:"Choose a regulation.";
   }
   async function loadRegulationView(){
-    const token=++regulationViewToken;
-    const table=$("guideSubjectTable"), body=$("guideSubjectRows"), note=$("regulationDetails");
+    const token=++regulationViewToken, table=$("guideSubjectTable"), body=$("guideSubjectRows"), note=$("regulationDetails");
     if(!table||!body)return;
     const cid=val("collegeGuide"),rid=val("regGuide"),bid=val("guideBranch"),sid=val("guideSemester");
     body.replaceChildren();table.hidden=true;
@@ -198,35 +197,53 @@
     try{
       const rows=await subjectRows(cid,rid,bid,sid);
       if(token!==regulationViewToken||cid!==val("collegeGuide")||rid!==val("regGuide")||bid!==val("guideBranch")||sid!==val("guideSemester"))return;
-      if(!rows.length){note.textContent="No subjects are published for this selection yet.";return;}
-      const {data:{user}}=await client().auth.getUser();
+      if(!rows.length){note.textContent="No verified subjects are published for this selection yet. Check the official course structure; do not guess credits.";return;}
+      const sb=client(), auth=await sb.auth.getUser(), user=auth.data.user, ids=rows.map(x=>x.id);
+      const [cons,own,admin]=await Promise.all([
+        sb.from("academic_subject_community_consensus").select("subject_id,submission_count,average_credits,top_subject_name,top_name_votes,consensus_ready").in("subject_id",ids),
+        user?sb.from("academic_subject_suggestions").select("subject_id,suggested_subject_name,suggested_credits").eq("user_id",user.id).in("subject_id",ids):Promise.resolve({data:[],error:null}),
+        user?sb.from("academic_catalogue_admins").select("user_id").eq("user_id",user.id).maybeSingle():Promise.resolve({data:null,error:null})
+      ]);
+      if(cons.error)throw cons.error;if(own.error)throw own.error;
+      if(token!==regulationViewToken)return;
+      const cm=new Map((cons.data||[]).map(x=>[x.subject_id,x])), om=new Map((own.data||[]).map(x=>[x.subject_id,x])), isAdmin=!!admin.data;
       rows.forEach(subject=>{
-        const tr=document.createElement("tr");
-        const code=document.createElement("td");code.textContent=subject.subject_code||"—";
-        const name=document.createElement("td");name.textContent=subject.subject_name;
-        const official=document.createElement("td");official.textContent=Number(subject.official_credits??subject.credits).toFixed(2).replace(/\.00$/,"");
-        const personal=document.createElement("td");
+        const tr=document.createElement("tr"), official=Number(subject.official_credits??subject.credits), stats=cm.get(subject.id)||{}, mine=om.get(subject.id), count=Number(stats.submission_count||0);
+        const td=(value)=>{const el=document.createElement("td");el.textContent=value;return el;};
+        tr.append(td(subject.subject_code||"—"),td(subject.subject_name),td(official.toFixed(2).replace(/\.00$/, "")));
+        const community=document.createElement("td");
+        community.textContent=count>=3&&stats.average_credits!==null?Number(stats.average_credits).toFixed(2).replace(/\.00$/, "")+" credits · "+count+" proposals":count+" / 3 proposals · average unlocks at 3 students";
+        if(stats.top_subject_name){const nm=document.createElement("small");nm.textContent="Name: "+stats.top_subject_name+" ("+stats.top_name_votes+" votes)";community.append(nm);}
+        tr.append(community);
+        const edit=document.createElement("td");
         if(user){
-          const input=document.createElement("input");input.type="number";input.min="0";input.max="30";input.step="0.5";input.value=String(subject.credits);input.setAttribute("aria-label","Your personal credits for "+subject.subject_name);
-          input.style.cssText="width:92px;min-width:75px";
-          input.addEventListener("change",async()=>{
-            const value=Number(input.value);
-            if(!Number.isFinite(value)||value<0||value>30){input.value=String(subject.credits);return;}
-            try{
-              const {error}=await client().from("academic_subject_credit_overrides").upsert({user_id:user.id,subject_id:subject.id,credits:value,updated_at:new Date().toISOString()},{onConflict:"user_id,subject_id"});
-              if(error)throw error;
-              subject.credits=value;subject.personal_credits=value;subjectCache.clear();
-              note.textContent="Personal credit saved. Only your signed-in account sees this change; the official catalogue remains unchanged.";
-              loadSubjectsForSgpa().catch(console.error);loadPaperSubjects().catch(console.error);
-            }catch(e){note.textContent="Could not save personal credit: "+e.message;input.value=String(subject.credits);}
+          const name=document.createElement("input");name.type="text";name.maxLength=180;name.value=mine?.suggested_subject_name||subject.subject_name;name.setAttribute("aria-label","Proposed subject name");
+          const credits=document.createElement("input");credits.type="number";credits.min="0.5";credits.max="30";credits.step="0.5";credits.value=String(mine?.suggested_credits??official);credits.setAttribute("aria-label","Proposed credits");
+          const save=document.createElement("button");save.type="button";save.className="btn secondary mini";save.textContent=mine?"Update proposal":"Submit proposal";
+          save.addEventListener("click",async()=>{
+            const n=name.value.trim(),v=Number(credits.value);
+            if(n.length<2||n.length>180||!Number.isFinite(v)||v<0.5||v>30||!Number.isInteger(v*2)){note.textContent="Enter a subject name and credits in 0.5 increments (0.5–30).";return;}
+            save.disabled=true;save.textContent="Submitting…";
+            try{const result=await sb.from("academic_subject_suggestions").upsert({subject_id:subject.id,user_id:user.id,suggested_subject_name:n,suggested_credits:v,updated_at:new Date().toISOString()},{onConflict:"subject_id,user_id"});if(result.error)throw result.error;subjectCache.clear();note.textContent="Proposal saved. The official catalogue and other students’ calculators are unchanged.";await loadRegulationView();}
+            catch(e){note.textContent="Could not submit proposal: "+e.message;save.disabled=false;save.textContent="Retry proposal";}
           });
-          personal.append(input);
-        }else personal.textContent=official.textContent+" (sign in to customise)";
-        tr.append(code,name,official,personal);body.append(tr);
+          edit.append(name,credits,save);
+        }else edit.textContent="Sign in with Google to suggest an edit.";
+        if(isAdmin&&count>=3&&stats.average_credits!==null){
+          const publish=document.createElement("button");publish.type="button";publish.className="btn mini";publish.textContent="Publish consensus";
+          publish.addEventListener("click",async()=>{
+            publish.disabled=true;publish.textContent="Publishing…";
+            const changes={credits:Number(stats.average_credits),updated_at:new Date().toISOString()};if(stats.top_subject_name)changes.subject_name=stats.top_subject_name;
+            try{const result=await sb.from("academic_subjects").update(changes).eq("id",subject.id);if(result.error)throw result.error;subjectCache.clear();note.textContent="Consensus published to the main catalogue. SGPA and PQP will use the new official value.";await loadRegulationView();loadSubjectsForSgpa().catch(console.error);loadPaperSubjects().catch(console.error);}
+            catch(e){note.textContent="Could not publish consensus: "+e.message;publish.disabled=false;publish.textContent="Retry publish";}
+          });edit.append(document.createElement("br"),publish);
+        }
+        tr.append(edit);body.append(tr);
       });
       table.hidden=false;
-      note.textContent=rows.length+" subjects loaded. "+(user?"Edit the Your credits column; changes are private to your account.":"Sign in with Google to set personal credits.");
-    }catch(e){note.textContent="Could not load subjects: "+e.message;}
+      note.textContent=rows.length+" subjects loaded. Each Google account gets one editable proposal per subject. Community averages appear after 3 students; only a catalogue administrator can publish to the main catalogue.";
+      const hint=$("guideEditHint");if(hint)hint.textContent="Your proposal is shared with the student community but never overwrites official subjects automatically. A catalogue administrator can publish consensus after at least 3 students contribute.";
+    }catch(e){note.textContent="Could not load subjects or community proposals: "+e.message;}
   }
   function fillGuideBranches(){
     const rows=branchesForCollege(val("collegeGuide"));
