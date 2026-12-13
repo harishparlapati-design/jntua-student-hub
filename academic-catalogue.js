@@ -7,6 +7,9 @@
   const $ = id => document.getElementById(id);
   const state = { colleges: [], regulations: [], branches: [], semesters: [], subjects: [], extracted: [], pdfText: "" };
   let eventsBound = false;
+  let catalogueUserId = null;
+  const subjectCache = new Map();
+  const cleanSubjectName = value => String(value ?? "").replace(/\\s*(?:[-–|,]\\s*)?\\(?\\s*\\d+(?:\\.\\d+)?\\s*(?:credits?|cr)\\s*\\)?\\s*$/i, "").trim();
   const client = () => window.supabaseClient || null;
   const val = id => $(id)?.value || (["collegeS","collegeGuide","paperCollege"].includes(id) ? (state.colleges.find(x=>x.college_code==="JNTUACEP")?.id || "") : "");
   const setOptions = (id, rows, label, value, first = "Select") => {
@@ -39,6 +42,7 @@
     // saved selector values only after regulation/branch/semester options are ready.
     window.restoreSgpaDraft?.();
     loadSubjectsForSgpa().catch(console.error);
+    loadPaperSubjects().catch(console.error);
     bind();
     message("Catalogue connected. College-specific regulations and branch lists are loaded; only verified subject entries are displayed.");
   }
@@ -77,24 +81,28 @@
       const preferred=r23||r20;
       if (preferred && !val(rid)) $(rid).value=preferred.id;
     });
-    loadSubjectsForSgpa().catch(console.error);
-    loadPaperSubjects().catch(console.error);
     updateRegulationDetails();
     if($("guideBranch"))fillGuideBranches();
     if($("guideSubjectTable"))loadRegulationView();
   }
   async function subjectRows(collegeId, regulationId, branchId, semesterId) {
     const sb=client(); if(!sb||!regulationId||!branchId||!semesterId)return [];
+    const cacheKey=[catalogueUserId||"public",regulationId,branchId,semesterId].join("|");
+    const cached=subjectCache.get(cacheKey);
+    if(cached && Date.now()-cached.time<45000)return cached.rows.map(x=>({...x}));
     const q=sb.from("academic_subjects").select("id,subject_code,subject_name,credits,subject_type,regulation_id,branch_id,semester_id").eq("regulation_id",regulationId).eq("branch_id",branchId).eq("semester_id",semesterId).eq("is_active",true).order("subject_code");
-    const {data,error}=await q; if(error)throw error;
-    const rows=data||[];
-    const {data:{user}}=await sb.auth.getUser();
+    const [result,sessionResult]=await Promise.all([q,sb.auth.getSession()]);
+    if(result.error)throw result.error;
+    const rows=result.data||[];
+    const user=sessionResult.data?.session?.user;
+    catalogueUserId=user?.id||null;
     if(user && rows.length){
       const {data:overrides,error:overrideError}=await sb.from("academic_subject_credit_overrides").select("subject_id,credits").eq("user_id",user.id).in("subject_id",rows.map(x=>x.id));
       if(overrideError)throw overrideError;
       const map=new Map((overrides||[]).map(x=>[x.subject_id,Number(x.credits)]));
-      rows.forEach(x=>{x.official_credits=Number(x.credits);x.personal_credits=map.has(x.id)?map.get(x.id):null;if(map.has(x.id))x.credits=map.get(x.id);});
-    }else rows.forEach(x=>{x.official_credits=Number(x.credits);x.personal_credits=null;});
+      rows.forEach(x=>{x.subject_name=cleanSubjectName(x.subject_name);x.official_credits=Number(x.credits);x.personal_credits=map.has(x.id)?map.get(x.id):null;if(map.has(x.id))x.credits=map.get(x.id);});
+    }else rows.forEach(x=>{x.subject_name=cleanSubjectName(x.subject_name);x.official_credits=Number(x.credits);x.personal_credits=null;});
+    subjectCache.set([user?.id||"public",regulationId,branchId,semesterId].join("|"),{time:Date.now(),rows:rows.map(x=>({...x}))});
     return rows;
   }
   // Ignore older requests when students change regulation / semester / branch quickly.
@@ -117,6 +125,8 @@
     }
     if(subjectTable)subjectTable.hidden=true;
     if(addButton)addButton.hidden=true;
+    const note=document.querySelector("#page-sgpa .notice");
+    if(note)note.textContent="Loading verified subjects for your selected regulation, branch and semester…";
     try{
       const rows=await subjectRows(cid,rid,bid,sid);
       // Display order: Mathematics first, then other 3-credit subjects,
@@ -146,7 +156,7 @@
       // Restore this selection only; never replace another semester draft with blank catalogue rows.
       window.restoreSgpaDraftForCurrentSelection?.();
     }catch(e){
-      if(token===sgpaLoadToken)console.error("Could not load SGPA subjects:",e);
+      if(token===sgpaLoadToken){console.error("Could not load SGPA subjects:",e);if(note)note.textContent="Subjects could not be loaded: "+e.message+". Check your connection and change the selection to retry.";if(addButton)addButton.hidden=false;}
     }
   }
   async function loadPaperSubjects(){
@@ -362,7 +372,8 @@
     regulations: () => state.regulations
   };
   window.addEventListener("supabase-ready",()=>loadBase().catch(e=>message("Catalogue error: "+e.message)));
-  window.addEventListener("jsh-auth-changed",()=>{
+  window.addEventListener("jsh-auth-changed",e=>{
+    catalogueUserId=e.detail?.user?.id||null;subjectCache.clear();
     loadSubjectsForSgpa().catch(console.error);
     loadPaperSubjects().catch(console.error);
     loadRegulationView().catch(console.error);
