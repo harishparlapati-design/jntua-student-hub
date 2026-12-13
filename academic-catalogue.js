@@ -9,7 +9,7 @@
   let eventsBound = false;
   let catalogueUserId = null;
   const subjectCache = new Map();
-  const cleanSubjectName = value => String(value ?? "").replace(/\\s*(?:[-–|,]\\s*)?\\(?\\s*\\d+(?:\\.\\d+)?\\s*(?:credits?|cr)\\s*\\)?\\s*$/i, "").trim();
+  const cleanSubjectName = value => String(value ?? "").replace(/\s*(?:[-–|,]\s*)?\(?\s*\d+(?:\.\d+)?\s*(?:credits?|cr)\s*\)?\s*$/i, "").trim();
   const client = () => window.supabaseClient || null;
   const val = id => $(id)?.value || (["collegeS","collegeGuide","paperCollege"].includes(id) ? (state.colleges.find(x=>x.college_code==="JNTUACEP")?.id || "") : "");
   const setOptions = (id, rows, label, value, first = "Select") => {
