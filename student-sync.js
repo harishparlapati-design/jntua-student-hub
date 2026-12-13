@@ -24,6 +24,7 @@
     if ($("googleConnect")) { $("googleConnect").style.display = "inline-flex"; $("googleConnect").disabled = false; }
     if ($("googleSignOut")) $("googleSignOut").style.display = "none";
     if ($("brandAvatar")) { $("brandAvatar").textContent = "J"; $("brandAvatar").style.padding = ""; $("brandAvatar").style.overflow = ""; }
+    if ($("profileButton")) $("profileButton").innerHTML = '<span aria-hidden="true">👤</span>';
   };
   const setSignedInUI = user => {
     setHeaderAuth(true);
@@ -43,6 +44,7 @@
     if ($("homeGreetingName")) $("homeGreetingName").textContent = first;
     if ($("heroFirstName")) $("heroFirstName").textContent = first + "'s semester.";
     if (photo && $("brandAvatar")) $("brandAvatar").innerHTML = '<img src="' + photo.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
+    if ($("profileButton")) $("profileButton").innerHTML = photo ? '<img src="' + photo.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">': '<span aria-hidden="true">👤</span>';
   };
   const mergeById = (remote, local, kind) => {
     const map = new Map();
