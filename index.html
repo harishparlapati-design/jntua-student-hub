@@ -521,9 +521,9 @@ function home(){
  el.innerHTML=rows.slice().sort((a,b)=>Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0)).slice(0,3).map(s=>'<div class="record"><div><strong>'+esc(s.semester)+' · SGPA '+Number(s.sgpa).toFixed(2)+'</strong><small>'+esc(s.regulationCode||s.regulation||'Regulation')+' · '+esc(s.branchCode||'Branch')+' · '+Number(s.credits).toFixed(2).replace(/\\.00$/,'')+' credits</small></div></div>').join('');
 }
 
-function renderCgpaSubjects(){
+function renderCgpaSubjects(selectedOverride){
  const root=$('cgpaSubjects');if(!root)return;
- const selected=$('cgpaRows')?.querySelector('tr select')?.value;
+ const selected=selectedOverride||$('cgpaRows')?.querySelector('tr select')?.value;
  const saved=currentStudentRecords().find(s=>s.semester===selected);
  if(!saved?.subjects?.length){root.innerHTML='<p class="empty">No saved subject breakdown for this semester yet. Calculate and save its SGPA to see subject names, credits and grades here.</p>';return;}
  const rows=saved.subjects.map(s=>'<tr><td>'+esc(s.name||s.subject_name||'—')+'</td><td>'+Number(s.credits||0).toFixed(2).replace(/\\.00$/,'')+'</td><td>'+esc(s.letterGrade||s.grade||'—')+'</td></tr>').join('');
@@ -535,7 +535,7 @@ function syncCgpaRows(){
  const previous=new Map([...body.querySelectorAll('tr')].map(tr=>[tr.querySelector('select')?.value,{sgpa:tr.querySelectorAll('input')[0]?.value||'',credits:tr.querySelectorAll('input')[1]?.value||''}]));
  const records=currentStudentRecords();body.replaceChildren();
  order.forEach(sem=>{const saved=records.find(s=>s.semester===sem);const manual=previous.get(sem)||{};addCgpaRow(sem,saved?Number(saved.sgpa).toFixed(2):manual.sgpa,saved?Number(saved.credits).toString():manual.credits)});
- body.onchange=e=>{if(e.target.matches('select[aria-label="Semester"]'))renderCgpaSubjects();};
+ body.onchange=e=>{if(e.target.matches('select[aria-label="Semester"]'))renderCgpaSubjects(e.target.value);};
  const latest=records.slice().sort((a,b)=>Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0))[0];
  if(latest){const first=body.querySelector('tr select');if(first)first.value=latest.semester;}
  renderCgpaSubjects();
