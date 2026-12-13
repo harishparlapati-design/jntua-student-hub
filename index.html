@@ -251,6 +251,15 @@ body.theme-night .home-marquee-track{color:#b2c1e4}
 body.theme-night .top-auth{border-color:#8296ff;box-shadow:4px 4px 0 #6479d6,0 8px 18px rgba(0,0,0,.22)}
 body.theme-night .home-eyebrow{background:rgba(17,29,50,.7);border-color:#3d5077}
 
+/* Community subject proposals and install-app promotion */
+#guideSubjectTable td{vertical-align:top}#guideSubjectTable td small{display:block;color:var(--muted);margin-top:3px}#guideSubjectTable td input{box-sizing:border-box;min-height:38px;border-radius:9px;border:1px solid #d0d7e2;padding:7px 9px;background:#fff;color:#172033}
+body.theme-night #guideSubjectTable td input{background:#0d1728;color:#f4f7ff;border-color:#354966}
+.home-install-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:20px 0 10px;padding:22px;border:1px solid rgba(115,142,205,.3);border-radius:24px;background:linear-gradient(120deg,rgba(49,94,251,.09),rgba(15,157,128,.10));box-shadow:0 12px 30px rgba(31,52,95,.08)}.home-install-banner h3{margin:5px 0;font-size:20px}.home-install-banner p{margin:0;color:var(--muted);max-width:620px;font-size:13px}.home-install-banner .btn{white-space:nowrap;min-height:46px}
+.install-promo{position:fixed;z-index:1400;right:16px;top:38%;width:min(290px,calc(100vw - 30px));padding:20px;border:1px solid rgba(135,158,210,.38);border-radius:23px;background:rgba(250,252,255,.92);color:#172033;backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);box-shadow:0 20px 55px rgba(18,34,68,.24),inset 0 1px 0 #fff;animation:install-promo-in .42s cubic-bezier(.2,.8,.2,1) both}.install-promo[hidden]{display:none}.install-promo-close{position:absolute;right:9px;top:8px;border:0;background:rgba(100,116,139,.12);color:inherit;width:29px;height:29px;border-radius:50%;font-size:20px}.install-promo-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#e9efff;font-size:25px}.install-promo-kicker{margin-top:12px;color:#315efb;font-size:10px;font-weight:900;letter-spacing:1.3px}.install-promo h3{font-size:18px;line-height:1.2;margin:5px 0 8px}.install-promo p{font-size:12px;color:#667085;margin:0 0 13px}.install-promo .btn{width:100%;min-height:43px}.install-promo small{display:block;margin-top:10px;text-align:center;color:#667085;font-size:10px}
+body.theme-night .install-promo{background:rgba(20,33,54,.94);color:#edf3ff;border-color:#405777}body.theme-night .install-promo p,body.theme-night .install-promo small{color:#b2bfd3}body.theme-night .install-promo-icon{background:#263e63}
+@keyframes install-promo-in{from{opacity:0;transform:translateX(22px) scale(.96)}to{opacity:1;transform:translateX(0) scale(1)}}
+@media(max-width:700px){.install-promo{top:auto;bottom:105px;right:10px;width:min(255px,calc(100vw - 20px));padding:15px}.home-install-banner{align-items:flex-start;flex-direction:column}.home-install-banner .btn{width:100%}#guideSubjectTable{min-width:680px}}
+@media(prefers-reduced-motion:reduce){.install-promo{animation:none}}
 </style>
 
 </head>
@@ -316,6 +325,7 @@ body.theme-night .home-eyebrow{background:rgba(17,29,50,.7);border-color:#3d5077
     <p class="news-source">Updates are retrieved from the official <a href="https://www.jntuacep.ac.in/more/latest-news.php" target="_blank" rel="noopener noreferrer">JNTUA CEP Latest News</a> page. Always open the official notice for full details.</p>
   </section>
   <div class="notice"><b>Official-site notice:</b> JNTUA Student Hub is an independent student project, not the university's official website. Official notices, examination schedules, credits and regulations must be confirmed from JNTUA CEP publications.</div>
+<section class="home-install-banner"><div><span class="section-kicker">TAKE YOUR STUDENT HUB WITH YOU</span><h3>Install JNTUA Student Hub</h3><p>Open SGPA, CGPA, results and previous papers quickly from your home screen. Get a convenient app-like experience on your phone.</p></div><button type="button" class="btn" id="homeInstallButton">↓ Install App</button></section>
 </section>
 
 <section class="page" id="page-sgpa"><div class="card"><h3>SGPA Calculator</h3><p class="sub">SGPA = Σ(credits × grade points) ÷ Σ(credits).</p><div class="notice">Choose the letter grade from the JNTUA grading table. Grade points are filled automatically. Enter the subject credits shown in your official regulation/marks memo.</div><div class="fields"><div class="field"><label>Regulation</label><select id="regS"><option value="">Loading regulations…</option></select><button type="button" id="openRegWizard" hidden aria-hidden="true">Add Regulation</button></div><div class="field"><label>Semester</label><select id="semS"><option>1-1</option><option>1-2</option><option>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option><option>4-1</option><option>4-2</option></select></div><div class="field"><label>Branch</label><select id="branchS"><option value="">Select branch</option></select></div></div><div class="tablewrap" style="margin-top:15px"><table><thead><tr><th>Subject</th><th>Credits</th><th>Letter grade (grade points)</th><th></th></tr></thead><tbody id="subjects"></tbody></table></div><div class="actions"><button class="btn secondary" id="addSubject">＋ Add subject</button><button class="btn" id="calcSgpa">Calculate SGPA</button></div><div class="result" id="sgpaResult"><span>Calculated SGPA</span><strong id="sgpaValue">0.00</strong><span id="sgpaDetails"></span><div class="actions"><button class="btn" id="saveSemester">Save semester</button></div></div></div></section>
@@ -345,8 +355,8 @@ body.theme-night .home-eyebrow{background:rgba(17,29,50,.7);border-color:#3d5077
  <div class="field"><label>Semester</label><select id="guideSemester"><option value="">Select semester</option></select></div>
 </div>
 <div id="regulationDetails" class="notice" style="margin-top:14px">Choose a regulation, branch and semester to view subjects.</div>
-<div class="tablewrap" style="margin-top:12px"><table id="guideSubjectTable" hidden><thead><tr><th>Subject code</th><th>Subject name</th><th>Official credits</th><th>Your credits</th></tr></thead><tbody id="guideSubjectRows"></tbody></table></div>
-<p class="sub" id="guideEditHint">Sign in with Google to save personal credit changes. Your edits are private and do not change the official catalogue.</p>
+<div class="tablewrap" style="margin-top:12px"><table id="guideSubjectTable" hidden><thead><tr><th>Subject code</th><th>Official subject name</th><th>Official credits</th><th>Community average</th><th>Your proposed edit</th></tr></thead><tbody id="guideSubjectRows"></tbody></table></div>
+<p class="sub" id="guideEditHint">Each Google account can submit one editable proposal per subject. The community average appears after 3 distinct students; only a catalogue administrator can publish it to the main catalogue.</p>
 
 
 
@@ -412,6 +422,7 @@ body.theme-night .home-eyebrow{background:rgba(17,29,50,.7);border-color:#3d5077
  </div>
 </div>
 
+<aside id="installPromo" class="install-promo" hidden aria-label="Install JNTUA Student Hub"><button type="button" id="closeInstallPromo" class="install-promo-close" aria-label="Close install promotion">×</button><span class="install-promo-icon">📲</span><div class="install-promo-kicker">STUDY SMARTER</div><h3>Get the Student Hub app</h3><p>Keep SGPA, CGPA, results and question papers one tap away.</p><button type="button" id="installPromoButton" class="btn">↓ Install App</button><small>Free · Quick access · Home-screen experience</small></aside>
 <div class="footer">JNTUA Student Hub · Independent student project · Free to use</div></div>
 <div class="hub-robot-wrap" aria-hidden="true"><div class="hub-robot"><div class="hub-robot-head"><div class="hub-robot-eyes"><i></i><i></i></div></div><div class="hub-robot-upper"><i class="hub-robot-arm left"></i><i class="hub-robot-torso"></i><i class="hub-robot-arm right"></i></div><div class="hub-robot-lower"><i class="hub-robot-leg left"></i><i class="hub-robot-leg right"></i></div></div></div>
 <div class="profile-menu" id="profileMenu" hidden><div class="profile-menu-head"><strong>Student profile</strong><button class="btn secondary mini" id="closeProfile">Close</button></div>
@@ -663,14 +674,19 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
 <script>
 /* Theme preference, PWA installation and app-shell registration */
 (()=>{
- const body=document.body,themeBtn=document.getElementById('themeToggle'),installBtn=document.getElementById('installApp'),themeMeta=document.querySelector('meta[name="theme-color"]');
+ const body=document.body,themeBtn=document.getElementById('themeToggle'),installBtn=document.getElementById('installApp'),themeMeta=document.querySelector('meta[name="theme-color"]'),promo=document.getElementById('installPromo'),promoButton=document.getElementById('installPromoButton'),promoClose=document.getElementById('closeInstallPromo'),homeInstall=document.getElementById('homeInstallButton');
  const savedTheme=localStorage.getItem('jsh_theme')||'light';
  if(savedTheme==='night')body.classList.add('theme-night');
  const paintTheme=()=>{const dark=body.classList.contains('theme-night');if(themeMeta)themeMeta.content=dark?'#0b1220':'#f4f7fb';if(themeBtn){themeBtn.innerHTML='<span class="theme-icon '+(dark?'moon':'sun')+'" aria-hidden="true">'+(dark?'☾':'☀')+'</span>';themeBtn.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');themeBtn.setAttribute('title',dark?'Switch to light theme':'Switch to dark theme')}};
  paintTheme();
  themeBtn?.addEventListener('click',()=>{body.classList.toggle('theme-night');localStorage.setItem('jsh_theme',body.classList.contains('theme-night')?'night':'light');paintTheme()});
  let installPrompt=null;
- window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installBtn?.removeAttribute('aria-disabled');if(installBtn)installBtn.textContent='↓ Install App'});
+ const hidePromo=()=>{if(promo)promo.hidden=true};
+ const showPromo=()=>{if(promo&&!window.matchMedia('(display-mode: standalone)').matches&&sessionStorage.getItem('jsh_install_promo_dismissed')!=='1')promo.hidden=false};
+ promoClose?.addEventListener('click',()=>{hidePromo();sessionStorage.setItem('jsh_install_promo_dismissed','1')});
+ promoButton?.addEventListener('click',()=>installBtn?.click());homeInstall?.addEventListener('click',()=>installBtn?.click());
+ if(!window.matchMedia('(display-mode: standalone)').matches)window.setTimeout(showPromo,4200);
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installBtn?.removeAttribute('aria-disabled');if(installBtn)installBtn.textContent='↓ Install App';showPromo()});
  installBtn?.addEventListener('click',async()=>{
    if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(installBtn)installBtn.textContent=choice?.outcome==='accepted'?'App installed':'↓ Install App';return}
    const ua=navigator.userAgent||'';
@@ -678,7 +694,7 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
    else if(window.matchMedia('(display-mode: standalone)').matches){alert('JNTUA Student Hub is already installed on this device.')}
    else{alert('If your browser supports installation, open its menu (⋮) and choose “Install app” or “Add to Home screen”.')}
  });
- window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent='✓ App installed';installPrompt=null});
+ window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent='✓ App installed';installPrompt=null;hidePromo();sessionStorage.setItem('jsh_install_promo_dismissed','1')});
  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('App offline support could not start:',err)));
  }
