@@ -317,6 +317,15 @@ body{min-height:100dvh;overflow-x:hidden}
  .footer{padding-bottom:14px}
 }
 
+
+/* PQP compact selection layout and single-profile-icon header. */
+.top .brand{margin-left:2px}.top .brand h1{letter-spacing:-.25px}
+#page-papers .papers-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#page-papers .papers-fields .field:nth-child(5){grid-column:1/-1}
+#page-papers #paperFile{padding:8px;min-height:44px}
+#page-papers .actions{margin-top:14px}
+@media(max-width:650px){#page-papers .papers-fields{grid-template-columns:1fr}#page-papers .papers-fields .field:nth-child(5){grid-column:auto}}
+
 </style>
 
 </head>
@@ -326,7 +335,7 @@ body{min-height:100dvh;overflow-x:hidden}
 <header class="top">
   <div class="top-left">
     <button type="button" class="profile-trigger" id="profileButton" aria-expanded="false" aria-controls="profileMenu" aria-label="Open student profile" title="Student profile"><span aria-hidden="true">👤</span></button>
-    <div class="brand"><div class="logo" id="brandAvatar">J</div><div><h1>JNTUA Student Hub</h1><p>Your academic companion</p></div></div>
+    <div class="brand"><div><h1>JNTUA Student Hub</h1><p>Your academic companion</p></div></div>
   </div>
   <div class="top-actions">
     <button type="button" class="btn secondary top-theme" id="themeToggle" aria-label="Switch to dark theme" title="Switch theme"><span class="theme-icon" aria-hidden="true">☾</span></button>
@@ -426,9 +435,8 @@ body{min-height:100dvh;overflow-x:hidden}
 
 </section>
 
-<section class="page" id="page-papers"><div class="card"><h3>Previous Question Papers</h3><p class="sub">Search and upload papers using the same regulation, branch, semester and subject catalogue as SGPA.</p>
-
-<div class="fields">
+<section class="page" id="page-papers"><div class="card"><div class="section-heading"><div><span class="section-kicker">STUDY RESOURCE LIBRARY</span><h3>Previous Question Papers</h3></div></div>
+<div class="fields papers-fields">
 
 
 <div class="field"><label>Regulation</label><select id="paperReg"><option value="">Select regulation</option></select></div>
