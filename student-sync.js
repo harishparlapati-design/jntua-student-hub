@@ -218,6 +218,7 @@
     if (sb) return;
     sb = client;
     $("googleConnect")?.addEventListener("click", signIn);
+    $("headerAuthButton")?.addEventListener("click",()=>activeUser?signOut():signIn());
     if ($("googleSignOut")) $("googleSignOut").addEventListener("click", signOut);
     window.addEventListener("jsh-data-changed", scheduleSave);
     sb.auth.onAuthStateChange((event, session) => {
