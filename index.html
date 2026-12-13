@@ -264,6 +264,59 @@ body.theme-night .install-promo{background:rgba(20,33,54,.94);color:#edf3ff;bord
 /* Results archive: newest announcement featured, searchable previous-result cards. */
 .result-art.visual-1{background:linear-gradient(145deg,#2948a7,#8ba0ff)}.result-art.visual-2{background:linear-gradient(145deg,#087c78,#71d7bc)}.result-art.visual-3{background:linear-gradient(145deg,#773caa,#c79be9)}.result-art.visual-4{background:linear-gradient(145deg,#a34e20,#ffbd76)}.result-art.visual-5{background:linear-gradient(145deg,#1d648d,#75c5e6)}.result-art.visual-6{background:linear-gradient(145deg,#9a365f,#f29ab7)}
 .results-shell{overflow:hidden}.results-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}.results-heading h3{font-size:22px;margin:5px 0}.results-live-pill{white-space:nowrap;border:1px solid #b8e5d8;background:#effbf6;color:#14765d;border-radius:999px;padding:7px 10px;font-size:10px;font-weight:800}.results-filter-grid{display:grid;grid-template-columns:1fr 2fr;gap:14px;align-items:start}.results-filter-grid .reg-list{margin:5px 0 0}.results-semester-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:5px}.results-semester-grid .result-semester{min-width:48px;min-height:40px;padding:8px 10px}.results-prompt{font-size:12px;color:var(--muted);padding:9px 0}.results-search-field{margin-top:14px}.results-search-field input{width:100%;min-height:46px;border:1px solid #d0d7e2;border-radius:12px;padding:10px 13px;background:#fff;color:#172033}.results-summary{font-size:12px;color:var(--muted);padding:13px 0 8px}.results-list{display:grid;gap:10px}.result-card{display:grid;grid-template-columns:100px minmax(0,1fr);gap:14px;padding:13px;border:1px solid #e0e6f0;border-radius:17px;background:linear-gradient(120deg,#fff,#f6f8ff);box-shadow:0 5px 16px rgba(20,35,65,.045)}.result-card.latest{border-color:#9eb1ff;background:linear-gradient(120deg,#edf1ff,#fff 75%);box-shadow:0 8px 22px rgba(49,94,251,.09)}.result-art{min-height:94px;border-radius:13px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#2948a7,#8ba0ff);color:white}.result-art:before,.result-art:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.25);border-radius:50%;width:105px;height:105px;right:-28px;top:-45px}.result-art:after{width:68px;height:68px;right:auto;left:-20px;top:auto;bottom:-35px}.result-art span{font-size:35px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18));z-index:1}.result-art.supp{background:linear-gradient(145deg,#087c78,#71d7bc)}.result-art.phase{background:linear-gradient(145deg,#a34e20,#ffbd76)}.result-art.regular{background:linear-gradient(145deg,#2948a7,#8ba0ff)}.result-card-body{min-width:0;display:flex;flex-direction:column;justify-content:center}.result-card-title{font-weight:800;line-height:1.45;color:#202d47;font-size:13px}.result-card-meta{font-size:11px;color:#758197;margin-top:6px;display:flex;gap:7px;flex-wrap:wrap}.result-tag{padding:3px 7px;border-radius:999px;background:#edf1fa;color:#52617a;font-weight:700}.result-card-actions{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.result-open{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:10px;background:#315efb;color:white;text-decoration:none;font-size:11px;font-weight:800}.result-history-label{font-size:10px;color:#7a8497;font-weight:800;letter-spacing:.7px;text-transform:uppercase;margin:8px 0 2px}.results-empty{padding:22px 12px;text-align:center;border:1px dashed #c5cede;border-radius:14px;color:var(--muted);font-size:13px}.results-footer{border-top:1px solid var(--line);margin-top:16px;padding-top:13px;font-size:12px}.results-footer a{font-weight:750}.results-count{font-variant-numeric:tabular-nums;font-weight:800;color:var(--text)}body.theme-night .results-live-pill{background:#183b36;color:#9de5cf;border-color:#326b60}body.theme-night .results-search-field input{background:#0d1728;color:#f4f7ff;border-color:#354966}body.theme-night .result-card{background:linear-gradient(120deg,#192740,#142035);border-color:#344762}body.theme-night .result-card.latest{background:linear-gradient(120deg,#24365b,#192740);border-color:#667ed0}body.theme-night .result-card-title{color:#edf3ff}body.theme-night .result-tag{background:#273a57;color:#c4d0e5}body.theme-night .results-summary,body.theme-night .result-card-meta{color:#aab8d0}@media(max-width:650px){.results-filter-grid{grid-template-columns:1fr;gap:6px}.results-heading{display:block}.results-live-pill{display:inline-flex;margin-top:6px}.result-card{grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px}.result-art{min-height:86px}.result-art span{font-size:29px}.result-card-title{font-size:12px}.result-card-actions{margin-top:8px}}
+
+/* Student-first ambient glass refinement and mobile viewport repair. */
+body{background:radial-gradient(ellipse at 8% 0%,rgba(93,128,255,.16),transparent 34%),radial-gradient(ellipse at 92% 24%,rgba(31,194,170,.11),transparent 32%),linear-gradient(160deg,#f5f7ff,#edf4ff 58%,#f8f4ff);background-attachment:fixed}
+.home-hero{background:linear-gradient(125deg,rgba(255,255,255,.86),rgba(225,237,255,.8) 48%,rgba(224,250,244,.78));border-color:rgba(116,143,220,.32);box-shadow:0 20px 50px rgba(48,74,140,.12),inset 0 1px 0 rgba(255,255,255,.95)}
+.home-feature,.home-recent-card,.home-safety,.card{backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}
+body.theme-night{background:radial-gradient(ellipse at 10% 0%,rgba(64,101,220,.38),transparent 36%),radial-gradient(ellipse at 92% 22%,rgba(13,164,156,.19),transparent 34%),radial-gradient(ellipse at 52% 100%,rgba(126,74,192,.13),transparent 45%),linear-gradient(145deg,#071326,#101d35 55%,#11152c);background-attachment:fixed}
+body.theme-night .home-hero{background:linear-gradient(125deg,rgba(29,48,82,.92),rgba(24,52,80,.88) 52%,rgba(20,67,67,.76));border-color:rgba(111,146,218,.35);box-shadow:0 20px 55px rgba(0,0,0,.28),inset 0 1px 0 rgba(193,213,255,.12)}
+body.theme-night .home-hero h2,body.theme-night .home-feature h4{color:#f0f5ff}
+body.theme-night .home-hero p,body.theme-night .home-feature p{color:#bdcbe4}
+body.theme-night .home-feature,body.theme-night .home-recent-card,body.theme-night .home-safety,body.theme-night .card{background:linear-gradient(145deg,rgba(24,39,65,.92),rgba(15,27,48,.88));border-color:rgba(111,140,190,.24);box-shadow:0 14px 34px rgba(0,0,0,.22),inset 0 1px 0 rgba(200,220,255,.06)}
+body.theme-night .feature-icon{background:linear-gradient(145deg,#263f6b,#1a2d4d);color:#a9bcff;box-shadow:5px 5px 12px rgba(0,0,0,.24),-3px -3px 10px rgba(126,157,216,.06)}
+body.theme-night .home-trust span{background:rgba(19,37,63,.72);border-color:rgba(136,163,220,.2);color:#d1def6}
+body.theme-night .home-install-banner{background:linear-gradient(120deg,rgba(48,76,145,.28),rgba(18,113,102,.24));border-color:rgba(126,159,235,.24)}
+body.theme-night .nav-dock{background:rgba(12,24,43,.82);border-color:rgba(126,151,198,.3);box-shadow:0 16px 48px rgba(0,0,0,.4),inset 0 1px 0 rgba(211,226,255,.1)}
+body.theme-night .nav-dock button{color:#aebed8}
+body.theme-night .nav-dock button.active:not(.dock-home){color:#b8c7ff;background:rgba(106,132,255,.17)}
+body.theme-night .nav-dock .dock-home{border-color:rgba(205,218,255,.35)}
+.results-step{padding:14px 15px;border:1px solid rgba(128,150,200,.25);border-radius:17px;background:rgba(255,255,255,.48);margin:12px 0}
+body.theme-night .results-step{background:rgba(26,43,70,.56);border-color:rgba(130,157,210,.24)}
+.results-step-label{font-size:10px;font-weight:900;letter-spacing:1.3px;color:#4965c8}
+body.theme-night .results-step-label{color:#aebfff}
+.results-step-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.results-back{border:1px solid rgba(100,125,185,.28);background:rgba(255,255,255,.65);color:#3453a4;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:750}
+body.theme-night .results-back{background:rgba(37,57,91,.8);color:#d3ddff;border-color:#405a82}
+.results-archive-step{margin-top:12px}
+#resultsSemStep[hidden],#resultsArchiveStep[hidden]{display:none!important}
+#page-profile .card{max-width:850px;margin-inline:auto}
+#page-profile #studentProfileForm{padding:16px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.52)}
+body.theme-night #page-profile #studentProfileForm{background:rgba(19,33,55,.65)}
+.profile-more-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.profile-more-links>span{width:100%;font-size:10px;font-weight:850;letter-spacing:1px;color:var(--muted)}
+html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom));scroll-behavior:smooth}
+body{min-height:100dvh;overflow-x:hidden}
+.shell{min-height:100dvh;padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.layout{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.footer{padding:16px 12px 12px;margin:12px auto 0;max-width:900px;line-height:1.6}
+.hub-robot-wrap{display:none}
+.page{scroll-margin-top:12px}
+@media(max-width:700px){
+ .shell{padding:10px 10px calc(118px + env(safe-area-inset-bottom))}
+ .top{margin-bottom:13px}
+ .layout{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ .content{padding-bottom:8px}
+ .card{margin-bottom:11px}
+ .page.active{padding-bottom:10px}
+ .nav-dock{bottom:max(9px,env(safe-area-inset-bottom));width:calc(100vw - 18px);padding:7px 8px 6px}
+ .nav-dock button{min-height:49px}
+ .nav-dock .dock-home{height:62px;min-height:62px}
+ .results-step{padding:12px}
+ .results-step-head{align-items:flex-start;flex-wrap:wrap}
+ .footer{padding-bottom:14px}
+}
+
 </style>
 
 </head>
@@ -294,27 +347,17 @@ body.theme-night .install-promo{background:rgba(20,33,54,.94);color:#edf3ff;bord
   <section class="home-hero glass-panel">
     <div class="home-eyebrow">JNTUA STUDENT HUB · YOUR ACADEMIC COMPANION</div>
     <h2><span id="homeGreeting">Welcome</span>, <span id="homeGreetingName">Student</span> <span class="welcome-spark" aria-hidden="true">✦</span></h2>
-    <p>Everything you need to follow your B.Tech journey at JNTUA College of Engineering, Pulivendula — understand your performance, find examination results and prepare with previous question papers.</p>
+    <p>Everything you need for your JNTUA College of Engineering journey — calculate grades, check official results, explore regulations and prepare with previous question papers.</p>
     <div class="home-trust"><span>🔒 Google account sign-in</span><span>☁️ Private academic sync</span><span>📱 Mobile-friendly hub</span></div>
     <div class="home-marquee" aria-label="Student Hub features"><div class="home-marquee-track"><span>Calculate SGPA</span><i>✦</i><span>Track CGPA</span><i>✦</i><span>Check JNTUA results</span><i>✦</i><span>Prepare with previous papers</span><i>✦</i><span>Stay updated</span><i>✦</i><span>Calculate SGPA</span><i>✦</i><span>Track CGPA</span><i>✦</i><span>Check JNTUA results</span><i>✦</i><span>Prepare with previous papers</span><i>✦</i><span>Stay updated</span><i>✦</i></div></div>
-  </section>
-
-  <section class="home-section">
-    <div class="section-heading"><div><span class="section-kicker">YOUR PROGRESS</span><h3>Your academic snapshot</h3></div><span class="section-hint">From your saved calculations</span></div>
-    <div class="home-metrics">
-      <article class="home-metric metric-cgpa"><span>Overall CGPA</span><strong id="homeCgpaValue">—</strong><small id="homeCgpaMeta">Save semester calculations to see your CGPA</small></article>
-      <article class="home-metric metric-sgpa"><span>Latest SGPA</span><strong id="homeSgpaValue">—</strong><small id="homeSgpaMeta">Your latest saved semester</small></article>
-      <article class="home-metric metric-semesters"><span>Semesters saved</span><strong id="homeSemesterCount">0</strong><small id="homeCreditMeta">Your academic record</small></article>
-    </div>
-    <div class="home-recent-card"><div class="section-heading compact"><h3>Recent calculations</h3><span class="section-hint">Your latest saved results</span></div><div id="homeRecent" class="empty">Your saved SGPA calculations will appear here.</div></div>
   </section>
 
   <section class="home-section">
     <div class="section-heading"><div><span class="section-kicker">WHAT YOU CAN DO</span><h3>One hub for your JNTUA studies</h3></div></div>
     <div class="home-feature-grid">
       <article class="home-feature"><span class="feature-icon">∑</span><h4>Calculate SGPA</h4><p>Load your regulation, branch and semester subjects, enter grades and calculate your semester performance using credits and grade points.</p></article>
-      <article class="home-feature"><span class="feature-icon">◈</span><h4>Calculate CGPA</h4><p>Combine saved semester SGPAs and credits to view your weighted cumulative performance and review saved subject details.</p></article>
-      <article class="home-feature"><span class="feature-icon">▤</span><h4>Check examination results</h4><p>Find published R20 and R23 result links and open the official JNTUA CEP results portal without entering hall-ticket details here.</p></article>
+      <article class="home-feature"><span class="feature-icon">◈</span><h4>Calculate CGPA</h4><p>Combine semester SGPAs and credits to calculate your weighted cumulative performance.</p></article>
+      <article class="home-feature"><span class="feature-icon">▤</span><h4>Check examination results</h4><p>Choose your regulation and semester, browse the newest and previous result notices, then open the official result page to enter your hall-ticket number and date of birth.</p></article>
       <article class="home-feature"><span class="feature-icon">▣</span><h4>Previous question papers</h4><p>Search papers by regulation, branch, semester and subject. Students can contribute papers for others to study.</p></article>
     </div>
   </section>
@@ -334,7 +377,9 @@ body.theme-night .install-promo{background:rgba(20,33,54,.94);color:#edf3ff;bord
 
 <section class="page" id="page-sgpa"><div class="card"><h3>SGPA Calculator</h3><p class="sub">SGPA = Σ(credits × grade points) ÷ Σ(credits).</p><div class="notice">Choose the letter grade from the JNTUA grading table. Grade points are filled automatically. Enter the subject credits shown in your official regulation/marks memo.</div><div class="fields"><div class="field"><label>Regulation</label><select id="regS"><option value="">Loading regulations…</option></select><button type="button" id="openRegWizard" hidden aria-hidden="true">Add Regulation</button></div><div class="field"><label>Semester</label><select id="semS"><option>1-1</option><option>1-2</option><option>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option><option>4-1</option><option>4-2</option></select></div><div class="field"><label>Branch</label><select id="branchS"><option value="">Select branch</option></select></div></div><div class="tablewrap" style="margin-top:15px"><table><thead><tr><th>Subject</th><th>Credits</th><th>Letter grade (grade points)</th><th></th></tr></thead><tbody id="subjects"></tbody></table></div><div class="actions"><button class="btn secondary" id="addSubject">＋ Add subject</button><button class="btn" id="calcSgpa">Calculate SGPA</button></div><div class="result" id="sgpaResult"><span>Calculated SGPA</span><strong id="sgpaValue">0.00</strong><span id="sgpaDetails"></span><div class="actions"><button class="btn" id="saveSemester">Save semester</button></div></div></div></section>
 
-<section class="page" id="page-cgpa"><div class="card"><h3>CGPA Calculator</h3><p class="sub">Enter each semester's SGPA and total applicable credits for a weighted estimate.</p><div class="notice">Official treatment of failed or repeated subjects can differ by regulation. Confirm the rule for your batch.</div><div class="tablewrap"><table><thead><tr><th>Semester</th><th>SGPA</th><th>Total credits</th><th></th></tr></thead><tbody id="cgpaRows"></tbody></table></div><div class="actions"><button class="btn secondary" id="addCgpaRow">＋ Add semester</button><button class="btn" id="calcCgpa">Calculate CGPA</button></div><div class="result" id="cgpaResult"><span>Weighted CGPA</span><strong id="cgpaValue">0.00</strong><span id="cgpaDetails"></span></div></div><section class="cgpa-subject-panel"><div class="section-heading compact"><div><h3>Saved subject breakdown</h3><p class="sub">Review the subjects and credits from a saved SGPA calculation.</p></div></div><div id="cgpaSubjects" class="cgpa-subjects"><p class="empty">Save an SGPA calculation to see its subject details here.</p></div></section></section>
+<section class="page" id="page-cgpa"><div class="card"><h3>CGPA Calculator</h3><p class="sub">Enter each semester's SGPA and total applicable credits for a weighted estimate.</p><div class="notice">Official treatment of failed or repeated subjects can differ by regulation. Confirm the rule for your batch.</div><div class="tablewrap"><table><thead><tr><th>Semester</th><th>SGPA</th><th>Total credits</th><th></th></tr></thead><tbody id="cgpaRows"></tbody></table></div><div class="actions"><button class="btn secondary" id="addCgpaRow">＋ Add semester</button><button class="btn" id="calcCgpa">Calculate CGPA</button></div><div class="result" id="cgpaResult"><span>Weighted CGPA</span><strong id="cgpaValue">0.00</strong><span id="cgpaDetails"></span></div></div></section>
+
+<section class="page" id="page-profile"><div class="card"><div class="section-heading"><div><span class="section-kicker">YOUR ACCOUNT</span><h3>Student profile</h3></div></div><p class="sub">Google fills your account name automatically. Add your roll number and academic details to personalise your hub. Use Manage account to switch Google accounts.</p><div id="profileGoogleSlot"></div><section id="studentProfileForm"><p class="sub">Your student details are managed here. Sign in with Google to sync them privately with your account; otherwise they stay on this device.</p><div class="fields"><div class="field"><label>Full name</label><input id="studentFullName" autocomplete="name"></div><div class="field"><label>Roll number</label><input id="studentRollNumber" autocomplete="off"></div><div class="field"><label>Branch</label><select id="studentBranch"><option value="">Select branch</option><option>CE</option><option>EEE</option><option>ECE</option><option>ME</option><option>CSE</option></select></div><div class="field"><label>Regulation</label><select id="studentRegulation"><option value="">Select regulation</option><option>R20</option><option>R23</option></select></div><div class="field"><label>Admission year</label><input id="studentAdmissionYear" inputmode="numeric" maxlength="4"></div></div><div class="actions"><button class="btn" id="saveStudentProfile">Save student details</button><button class="btn secondary" data-page="history" id="profileHistory">Academic history</button></div><p class="sub" id="profileSaveStatus" aria-live="polite"></p></section></div></section>
 
 <section class="page" id="page-history"><div class="card"><h3>Academic history</h3><p class="sub">Saved in this browser on this device.</p><div id="historyList" class="empty">No saved semesters yet.</div><div class="actions"><button class="btn secondary" id="exportData">Export my data (JSON)</button><button class="btn danger" id="clearHistory">Clear history</button></div></div></section>
 
@@ -342,20 +387,12 @@ body.theme-night .install-promo{background:rgba(20,33,54,.94);color:#edf3ff;bord
 
 <section class="page" id="page-results">
 <div class="card results-shell">
-  <div class="results-heading">
-    <div><span class="section-kicker">JNTUACEP OFFICIAL UPDATES</span><h3>Examination Results</h3>
-    <p class="sub">Find the newest result first, then browse previous phases and older examination results.</p></div>
-    <span class="results-live-pill">● Official listing</span>
-  </div>
-  <div id="resultsStatus" class="notice" role="status">Loading the official JNTUACEP results archive…</div>
-  <div class="results-filter-grid">
-    <div class="field"><label>Regulation</label><div id="resultsRegulations" class="reg-list"><button type="button" class="reg-chip" data-result-reg="R20">R20</button><button type="button" class="reg-chip" data-result-reg="R23">R23</button></div></div>
-    <div class="field"><label>Semester</label><div id="resultsSemesters" class="results-semester-grid"><span class="results-prompt">Choose a regulation first</span></div></div>
-  </div>
-  <div class="field results-search-field"><label for="resultsSearch">Search result announcements</label><input id="resultsSearch" type="search" placeholder="Search title, regular, supplementary, phase, month or year…" autocomplete="off"></div>
-  <div id="resultsSummary" class="results-summary" aria-live="polite">Select a regulation and semester to browse results.</div>
-  <div id="resultsList" class="results-list"></div>
-  <div class="results-footer"><a href="https://jntuacep.ac.in/results/" target="_blank" rel="noopener noreferrer">Open the complete official JNTUACEP results portal ↗</a></div>
+  <div class="results-heading"><div><span class="section-kicker">JNTUACEP OFFICIAL RESULTS</span><h3>Examination Results</h3><p class="sub">Choose your regulation, then semester. The archive is shown newest to oldest.</p></div><span class="results-live-pill">● Official links</span></div>
+  <div id="resultsStatus" class="notice" role="status">Loading official JNTUACEP result notices…</div>
+  <div class="results-step" id="resultsRegStep"><span class="results-step-label">STEP 1 · REGULATION</span><div id="resultsRegulations" class="reg-list"><button type="button" class="reg-chip" data-result-reg="R20">R20</button><button type="button" class="reg-chip" data-result-reg="R23">R23</button></div></div>
+  <div class="results-step" id="resultsSemStep" hidden><div class="results-step-head"><span class="results-step-label">STEP 2 · SEMESTER</span><button type="button" class="results-back" id="resultsBackReg">← Change regulation</button></div><div id="resultsSemesters" class="results-semester-grid"></div></div>
+  <div class="results-archive-step" id="resultsArchiveStep" hidden><div class="results-step-head"><span class="results-step-label">STEP 3 · RESULT ARCHIVE</span><button type="button" class="results-back" id="resultsBackSem">← Change semester</button></div><div class="field results-search-field"><label for="resultsSearch">Search result notices</label><input id="resultsSearch" type="search" placeholder="Search regular, supplementary, phase, month or year…" autocomplete="off"></div><div id="resultsSummary" class="results-summary" aria-live="polite"></div><div id="resultsList" class="results-list"></div></div>
+  <div class="results-footer"><a href="https://jntuacep.ac.in/results/" target="_blank" rel="noopener noreferrer">Open the complete official JNTUACEP results portal ↗</a><p class="sub">The official result application may ask for your hall-ticket / roll number and date of birth. Enter those details only on the official JNTUACEP page.</p></div>
 </div>
 </section>
 
@@ -447,7 +484,7 @@ body.theme-night .install-promo{background:rgba(20,33,54,.94);color:#edf3ff;bord
 <div class="footer">JNTUA Student Hub · Independent student project · Free to use</div></div>
 <div class="hub-robot-wrap" aria-hidden="true"><div class="hub-robot"><div class="hub-robot-head"><div class="hub-robot-eyes"><i></i><i></i></div></div><div class="hub-robot-upper"><i class="hub-robot-arm left"></i><i class="hub-robot-torso"></i><i class="hub-robot-arm right"></i></div><div class="hub-robot-lower"><i class="hub-robot-leg left"></i><i class="hub-robot-leg right"></i></div></div></div>
 <div class="profile-menu" id="profileMenu" hidden><div class="profile-menu-head"><strong>Student profile</strong><button class="btn secondary mini" id="closeProfile">Close</button></div>
-<div class="profile-more-links"><span>MORE STUDENT TOOLS</span><button class="btn secondary mini" data-page="guide">Regulations</button><button class="btn secondary mini" data-page="history">Academic history</button><button class="btn secondary mini" data-page="backlogs">Backlog tracker</button><button class="btn secondary mini" id="installApp">Install app</button></div><div id="profileGoogleSlot"></div><section id="studentProfileForm"><p class="sub">Your student details are managed here. Sign in with Google to sync them privately with your account; otherwise they stay on this device.</p><div class="fields"><div class="field"><label>Full name</label><input id="studentFullName" autocomplete="name"></div><div class="field"><label>Roll number</label><input id="studentRollNumber" autocomplete="off"></div><div class="field"><label>Branch</label><select id="studentBranch"><option value="">Select branch</option><option>CE</option><option>EEE</option><option>ECE</option><option>ME</option><option>CSE</option></select></div><div class="field"><label>Regulation</label><select id="studentRegulation"><option value="">Select regulation</option><option>R20</option><option>R23</option></select></div><div class="field"><label>Admission year</label><input id="studentAdmissionYear" inputmode="numeric" maxlength="4"></div></div><div class="actions"><button class="btn" id="saveStudentProfile">Save student details</button><button class="btn secondary" data-page="history" id="profileHistory">Academic history</button></div><p class="sub" id="profileSaveStatus" aria-live="polite"></p></section></div>
+<div class="profile-more-links"><span>ACCOUNT & STUDENT TOOLS</span><button class="btn secondary mini" data-page="profile">Profile</button><button class="btn secondary mini" data-page="guide">Regulations</button><button class="btn secondary mini" data-page="history">Academic history</button><button class="btn secondary mini" data-page="backlogs">Backlog tracker</button><button class="btn secondary mini" id="installApp">Install app</button></div></div>
 
 <div hidden>
 <input id="attemptS" value=""><select id="adminCollege"></select>
