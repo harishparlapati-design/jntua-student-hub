@@ -189,22 +189,23 @@
     if (error) { setStatus("Sign-out failed: " + error.message); return; }
     activeUser = null;
     clearTimeout(saveTimer);
-    ["jsh_semesters","jsh_backlogs","jsh_history","jsh_sgpa_draft","jsh_student_profile"].forEach(k => localStorage.removeItem(k));
-    window.dispatchEvent(new CustomEvent("jsh-profile-restored", { detail: {} }));
+    clearPrivateLocalData();
+    setSignedOutUI();
+    setStatus("Signed out. Your account data is stored privately in the cloud and hidden on this device.");
+  }
+  function clearPrivateLocalData() {
+    ["jsh_semesters","jsh_backlogs","jsh_history","jsh_sgpa_draft","jsh_student_profile","jsh_local_modified_at","jsh_owner_uid"].forEach(key => localStorage.removeItem(key));
     if (typeof semesters !== "undefined") semesters = [];
     if (typeof backlogs !== "undefined") backlogs = [];
     if (typeof attempts !== "undefined") attempts = [];
+    if (typeof restoreSgpaDraft === "function") restoreSgpaDraft();
     if (typeof update === "function") update();
     if ($("subjects")) $("subjects").replaceChildren();
-    if ($("sgpaResult")) $("sgpaResult").style.display = "none";
-    if ($("sgpaValue")) $("sgpaValue").textContent = "0.00";
-    if ($("sgpaDetails")) $("sgpaDetails").textContent = "";
-    if ($("cgpaResult")) $("cgpaResult").style.display = "none";
-    if ($("cgpaValue")) $("cgpaValue").textContent = "0.00";
-    if ($("cgpaDetails")) $("cgpaDetails").textContent = "";
+    ["sgpaResult","cgpaResult"].forEach(id => { if ($(id)) $(id).style.display = "none"; });
+    ["sgpaValue","cgpaValue"].forEach(id => { if ($(id)) $(id).textContent = "0.00"; });
+    ["sgpaDetails","cgpaDetails"].forEach(id => { if ($(id)) $(id).textContent = ""; });
     if ($("cgpaRows")) $("cgpaRows").replaceChildren();
-    setSignedOutUI();
-    setStatus("Signed out. Your account data is stored privately in the cloud and hidden on this device.");
+    window.dispatchEvent(new CustomEvent("jsh-profile-restored", { detail: {} }));
   }
   function scheduleSave() {
     if (!activeUser) return;
@@ -223,6 +224,7 @@
     $("headerAuthButton")?.addEventListener("click",()=>activeUser?signOut():signIn());
     if ($("googleSignOut")) $("googleSignOut").addEventListener("click", signOut);
     window.addEventListener("jsh-data-changed", scheduleSave);
+    window.addEventListener("online", () => { if (activeUser) saveRemote(true); });
     sb.auth.onAuthStateChange((event, session) => {
       // Defer database work out of the auth callback to avoid holding the auth lock.
       setTimeout(() => {
@@ -237,19 +239,7 @@
         } else if (event === "SIGNED_OUT") {
           activeUser = null;
           clearTimeout(saveTimer);
-          ["jsh_semesters","jsh_backlogs","jsh_history","jsh_sgpa_draft"].forEach(k => localStorage.removeItem(k));
-          if (typeof semesters !== "undefined") semesters = [];
-          if (typeof backlogs !== "undefined") backlogs = [];
-          if (typeof attempts !== "undefined") attempts = [];
-          if (typeof update === "function") update();
-          if ($("subjects")) $("subjects").replaceChildren();
-          if ($("sgpaResult")) $("sgpaResult").style.display = "none";
-          if ($("sgpaValue")) $("sgpaValue").textContent = "0.00";
-          if ($("sgpaDetails")) $("sgpaDetails").textContent = "";
-          if ($("cgpaResult")) $("cgpaResult").style.display = "none";
-          if ($("cgpaValue")) $("cgpaValue").textContent = "0.00";
-          if ($("cgpaDetails")) $("cgpaDetails").textContent = "";
-          if ($("cgpaRows")) $("cgpaRows").replaceChildren();
+          clearPrivateLocalData();
           setSignedOutUI();
           setStatus("Signed out. Your account data is stored privately in the cloud and hidden on this device.");
         }
