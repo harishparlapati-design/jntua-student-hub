@@ -13,7 +13,9 @@
   };
   const readProfile = () => { try { const value = JSON.parse(localStorage.getItem("jsh_student_profile") || "{}"); return value && typeof value === "object" && !Array.isArray(value) ? value : {}; } catch { return {}; } };
   const setStatus = message => { const el = $("googleStatus"); if (el) el.textContent = message; };
+  const setHeaderAuth = signedIn => { const button=$("headerAuthButton"); if(button){button.textContent=signedIn?"Log out":"Log in";button.setAttribute("aria-label",signedIn?"Log out of your Google account":"Log in with Google");} };
   const setSignedOutUI = () => {
+    setHeaderAuth(false);
     if ($("googleCardTitle")) $("googleCardTitle").textContent = "Sign in with Google";
     if ($("googleIntro")) $("googleIntro").textContent = "Sign in securely with your Google account to access your JNTUA Student Hub. Your academic records will sync automatically.";
     if ($("googleProfile")) $("googleProfile").style.display = "none";
@@ -24,6 +26,7 @@
     if ($("brandAvatar")) { $("brandAvatar").textContent = "J"; $("brandAvatar").style.padding = ""; $("brandAvatar").style.overflow = ""; }
   };
   const setSignedInUI = user => {
+    setHeaderAuth(true);
     const meta = user.user_metadata || {};
     const name = meta.full_name || meta.name || user.email?.split("@")[0] || "Student";
     const first = name.trim().split(/\s+/)[0] || "Student";
@@ -37,6 +40,7 @@
     if ($("googlePrivacy")) $("googlePrivacy").style.display = "none";
     if ($("googleConnect")) $("googleConnect").style.display = "none";
     if ($("googleSignOut")) $("googleSignOut").style.display = "inline-flex";
+    if ($("homeGreetingName")) $("homeGreetingName").textContent = first;
     if ($("heroFirstName")) $("heroFirstName").textContent = first + "'s semester.";
     if (photo && $("brandAvatar")) $("brandAvatar").innerHTML = '<img src="' + photo.replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '" alt="Profile" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
   };
