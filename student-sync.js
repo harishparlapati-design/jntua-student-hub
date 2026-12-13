@@ -131,7 +131,8 @@
         modifiedAfterFetch ? (data?.history || []) : mergeById(data?.history || [], localHistory, "history");
       const restoredDraft = localWins ? localDraft :
         (data?.sgpa_draft && Object.keys(data.sgpa_draft).length ? data.sgpa_draft : localDraft);
-      const restoredProfile = localWins ? localProfile : (data?.student_profile && Object.keys(data.student_profile).length ? data.student_profile : localProfile);
+      const restoredProfile = {...(localWins ? localProfile : (data?.student_profile && Object.keys(data.student_profile).length ? data.student_profile : localProfile))};
+      if (!restoredProfile.fullName) restoredProfile.fullName = user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split("@")[0] || "";
       if (changedDuringFetch) pendingSync = true;
       localStorage.setItem("jsh_semesters", JSON.stringify(mergedSemesters));
       localStorage.setItem("jsh_backlogs", JSON.stringify(mergedBacklogs));
