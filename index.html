@@ -717,7 +717,20 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
  });
  window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent='✓ App installed';installPrompt=null;hidePromo();sessionStorage.setItem('jsh_install_promo_dismissed','1')});
  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
-   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('App offline support could not start:',err)));
+   const hadController=!!navigator.serviceWorker.controller;
+   let updateReloadStarted=false;
+   navigator.serviceWorker.addEventListener('controllerchange',()=>{
+     if(!hadController||updateReloadStarted)return;
+     updateReloadStarted=true;
+     const marker='jsh-sw-reloaded-v14';
+     if(!sessionStorage.getItem(marker)){sessionStorage.setItem(marker,'1');location.reload()}
+   });
+   window.addEventListener('load',async()=>{
+     try{
+       const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+       await registration.update().catch(()=>{});
+     }catch(err){console.warn('App offline support could not start:',err)}
+   },{once:true});
  }
 })();
 </script>
