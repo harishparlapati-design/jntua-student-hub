@@ -652,10 +652,10 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
 <script>
 /* Theme preference, PWA installation and app-shell registration */
 (()=>{
- const body=document.body,themeBtn=document.getElementById('themeToggle'),installBtn=document.getElementById('installApp');
+ const body=document.body,themeBtn=document.getElementById('themeToggle'),installBtn=document.getElementById('installApp'),themeMeta=document.querySelector('meta[name="theme-color"]');
  const savedTheme=localStorage.getItem('jsh_theme')||'light';
  if(savedTheme==='night')body.classList.add('theme-night');
- const paintTheme=()=>{if(themeBtn){const dark=body.classList.contains('theme-night');themeBtn.innerHTML='<span class="theme-icon '+(dark?'moon':'sun')+'" aria-hidden="true">'+(dark?'☾':'☀')+'</span>';themeBtn.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');themeBtn.setAttribute('title',dark?'Switch to light theme':'Switch to dark theme')}};
+ const paintTheme=()=>{const dark=body.classList.contains('theme-night');if(themeMeta)themeMeta.content=dark?'#0b1220':'#f4f7fb';if(themeBtn){themeBtn.innerHTML='<span class="theme-icon '+(dark?'moon':'sun')+'" aria-hidden="true">'+(dark?'☾':'☀')+'</span>';themeBtn.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');themeBtn.setAttribute('title',dark?'Switch to light theme':'Switch to dark theme')}};
  paintTheme();
  themeBtn?.addEventListener('click',()=>{body.classList.toggle('theme-night');localStorage.setItem('jsh_theme',body.classList.contains('theme-night')?'night':'light');paintTheme()});
  let installPrompt=null;
