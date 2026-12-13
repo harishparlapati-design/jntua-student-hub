@@ -47,3 +47,37 @@ jobs:
           print(f"Extracted {len(parser.parts)} inline scripts")
           PY
           for file in /tmp/inline-*.js; do node --check "$file"; done
+      - name: Verify PWA manifest and offline app-shell parity
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class AppAssets(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      src = dict(attrs).get("src")
+                      if src and not src.startswith(("http://", "https://", "//")):
+                          self.scripts.append(src)
+
+          parser = AppAssets()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          shell = Path("sw.js").read_text(encoding="utf-8")
+          manifest = json.loads(Path("manifest.webmanifest").read_text(encoding="utf-8"))
+          shell_assets = set(re.findall(r'"(\\./[^"]+)"', shell))
+          missing_files = [src for src in parser.scripts if not Path(src.removeprefix("./")).is_file()]
+          missing_cache = [src for src in parser.scripts if src not in shell_assets]
+          if missing_files:
+              raise SystemExit("Missing local app scripts: " + ", ".join(missing_files))
+          if missing_cache:
+              raise SystemExit("Local scripts absent from offline app shell: " + ", ".join(missing_cache))
+          if manifest.get("display") != "standalone" or not manifest.get("start_url") or not manifest.get("icons"):
+              raise SystemExit("PWA manifest is missing required install metadata")
+          if "updateViaCache:'none'" not in Path("index.html").read_text(encoding="utf-8") or "registration.update()" not in Path("index.html").read_text(encoding="utf-8"):
+              raise SystemExit("PWA automatic update check is missing")
+          print(f"Validated {len(parser.scripts)} local scripts, PWA manifest and offline cache parity")
+          PY
