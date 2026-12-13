@@ -440,7 +440,7 @@ function addSubject(n='',c='',g='',obtained=''){
 
 $('addSubject').onclick=()=>addSubject();
 
-$('calcSgpa').onclick=()=>{let rows=[...$('subjects').querySelectorAll('tr')].map(tr=>{let nameField=tr.querySelector('[aria-label="Subject name"]'),creditField=tr.querySelector('[aria-label="Credits"]');return{name:nameField.value.trim(),credits:Number(creditField.value),grade:tr.querySelector('select').value===''?NaN:(GRADE_POINTS[tr.querySelector('select').value]??NaN),letterGrade:tr.querySelector('select').value}}).filter(x=>x.name||x.credits||Number.isFinite(x.grade));if(!rows.length||rows.some(x=>!x.name||!Number.isFinite(x.credits)||x.credits<=0||!Number.isFinite(x.grade)||x.grade<0||x.grade>10)){alert('Enter a subject name, credits greater than 0, and select a letter grade for every used row.');return}let credits=rows.reduce((s,x)=>s+x.credits,0),points=rows.reduce((s,x)=>s+x.credits*x.grade,0);last={regulation:$('regS').value,semester:$('semS').value,branch:$('branchS').value,label:$('attemptS').value,credits,sgpa:Number((points/credits).toFixed(2)),subjects:rows,createdAt:new Date().toISOString()};last.id=Date.now().toString()+'-'+Math.random().toString(36).slice(2,8);attempts.push({...last});write('jsh_history',attempts);const existing=semesters.findIndex(s=>s.regulation===last.regulation&&s.semester===last.semester&&s.branch===last.branch);if(existing>=0){semesters[existing]={...last,id:semesters[existing].id}}else{semesters.push({...last})}write('jsh_semesters',semesters);window.dispatchEvent(new Event('jsh-sgpa-calculated'));$('sgpaValue').textContent=(points/credits).toFixed(2);$('sgpaDetails').textContent='Weighted points '+points.toFixed(2)+' ÷ '+credits+' total credits · Automatically saved and added to CGPA';$('sgpaResult').style.display='block';update();$('saveSemester').textContent='View CGPA semester list →';$('saveSemester').onclick=()=>show('cgpa')};
+$('calcSgpa').onclick=()=>{let rows=[...$('subjects').querySelectorAll('tr')].map(tr=>{let nameField=tr.querySelector('[aria-label="Subject name"]'),creditField=tr.querySelector('[aria-label="Credits"]');return{name:nameField.value.trim(),credits:Number(creditField.value),grade:tr.querySelector('select').value===''?NaN:(GRADE_POINTS[tr.querySelector('select').value]??NaN),letterGrade:tr.querySelector('select').value}}).filter(x=>x.name||x.credits||Number.isFinite(x.grade));if(!rows.length||rows.some(x=>!x.name||!Number.isFinite(x.credits)||x.credits<=0||!Number.isFinite(x.grade)||x.grade<0||x.grade>10)){alert('Enter a subject name, credits greater than 0, and select a letter grade for every used row.');return}let credits=rows.reduce((s,x)=>s+x.credits,0),points=rows.reduce((s,x)=>s+x.credits*x.grade,0);last={regulation:$('regS').value,regulationCode:$('regS').selectedOptions[0]?.textContent?.trim()||'',semester:$('semS').selectedOptions[0]?.textContent?.trim()||$('semS').value,branch:$('branchS').value,branchCode:($('branchS').selectedOptions[0]?.textContent||'').split('—')[0].trim(),label:$('attemptS').value,credits,sgpa:Number((points/credits).toFixed(2)),subjects:rows,createdAt:new Date().toISOString()};last.id=Date.now().toString()+'-'+Math.random().toString(36).slice(2,8);attempts.push({...last});write('jsh_history',attempts);const existing=semesters.findIndex(s=>s.regulation===last.regulation&&s.semester===last.semester&&s.branch===last.branch);if(existing>=0){semesters[existing]={...last,id:semesters[existing].id}}else{semesters.push({...last})}write('jsh_semesters',semesters);window.dispatchEvent(new Event('jsh-sgpa-calculated'));$('sgpaValue').textContent=(points/credits).toFixed(2);$('sgpaDetails').textContent='Weighted points '+points.toFixed(2)+' ÷ '+credits+' total credits · Automatically saved and added to CGPA';$('sgpaResult').style.display='block';update();$('saveSemester').textContent='View CGPA semester list →';$('saveSemester').onclick=()=>show('cgpa')};
 
 $('saveSemester').onclick=()=>show('cgpa');
 
@@ -454,9 +454,52 @@ function backlogList(){let el=$('backlogList');if(!backlogs.length){el.className
 
 $('addBacklog').onclick=()=>{let name=$('backlogName').value.trim();if(!name){alert('Enter a subject name or code.');return}backlogs.push({id:Date.now(),name,semester:$('backlogSem').value,cleared:false});write('jsh_backlogs',backlogs);$('backlogName').value='';update()};
 
-function home(){let el=$('homeRecent');if(!semesters.length){el.className='empty';el.textContent='No semesters saved yet. Calculate an SGPA and save it to begin.';return}el.className='';el.innerHTML=semesters.slice(-3).reverse().map(s=>'<div class="record"><div><strong>'+esc(s.semester)+' · SGPA '+Number(s.sgpa).toFixed(2)+'</strong><small>'+esc(s.regulation)+' · '+s.credits+' credits</small></div></div>').join('')}
+function currentStudentRecords(){
+ const profile=read('jsh_student_profile',{});
+ let rows=semesters.slice().filter(s=>s&&Number.isFinite(Number(s.sgpa))&&Number.isFinite(Number(s.credits))&&Number(s.credits)>0);
+ if(profile.regulation&&rows.some(s=>s.regulationCode))rows=rows.filter(s=>!s.regulationCode||s.regulationCode===profile.regulation);
+ if(profile.branch&&rows.some(s=>s.branchCode))rows=rows.filter(s=>!s.branchCode||s.branchCode===profile.branch);
+ const bySem=new Map();
+ rows.sort((a,b)=>Date.parse(a.createdAt||0)-Date.parse(b.createdAt||0)).forEach(s=>bySem.set(s.semester,s));
+ return [...bySem.values()].sort((a,b)=>['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'].indexOf(a.semester)-['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'].indexOf(b.semester));
+}
+function home(){
+ const el=$('homeRecent'),rows=currentStudentRecords(),latest=rows.slice().sort((a,b)=>Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0))[0];
+ const credits=rows.reduce((n,s)=>n+Number(s.credits||0),0),weighted=rows.reduce((n,s)=>n+Number(s.sgpa||0)*Number(s.credits||0),0);
+ if($('homeCgpaValue'))$('homeCgpaValue').textContent=credits?(weighted/credits).toFixed(2):'—';
+ if($('homeSgpaValue'))$('homeSgpaValue').textContent=latest?Number(latest.sgpa).toFixed(2):'—';
+ if($('homeSgpaMeta'))$('homeSgpaMeta').textContent=latest?(latest.regulationCode||latest.regulation||'Saved')+' · '+latest.semester:'Your latest saved semester';
+ if($('homeSemesterCount'))$('homeSemesterCount').textContent=String(rows.length);
+ if($('homeCreditMeta'))$('homeCreditMeta').textContent=credits?credits.toFixed(2).replace(/\\.00$/,'')+' total credits recorded':'Your academic record';
+ const profile=read('jsh_student_profile',{});
+ if($('homeGreetingName')&&profile.fullName)$('homeGreetingName').textContent=profile.fullName.trim().split(/\\s+/)[0];
+ if($('homeGreeting')){const hour=new Date().getHours();$('homeGreeting').textContent=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';}
+ if($('homePrivacyStatus'))$('homePrivacyStatus').textContent=$('headerAuthButton')?.textContent==='Log out'?'Signed in · your saved academic records sync to your private Google-linked account.':'Not signed in · calculations stay on this device until you sign in.';
+ if(!el)return;
+ if(!rows.length){el.className='empty';el.textContent='Your saved SGPA calculations will appear here after you calculate and save a semester.';return;}
+ el.className='';
+ el.innerHTML=rows.slice().sort((a,b)=>Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0)).slice(0,3).map(s=>'<div class="record"><div><strong>'+esc(s.semester)+' · SGPA '+Number(s.sgpa).toFixed(2)+'</strong><small>'+esc(s.regulationCode||s.regulation||'Regulation')+' · '+esc(s.branchCode||'Branch')+' · '+Number(s.credits).toFixed(2).replace(/\\.00$/,'')+' credits</small></div></div>').join('');
+}
 
-function syncCgpaRows(){const body=$('cgpaRows');if(!body)return;const order=['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'];const previous=new Map([...body.querySelectorAll('tr')].map(tr=>[tr.querySelector('select')?.value,{sgpa:tr.querySelectorAll('input')[0]?.value||'',credits:tr.querySelectorAll('input')[1]?.value||''}]));body.replaceChildren();order.forEach(sem=>{const saved=semesters.find(s=>s.semester===sem);const manual=previous.get(sem)||{};addCgpaRow(sem,saved?Number(saved.sgpa).toFixed(2):manual.sgpa,saved?saved.credits:manual.credits)})}
+function renderCgpaSubjects(){
+ const root=$('cgpaSubjects');if(!root)return;
+ const selected=$('cgpaRows')?.querySelector('tr select')?.value;
+ const saved=currentStudentRecords().find(s=>s.semester===selected);
+ if(!saved?.subjects?.length){root.innerHTML='<p class="empty">No saved subject breakdown for this semester yet. Calculate and save its SGPA to see subject names, credits and grades here.</p>';return;}
+ const rows=saved.subjects.map(s=>'<tr><td>'+esc(s.name||s.subject_name||'—')+'</td><td>'+Number(s.credits||0).toFixed(2).replace(/\\.00$/,'')+'</td><td>'+esc(s.letterGrade||s.grade||'—')+'</td></tr>').join('');
+ root.innerHTML='<div class="tablewrap"><table><thead><tr><th>Subject</th><th>Credits</th><th>Grade</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="sub">'+esc(saved.regulationCode||'')+' · '+esc(saved.branchCode||'')+' · '+esc(saved.semester)+'</p>';
+}
+function syncCgpaRows(){
+ const body=$('cgpaRows');if(!body)return;
+ const order=['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'];
+ const previous=new Map([...body.querySelectorAll('tr')].map(tr=>[tr.querySelector('select')?.value,{sgpa:tr.querySelectorAll('input')[0]?.value||'',credits:tr.querySelectorAll('input')[1]?.value||''}]));
+ const records=currentStudentRecords();body.replaceChildren();
+ order.forEach(sem=>{const saved=records.find(s=>s.semester===sem);const manual=previous.get(sem)||{};addCgpaRow(sem,saved?Number(saved.sgpa).toFixed(2):manual.sgpa,saved?Number(saved.credits).toString():manual.credits)});
+ body.onchange=e=>{if(e.target.matches('select[aria-label="Semester"]'))renderCgpaSubjects();};
+ const latest=records.slice().sort((a,b)=>Date.parse(b.createdAt||0)-Date.parse(a.createdAt||0))[0];
+ if(latest){const first=body.querySelector('tr select');if(first)first.value=latest.semester;}
+ renderCgpaSubjects();
+}
 
 function update(){let c=semesters.reduce((a,s)=>a+Number(s.credits),0),w=semesters.reduce((a,s)=>a+Number(s.credits)*Number(s.sgpa),0);$('statCgpa').textContent=c?(w/c).toFixed(2):'—';$('statSemesters').textContent=semesters.length;$('statBacklogs').textContent=backlogs.filter(b=>!b.cleared).length;home();history();backlogList();syncCgpaRows()}
 
