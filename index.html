@@ -229,6 +229,17 @@ body.theme-night .profile-more-links{border-color:#334762}body.theme-night .prof
 @media(max-width:650px){.top{align-items:center}.top-left{gap:8px}.profile-trigger{width:40px;height:40px;min-width:40px}.brand{gap:8px}.logo{width:38px;height:38px}.brand h1{font-size:15px}.brand p{font-size:10px}.top-actions{gap:7px}.top-auth{min-width:76px;padding:9px 11px;font-size:12px}.top-theme{width:40px;height:40px;min-width:40px}.home-metrics{grid-template-columns:1fr 1fr}.metric-semesters{grid-column:1/-1;min-height:92px}.home-feature-grid{grid-template-columns:1fr}.home-hero{padding:21px;border-radius:22px}.section-heading{align-items:flex-start}.section-hint{max-width:120px;text-align:right}.home-safety{padding:15px}.nav-dock{bottom:max(9px,env(safe-area-inset-bottom));width:calc(100vw - 18px);padding:7px 7px 6px;border-radius:24px}.nav-dock button{min-height:50px;font-size:10px}.nav-dock .dock-home{height:63px;min-height:63px;margin-top:-20px}.layout{padding-bottom:105px}}
 @media(prefers-reduced-motion:reduce){.welcome-spark,.home-hero:after{animation:none!important}.home-feature,.home-news-item{transition:none!important}}
 
+
+.home-marquee{margin-top:22px;overflow:hidden;border-top:1px solid rgba(100,120,170,.18);padding-top:12px;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.home-marquee-track{display:flex;align-items:center;gap:18px;width:max-content;white-space:nowrap;animation:jsh-marquee 32s linear infinite;color:#52658b;font-size:11px;font-weight:750;letter-spacing:.3px}
+.home-marquee-track i{font-style:normal;color:#6d83ef}
+.home-marquee:hover .home-marquee-track{animation-play-state:paused}
+@keyframes jsh-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.hub-robot-wrap{bottom:104px;opacity:.36}
+@media(max-width:650px){.hub-robot-wrap{bottom:96px;opacity:.28}}
+body.theme-night .home-marquee-track{color:#b2c1e4}
+@media(prefers-reduced-motion:reduce){.home-marquee-track{animation:none!important;transform:none!important}.home-marquee{mask-image:none}}
+
 </style>
 
 </head>
@@ -261,6 +272,7 @@ body.theme-night .profile-more-links{border-color:#334762}body.theme-night .prof
     <h2><span id="homeGreeting">Welcome</span>, <span id="homeGreetingName">Student</span> <span class="welcome-spark" aria-hidden="true">✦</span></h2>
     <p>Everything you need to follow your B.Tech journey at JNTUA College of Engineering, Pulivendula — understand your performance, find examination results and prepare with previous question papers.</p>
     <div class="home-trust"><span>🔒 Google account sign-in</span><span>☁️ Private academic sync</span><span>📱 Mobile-friendly hub</span></div>
+    <div class="home-marquee" aria-label="Student Hub features"><div class="home-marquee-track"><span>Calculate SGPA</span><i>✦</i><span>Track CGPA</span><i>✦</i><span>Check JNTUA results</span><i>✦</i><span>Prepare with previous papers</span><i>✦</i><span>Stay updated</span><i>✦</i><span>Calculate SGPA</span><i>✦</i><span>Track CGPA</span><i>✦</i><span>Check JNTUA results</span><i>✦</i><span>Prepare with previous papers</span><i>✦</i><span>Stay updated</span><i>✦</i></div></div>
   </section>
 
   <section class="home-section">
