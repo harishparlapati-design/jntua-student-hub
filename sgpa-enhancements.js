@@ -135,17 +135,39 @@ Add before </body> in index.html:
       document.head.appendChild(script);
     } else runOCR(image);
   });
-  async function runOCR(image){
-    status.textContent="Reading memo… Keep this page open. OCR can make mistakes.";
+  async function prepareOCRImage(file){
+    const url=URL.createObjectURL(file);
     try{
-      const result=await Tesseract.recognize(image,"eng");
+      const image=new Image();
+      await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("Could not decode the marks memo image."));image.src=url;});
+      const scale=Math.min(2.2,2400/Math.max(image.naturalWidth,image.naturalHeight));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+      const ctx=canvas.getContext("2d",{willReadFrequently:true});
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+      for(let i=0;i<pixels.data.length;i+=4){
+        const gray=(pixels.data[i]*.299+pixels.data[i+1]*.587+pixels.data[i+2]*.114);
+        const contrast=Math.max(0,Math.min(255,(gray-128)*1.35+128));
+        pixels.data[i]=pixels.data[i+1]=pixels.data[i+2]=contrast;
+      }
+      ctx.putImageData(pixels,0,0);
+      return canvas;
+    }finally{URL.revokeObjectURL(url);}
+  }
+  async function runOCR(image){
+    status.textContent="Enhancing and reading memo… Keep this page open. OCR can make mistakes.";
+    try{
+      const prepared=await prepareOCRImage(image);
+      const result=await Tesseract.recognize(prepared,"eng",{logger:message=>{if(message.status==="recognizing text")status.textContent="Reading marks memo… "+Math.round((message.progress||0)*100)+"%";}});
       const parsed=[];
       for(const line of result.data.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)){
-        // Match longer grade tokens first and do not rely on a trailing word
-        // boundary after '+': '+' is punctuation, so the old A+ pattern never matched.
-        const m=line.match(/(?:^|[^A-Z0-9])(A\s*\+|AB|MP|S|A|B|C|D|E|F)(?=$|[^A-Z0-9])/i); if(!m)continue;
+        // A grade is accepted only as a final column token (optionally followed by marks).
+        // This avoids mistaking A/B letters inside subject names for grades.
+        const m=line.match(/(?:^|[\s|])((?:A\s*\+)|AB|MP|S|A|B|C|D|E|F)\s*(?:\d{1,3}(?:\.\d+)?)?\s*$/i); if(!m)continue;
         const grade=m[1].replace(/\s+/g,"").toUpperCase();
-        const name=(line.slice(0,m.index)+line.slice(m.index+m[0].length)).replace(/\s{2,}/g," ").replace(/^[\W_]*\d{1,3}[\s.)-]+/,"").trim();
+        const name=line.slice(0,m.index).replace(/^[\W_]*\d{1,3}[\s.)-]+/,"").replace(/[|\s]+$/,"").trim();
         if(name.length>=3 && name.length<=100 && Object.prototype.hasOwnProperty.call(gradePoints,grade))parsed.push({name,grade,points:gradePoints[grade]});
       }
       if(!parsed.length){status.textContent="No likely subject/grade rows found. Try a clear, straight, well-lit memo photo.";return;}
