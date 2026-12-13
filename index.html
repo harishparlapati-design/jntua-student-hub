@@ -722,8 +722,7 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
    navigator.serviceWorker.addEventListener('controllerchange',()=>{
      if(!hadController||updateReloadStarted)return;
      updateReloadStarted=true;
-     const marker='jsh-sw-reloaded-v14';
-     if(!sessionStorage.getItem(marker)){sessionStorage.setItem(marker,'1');location.reload()}
+     location.reload();
    });
    window.addEventListener('load',async()=>{
      try{
