@@ -46,6 +46,7 @@
     loadSubjectsForSgpa().catch(console.error);
     loadPaperSubjects().catch(console.error);
     bind();
+    window.dispatchEvent(new Event("jsh-catalogue-ready"));
     message("Catalogue connected. College-specific regulations and branch lists are loaded; only verified subject entries are displayed.");
   }
   function regsForCollege(collegeId) {
