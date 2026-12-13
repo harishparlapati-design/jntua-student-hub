@@ -326,6 +326,39 @@ body{min-height:100dvh;overflow-x:hidden}
 #page-papers .actions{margin-top:14px}
 @media(max-width:650px){#page-papers .papers-fields{grid-template-columns:1fr}#page-papers .papers-fields .field:nth-child(5){grid-column:auto}}
 
+
+/* Mobile cleanup: remove the stale top score strip and decorative robot/empty footer. */
+.stats,.stats[hidden]{display:none!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important}
+.hub-robot-wrap,.hub-robot{display:none!important}
+.footer{display:none!important}
+.shell{padding-bottom:8px!important}
+.layout{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+.content{min-height:0!important}
+.page{min-height:0!important}
+#page-home .home-hero{margin-bottom:0}
+#page-home .home-hero p{max-width:620px}
+@media(max-width:700px){
+ .shell{padding:10px 10px 6px!important}
+ .layout{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}
+ .content{padding-bottom:0!important}
+ .page.active{padding-bottom:0!important}
+}
+/* Profile opens as a left-side drawer; actions are stacked for thumb-friendly access. */
+.profile-menu{position:fixed!important;z-index:1600!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:min(340px,86vw)!important;max-height:100dvh!important;height:100dvh!important;overflow-y:auto!important;padding:22px 17px calc(22px + env(safe-area-inset-bottom))!important;border-radius:0 25px 25px 0!important;border:1px solid rgba(130,153,205,.32)!important;border-left:0!important;background:rgba(244,248,255,.96)!important;box-shadow:20px 0 65px rgba(5,15,38,.28)!important;transform:translateX(-105%);opacity:0;transition:transform .36s cubic-bezier(.2,.8,.2,1),opacity .25s ease!important}
+.profile-menu[hidden]{display:none!important}
+.profile-menu.drawer-open{transform:translateX(0);opacity:1}
+body.theme-night .profile-menu{background:rgba(13,27,49,.97)!important;color:#f0f5ff!important;border-color:rgba(132,159,217,.28)!important}
+.profile-menu-head{position:sticky;top:-22px;z-index:2;margin:-22px -17px 18px!important;padding:22px 17px 14px!important;background:inherit;border-bottom:1px solid rgba(130,153,205,.2)}
+.profile-more-links{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;padding:0 0 16px!important;border:0!important;margin:0!important}
+.profile-more-links>span{margin:5px 0 4px!important}
+.profile-more-links button{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-height:50px!important;padding:12px 14px!important;border-radius:14px!important;font-size:14px!important;text-align:left!important;animation:profile-option-in .38s both}
+.profile-more-links button:nth-of-type(1){animation-delay:.05s}
+.profile-more-links button:nth-of-type(2){animation-delay:.10s}
+.profile-more-links button:nth-of-type(3){animation-delay:.15s}
+.profile-more-links button:nth-of-type(4){animation-delay:.20s}
+.profile-more-links button:nth-of-type(5){animation-delay:.25s}
+@keyframes profile-option-in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+
 </style>
 
 </head>
@@ -356,32 +389,8 @@ body{min-height:100dvh;overflow-x:hidden}
   <section class="home-hero glass-panel">
     <div class="home-eyebrow">JNTUA STUDENT HUB · YOUR ACADEMIC COMPANION</div>
     <h2><span id="homeGreeting">Welcome</span>, <span id="homeGreetingName">Student</span> <span class="welcome-spark" aria-hidden="true">✦</span></h2>
-    <p>Everything you need for your JNTUA College of Engineering journey — calculate grades, check official results, explore regulations and prepare with previous question papers.</p>
-    <div class="home-trust"><span>🔒 Google account sign-in</span><span>☁️ Private academic sync</span><span>📱 Mobile-friendly hub</span></div>
-    <div class="home-marquee" aria-label="Student Hub features"><div class="home-marquee-track"><span>Calculate SGPA</span><i>✦</i><span>Track CGPA</span><i>✦</i><span>Check JNTUA results</span><i>✦</i><span>Prepare with previous papers</span><i>✦</i><span>Stay updated</span><i>✦</i><span>Calculate SGPA</span><i>✦</i><span>Track CGPA</span><i>✦</i><span>Check JNTUA results</span><i>✦</i><span>Prepare with previous papers</span><i>✦</i><span>Stay updated</span><i>✦</i></div></div>
+    <p>Your academic workspace for JNTUAACEP. Use the navigation below to calculate SGPA and CGPA, check examination results and find previous question papers.</p>
   </section>
-
-  <section class="home-section">
-    <div class="section-heading"><div><span class="section-kicker">WHAT YOU CAN DO</span><h3>One hub for your JNTUA studies</h3></div></div>
-    <div class="home-feature-grid">
-      <article class="home-feature"><span class="feature-icon">∑</span><h4>Calculate SGPA</h4><p>Load your regulation, branch and semester subjects, enter grades and calculate your semester performance using credits and grade points.</p></article>
-      <article class="home-feature"><span class="feature-icon">◈</span><h4>Calculate CGPA</h4><p>Combine semester SGPAs and credits to calculate your weighted cumulative performance.</p></article>
-      <article class="home-feature"><span class="feature-icon">▤</span><h4>Check examination results</h4><p>Choose your regulation and semester, browse the newest and previous result notices, then open the official result page to enter your hall-ticket number and date of birth.</p></article>
-      <article class="home-feature"><span class="feature-icon">▣</span><h4>Previous question papers</h4><p>Search papers by regulation, branch, semester and subject. Students can contribute papers for others to study.</p></article>
-    </div>
-  </section>
-
-  <section class="home-section home-safety">
-    <div class="safety-mark">🔐</div><div><h3>Keep your academic data safe</h3><p>Sign in with Google to sync your calculations and student profile to your private account. Your Google password is handled by Google — never type it into this hub. When you are signed out, calculations can still be made on this device, but they are not backed up to your account.</p><p id="homePrivacyStatus" class="privacy-status">Not signed in · calculations stay on this device until you sign in.</p></div>
-  </section>
-
-  <section class="home-section">
-    <div class="section-heading"><div><span class="section-kicker">CAMPUS UPDATES</span><h3>Latest JNTUA CEP news</h3></div><a href="https://www.jntuacep.ac.in/more/latest-news.php" target="_blank" rel="noopener noreferrer">Official news ↗</a></div>
-    <div id="homeNews" class="home-news-list" aria-live="polite"><div class="news-loading">Loading official JNTUA CEP updates…</div></div>
-    <p class="news-source">Updates are retrieved from the official <a href="https://www.jntuacep.ac.in/more/latest-news.php" target="_blank" rel="noopener noreferrer">JNTUA CEP Latest News</a> page. Always open the official notice for full details.</p>
-  </section>
-  <div class="notice"><b>Official-site notice:</b> JNTUA Student Hub is an independent student project, not the university's official website. Official notices, examination schedules, credits and regulations must be confirmed from JNTUA CEP publications.</div>
-<section class="home-install-banner"><div><span class="section-kicker">TAKE YOUR STUDENT HUB WITH YOU</span><h3>Install JNTUA Student Hub</h3><p>Open SGPA, CGPA, results and previous papers quickly from your home screen. Get a convenient app-like experience on your phone.</p></div><button type="button" class="btn" id="homeInstallButton">↓ Install App</button></section>
 </section>
 
 <section class="page" id="page-sgpa"><div class="card"><h3>SGPA Calculator</h3><p class="sub">SGPA = Σ(credits × grade points) ÷ Σ(credits).</p><div class="notice">Choose the letter grade from the JNTUA grading table. Grade points are filled automatically. Enter the subject credits shown in your official regulation/marks memo.</div><div class="fields"><div class="field"><label>Regulation</label><select id="regS"><option value="">Loading regulations…</option></select><button type="button" id="openRegWizard" hidden aria-hidden="true">Add Regulation</button></div><div class="field"><label>Semester</label><select id="semS"><option>1-1</option><option>1-2</option><option>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option><option>4-1</option><option>4-2</option></select></div><div class="field"><label>Branch</label><select id="branchS"><option value="">Select branch</option></select></div></div><div class="tablewrap" style="margin-top:15px"><table><thead><tr><th>Subject</th><th>Credits</th><th>Letter grade (grade points)</th><th></th></tr></thead><tbody id="subjects"></tbody></table></div><div class="actions"><button class="btn secondary" id="addSubject">＋ Add subject</button><button class="btn" id="calcSgpa">Calculate SGPA</button></div><div class="result" id="sgpaResult"><span>Calculated SGPA</span><strong id="sgpaValue">0.00</strong><span id="sgpaDetails"></span><div class="actions"><button class="btn" id="saveSemester">Save semester</button></div></div></div></section>
@@ -722,9 +731,10 @@ update();
 <script>
 (()=>{const $=id=>document.getElementById(id);const menu=$('profileMenu'),profile=$('profileButton'),googleCard=$('googleCard'),slot=$('profileGoogleSlot');
 if(googleCard&&slot)slot.appendChild(googleCard);
-const open=()=>{menu.hidden=false;profile.setAttribute('aria-expanded','true')},close=()=>{menu.hidden=true;profile.setAttribute('aria-expanded','false')};
+const open=()=>{menu.hidden=false;requestAnimationFrame(()=>menu.classList.add('drawer-open'));profile.setAttribute('aria-expanded','true')},close=()=>{menu.classList.remove('drawer-open');profile.setAttribute('aria-expanded','false');setTimeout(()=>{if(!menu.classList.contains('drawer-open'))menu.hidden=true},360)};
 profile?.addEventListener('click',()=>menu.hidden?open():close());$('closeProfile')?.addEventListener('click',close);
 $('mailButton')?.addEventListener('click',()=>show('results'));
+menu?.querySelectorAll('[data-page]').forEach(button=>button.addEventListener('click',close));
 document.addEventListener('click',e=>{if(menu&&!menu.contains(e.target)&&profile&&!profile.contains(e.target))close()});
 const fields=['studentFullName','studentRollNumber','studentBranch','studentRegulation','studentAdmissionYear'];
 let data={};try{data=JSON.parse(localStorage.getItem('jsh_student_profile')||'{}')}catch{}
