@@ -637,8 +637,8 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
  margin:0!important;padding:0!important;overflow:visible!important;
 }
 #page-home .home-dance-stage{
- position:absolute!important;z-index:1!important;inset:0!important;width:100%!important;
- height:100%!important;max-width:none!important;margin:0!important;border:0!important;
+ position:absolute!important;z-index:1!important;top:-170px!important;left:0!important;right:0!important;
+ bottom:0!important;width:100%!important;height:calc(100% + 170px)!important;max-width:none!important;margin:0!important;border:0!important;
  border-radius:0!important;background:transparent!important;box-shadow:none!important;
  overflow:visible!important;pointer-events:none!important;
 }
@@ -1026,19 +1026,23 @@ function animateHomeScore(id,value){
  const node=$(id);if(!node)return;
  const target=Number(value);
  if(!Number.isFinite(target)){node.textContent='—';return}
- const finalValue=Math.max(0,target),duration=1900;
+ const finalValue=Math.max(0,target);
  const reduceMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
  const token=(Number(node.dataset.animationToken)||0)+1;
  node.dataset.animationToken=String(token);
  if(reduceMotion){node.textContent=finalValue.toFixed(2);return}
- const started=performance.now();
+ const whole=Math.floor(finalValue),stepMs=145,started=performance.now();
  node.textContent='0.00';
  const tick=now=>{
   if(Number(node.dataset.animationToken)!==token)return;
-  const progress=Math.min(1,(now-started)/duration);
+  const step=Math.min(whole,Math.floor((now-started)/stepMs));
+  node.textContent=step.toFixed(2);
+  if(step<whole){requestAnimationFrame(tick);return}
+  const finalStarted=started+whole*stepMs;
+  const progress=Math.min(1,(now-finalStarted)/360);
   const eased=1-Math.pow(1-progress,3);
-  const current=finalValue*eased;
-  node.textContent=(progress===1?finalValue:Math.floor(current*100)/100).toFixed(2);
+  const value=whole+(finalValue-whole)*eased;
+  node.textContent=(progress===1?finalValue:Math.floor(value*100)/100).toFixed(2);
   if(progress<1)requestAnimationFrame(tick);
  };
  requestAnimationFrame(tick);
