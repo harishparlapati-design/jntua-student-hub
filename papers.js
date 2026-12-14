@@ -38,18 +38,19 @@
   async function selected(){
     const regulationId=$("paperReg")?.value, branchId=$("paperBranch")?.value, semester=$("paperSem")?.value;
     if(!regulationId||!branchId||!semester)throw new Error("Select regulation, semester and branch first.");
-    const [{data:reg,error},{data:branch,error:be}]=await Promise.all([
+    const [{data:reg,error},{data:branch,error:be},{data:sem,error:se}]=await Promise.all([
       supabase.from("academic_regulations").select("regulation_code").eq("id",regulationId).single(),
-      supabase.from("academic_branches").select("branch_code").eq("id",branchId).single()
+      supabase.from("academic_branches").select("branch_code").eq("id",branchId).single(),
+      supabase.from("academic_semesters").select("semester_name,semester_code").eq("id",semester).single()
     ]);
-    if(error)throw error;if(be)throw be;
-    return {regulation:reg.regulation_code,semester,branch:branch.branch_code};
+    if(error)throw error;if(be)throw be;if(se)throw se;
+    return {regulation:reg.regulation_code,semester,semesterLabel:sem.semester_name||sem.semester_code,branch:branch.branch_code};
   }
   function openPaper(paper){
     selectedPaper=paper;
     const url=publicUrl(paper.file_path),title=paper.paper_title||paper.subject_name||"Question paper";
     $("paperDetailTitle").textContent=title;
-    $("paperDetailMeta").textContent=[paper.subject_name,paper.exam_date?displayDate(paper.exam_date):"",paper.exam_session||"",paper.regulation,paper.semester,paper.branch].filter(Boolean).join(" · ");
+    $("paperDetailMeta").textContent=[paper.subject_name,paper.exam_date?displayDate(paper.exam_date):"",paper.exam_session||"",paper.regulation,paper.semester_label||paper.semester,paper.branch].filter(Boolean).join(" · ");
     $("paperDetailOpen").href=url;
     const viewer=$("paperDetailViewer");viewer.replaceChildren();
     if(paper.file_type==="application/pdf"){
@@ -119,9 +120,10 @@
       if($("paperSubject")?.value)q=q.eq("subject_name",$("paperSubject").value);
       const {data,error}=await q;if(error)throw error;if(token!==searchToken)return;
       const root=$("paperResults");root.replaceChildren();
-      $("paperListSummary").textContent=s.regulation+" · "+s.branch+" · "+s.semester+" · "+(data?.length||0)+" papers";
+      $("paperListSummary").textContent=s.regulation+" · "+s.branch+" · "+s.semesterLabel+" · "+(data?.length||0)+" papers";
       if(!data?.length){root.textContent="No question papers found for this selection yet. You can upload the first one.";return;}
       data.forEach(p=>{
+        p.semester_label=s.semesterLabel;
         const item=document.createElement("article");item.className="record";
         const detail=document.createElement("div"),name=document.createElement("strong"),info=document.createElement("small"),open=document.createElement("button");
         name.textContent=(p.paper_title||p.subject_name||"Question paper")+" · "+(p.exam_session||"Exam type not set");
