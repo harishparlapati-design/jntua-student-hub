@@ -12,6 +12,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Verify main page HTML and styling are present
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          checks = {
+              "HTML doctype": re.search(r"^\\s*<!doctype html>", html, re.I),
+              "HTML root element": re.search(r"<html\\b", html, re.I),
+              "embedded CSS": re.search(r"<style\\b[\\s\\S]*?</style>", html, re.I),
+              "Home page container": re.search(r'id=["\\']page-home["\\']', html, re.I),
+              "closing HTML element": re.search(r"</html>\\s*$", html, re.I),
+          }
+          missing = [name for name, match in checks.items() if not match]
+          if missing:
+              raise SystemExit("index.html is incomplete: " + ", ".join(missing))
+          print("Validated complete HTML document, embedded CSS and Home page")
+          PY
       - name: Check standalone JavaScript
         run: |
           for file in academic-catalogue.js news.js papers.js regulation-wizard-v4.js regulation-workflow.js sgpa-enhancements.js student-sync.js results.js sw.js supabase-config.js; do
