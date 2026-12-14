@@ -77,7 +77,18 @@ jobs:
               raise SystemExit("Local scripts absent from offline app shell: " + ", ".join(missing_cache))
           if manifest.get("display") != "standalone" or not manifest.get("start_url") or not manifest.get("icons"):
               raise SystemExit("PWA manifest is missing required install metadata")
-          if "updateViaCache:'none'" not in Path("index.html").read_text(encoding="utf-8") or "registration.update()" not in Path("index.html").read_text(encoding="utf-8"):
+          html = Path("index.html").read_text(encoding="utf-8")
+          if "updateViaCache:'none'" not in html or "registration.update()" not in html:
               raise SystemExit("PWA automatic update check is missing")
-          print(f"Validated {len(parser.scripts)} local scripts, PWA manifest and offline cache parity")
+          if "JSH_SKIP_WAITING" not in html or "JSH_SKIP_WAITING" not in shell:
+              raise SystemExit("Major-update approval handshake is missing")
+          release_path = Path("app-release.json")
+          if not release_path.is_file():
+              raise SystemExit("app-release.json is missing")
+          release = json.loads(release_path.read_text(encoding="utf-8"))
+          if not release.get("version") or release.get("updateType") not in ("major", "minor") or not release.get("changes"):
+              raise SystemExit("Release metadata must include version, updateType and change notes")
+          if "./app-release.json" not in shell:
+              raise SystemExit("Release metadata is missing from the offline app shell")
+          print(f"Validated {len(parser.scripts)} local scripts, PWA manifest, update policy and offline cache parity")
           PY
