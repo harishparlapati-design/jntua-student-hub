@@ -681,6 +681,97 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 @media(prefers-reduced-motion:reduce){
  #page-home .dance-stage-glow,#page-home .home-score-card .score-card-track span{animation:none!important}
 }
+
+/* HOME refinement: robot sits in the space below the welcome panel, with its
+   head gently overlapping the panel edge; score cards stay above the robot. */
+#page-home{overflow:visible!important}
+#page-home>.home-hero{position:relative!important;z-index:3!important;margin-bottom:0!important}
+#page-home .home-score-grid{
+ position:relative!important;display:block!important;isolation:isolate!important;
+ min-height:clamp(420px,58vh,560px)!important;margin:0!important;padding:0!important;
+ overflow:visible!important;
+}
+#page-home .home-dance-stage{
+ position:absolute!important;z-index:4!important;top:-74px!important;left:0!important;right:0!important;
+ bottom:0!important;width:100%!important;height:calc(100% + 74px)!important;
+ max-width:none!important;margin:0!important;padding:0!important;border:0!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ overflow:visible!important;pointer-events:none!important;
+}
+#page-home .dance-stage-glow{inset:8% 12% 4%!important;opacity:.55}
+#page-home .home-dance-robot{
+ display:block!important;position:absolute!important;inset:0!important;width:100%!important;
+ height:100%!important;max-width:none!important;pointer-events:auto!important;
+ cursor:pointer;filter:drop-shadow(0 14px 25px rgba(55,100,190,.22));
+}
+#page-home .robot-fallback{top:47%!important;transform:translate(-50%,-50%) scale(1.8)!important}
+#page-home .dance-caption{bottom:7px!important;z-index:5!important}
+#page-home .home-score-grid>.home-score-card{
+ position:absolute!important;z-index:6!important;top:68%!important;
+ width:29%!important;min-height:clamp(112px,15vh,148px)!important;height:auto!important;
+ padding:12px 10px!important;border-radius:17px!important;transform:translateY(-50%)!important;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ box-shadow:0 14px 34px rgba(4,16,40,.25),0 0 22px rgba(90,140,255,.12);
+}
+#page-home .home-score-grid>.home-score-card:nth-child(1){left:0!important;right:auto!important}
+#page-home .home-score-grid>.home-score-card:nth-child(3){right:0!important;left:auto!important}
+#page-home .home-score-card .score-card-value{font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#page-home .home-score-card .score-card-track span{width:100%;transform:none;animation:score-track-flow 2.8s ease-in-out infinite alternate}
+#page-home .home-score-card{transition:transform .18s ease,box-shadow .2s ease,filter .2s ease!important}
+#page-home .home-score-card:active{transform:translateY(-50%) scale(.965)!important}
+@media(max-width:700px){
+ #page-home .home-score-grid{min-height:clamp(410px,57vh,520px)!important}
+ #page-home .home-dance-stage{top:-64px!important;height:calc(100% + 64px)!important}
+ #page-home .home-dance-robot{inset:0!important;width:100%!important;height:100%!important;max-width:none!important}
+ #page-home .home-score-grid>.home-score-card{top:69%!important;width:31%!important;min-height:clamp(104px,13vh,132px)!important;padding:9px 7px!important;border-radius:14px!important}
+ #page-home .home-score-card .score-card-label{font-size:clamp(6px,1.55vw,8px)!important;letter-spacing:0!important}
+ #page-home .home-score-card .score-card-name{font-size:clamp(10px,2.6vw,12px)!important}
+ #page-home .home-score-card .score-card-value{font-size:clamp(18px,5vw,25px)!important}
+ #page-home .home-score-card .score-orb{width:21px!important;height:21px!important}
+ #page-home .home-score-card .score-card-arrow{display:none!important}
+ #page-home .dance-caption{font-size:7px!important}
+}
+@media(max-width:360px){
+ #page-home .home-score-grid{min-height:410px!important}
+ #page-home .home-score-grid>.home-score-card{width:32%!important;padding:8px 5px!important}
+ #page-home .home-score-card .score-card-label{font-size:5.5px!important}
+}
+/* Fixed bottom navigation: never slides upward, hides, or clips outside its frame. */
+.nav-dock{
+ position:fixed!important;z-index:1200!important;left:50%!important;
+ bottom:max(8px,env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;visibility:visible!important;opacity:1!important;
+ display:grid!important;align-items:center!important;
+ width:min(520px,calc(100vw - 20px))!important;
+ min-height:66px!important;padding:6px 7px!important;gap:4px!important;
+ overflow:visible!important;box-sizing:border-box!important;
+}
+.nav-dock button,.nav-dock button:hover,.nav-dock button:focus-visible{
+ transform:none!important;filter:none!important;
+}
+.nav-dock button{min-height:52px!important;max-height:58px!important;overflow:hidden!important}
+.nav-dock .dock-home,.nav-dock .dock-home:hover,.nav-dock .dock-home.active{
+ height:56px!important;min-height:56px!important;max-height:56px!important;
+ margin:0!important;border-radius:18px!important;
+ transform:none!important;align-self:center!important;
+}
+.nav-dock button:active{transform:scale(.94)!important}
+@media(max-width:650px){
+ .nav-dock{bottom:max(8px,env(safe-area-inset-bottom))!important;width:calc(100vw - 18px)!important;min-height:64px!important;padding:5px 6px!important;border-radius:21px!important}
+ .nav-dock button{min-height:49px!important;font-size:10px!important}
+ .nav-dock .dock-home,.nav-dock .dock-home:hover,.nav-dock .dock-home.active{height:53px!important;min-height:53px!important;max-height:53px!important;margin:0!important}
+ .layout{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+}
+/* Study/scroll motion is additive: content remains visible before, during and after it. */
+#page-home .home-score-grid.home-in-view .home-score-card{animation:home-card-settle .55s cubic-bezier(.2,.75,.25,1) both}
+#page-home .home-score-grid.home-in-view .home-dance-stage{animation:home-robot-settle .7s ease-out both}
+@keyframes home-card-settle{from{transform:translateY(calc(-50% + 9px)) scale(.985)}to{transform:translateY(-50%) scale(1)}}
+@keyframes home-robot-settle{from{filter:drop-shadow(0 7px 14px rgba(55,100,190,.12))}to{filter:drop-shadow(0 14px 25px rgba(55,100,190,.22))}}
+@media(prefers-reduced-motion:reduce){
+ #page-home .home-score-grid.home-in-view .home-score-card,
+ #page-home .home-score-grid.home-in-view .home-dance-stage{animation:none!important}
+ #page-home .home-score-card{transition:none!important}
+}
 </style>
 
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
@@ -1280,6 +1371,8 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
 <script src="./motion-effects.js" defer></script>
  
 <script>
+/* Home study/scroll emphasis: keep all home elements visible; animate only their finish. */
+(()=>{const start=()=>{const grid=document.querySelector('#page-home .home-score-grid');if(!grid)return;grid.classList.add('home-in-view');if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){grid.classList.add('home-in-view');observer.disconnect()}},{threshold:.08});observer.observe(grid)} };if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();window.addEventListener('pageshow',start);})();
 /* Interactive robot: random dance changes plus touch-directed reactions. */
 (()=>{"use strict";
  const start=()=>{
