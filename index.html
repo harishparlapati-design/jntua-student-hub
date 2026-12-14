@@ -848,6 +848,13 @@ function show(name){
  if(!document.getElementById('page-'+name))name='home';
  const current=document.querySelector('.page.active')?.id?.replace('page-','')||'home';
  if(current===name)return;
+ // Returning to Home from an app page must consume the one app-history
+ // entry, so the next Back action leaves the app/browser instead of landing
+ // on a duplicate Home entry.
+ if(name==='home'&&current!=='home'&&history.state?.jshAppNavigation&&history.state.jshPage!=='home'){
+   history.back();
+   return;
+ }
  const nextState={jshAppNavigation:true,jshPage:name,jshHome:name==='home'};
  try{
    if(current==='home'&&name!=='home')history.pushState(nextState,'',location.href);
