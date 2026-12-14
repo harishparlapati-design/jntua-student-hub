@@ -129,6 +129,7 @@
   async function loadSubjectsForSgpa() {
     const token = ++sgpaLoadToken;
     if(!$("subjects"))return;
+    if($("sgpaSubjectsStep")?.hidden)return;
     const cid=val("collegeS"), rid=val("regS"), bid=val("branchS"), sid=val("semS");
     // Do not show subject rows until regulation, branch and semester are selected.
     // Clear stale/default rows so subjects from a previous selection cannot remain visible.
@@ -184,10 +185,13 @@
     const cid=val("paperCollege"),rid=val("paperReg"),bid=val("paperBranch"),sid=val("paperSem");
     const rows=await subjectRows(cid,rid,bid,sid);
     if(token!==paperLoadToken||cid!==val("paperCollege")||rid!==val("paperReg")||bid!==val("paperBranch")||sid!==val("paperSem"))return;
-    const el=$("paperSubject"); const old=el.value;
-    el.replaceChildren(new Option("All subjects",""));
-    rows.forEach(s=>el.add(new Option(s.subject_name,s.subject_name)));
-    if([...el.options].some(o=>o.value===old))el.value=old;
+    ["paperSubject","paperSubjectUpload"].forEach(id=>{
+      const el=$(id);if(!el)return;
+      const old=el.value,first=id==="paperSubject"?"All subjects":"Select subject";
+      el.replaceChildren(new Option(first,""));
+      rows.forEach(subject=>el.add(new Option(subject.subject_name,subject.subject_name)));
+      if([...el.options].some(o=>o.value===old))el.value=old;
+    });
   }
   function updateRegulationDetails(){
     const guideRows=regsForCollege(val("collegeGuide"));
@@ -283,16 +287,37 @@
         loadRegulationView();
       }
     }));
+    const resetSgpaStep=()=>{
+      if($("sgpaSubjectsStep"))$("sgpaSubjectsStep").hidden=true;
+      if($("sgpaSelectionStep"))$("sgpaSelectionStep").hidden=false;
+      $("subjects")?.replaceChildren();
+      const table=$("subjects")?.closest("table");if(table)table.hidden=true;
+      if($("sgpaSelectionStatus"))$("sgpaSelectionStatus").textContent="Selection changed. Continue to load the matching subjects.";
+    };
     $("regS")?.addEventListener("change",()=>{
       if($("regS").value==="__add_regulation__") {
         $("regS").value="";
         $("openRegWizard")?.click();
         return;
       }
-      loadSubjectsForSgpa().catch(console.error);
+      resetSgpaStep();
     });
-    ["branchS","semS"].forEach(id=>$(id)?.addEventListener("change",()=>loadSubjectsForSgpa().catch(console.error)));
-    ["paperReg","paperBranch","paperSem"].forEach(id=>$(id)?.addEventListener("change",()=>loadPaperSubjects().catch(console.error)));
+    ["branchS","semS"].forEach(id=>$(id)?.addEventListener("change",resetSgpaStep));
+    $("openSgpaSubjects")?.addEventListener("click",async()=>{
+      if(!val("regS")||!val("branchS")||!val("semS")){$("sgpaSelectionStatus").textContent="Please select regulation, branch and semester.";return;}
+      $("sgpaSelectionStep").hidden=true;$("sgpaSubjectsStep").hidden=false;
+      const reg=state.regulations.find(x=>x.id===val("regS"))?.regulation_code||"";
+      const branch=state.branches.find(x=>x.id===val("branchS"))?.branch_code||"";
+      const sem=state.semesters.find(x=>x.id===val("semS"))?.semester_name||"";
+      $("sgpaSelectionSummary").textContent=reg+" · "+branch+" · "+sem;
+      await loadSubjectsForSgpa();
+    });
+    $("backSgpaSelection")?.addEventListener("click",resetSgpaStep);
+    ["paperReg","paperBranch","paperSem"].forEach(id=>$(id)?.addEventListener("change",()=>{
+      ["pqpListStep","pqpDetailStep","pqpUploadStep"].forEach(step=>{if($(step))$(step).hidden=true;});
+      if($("pqpFilterStep"))$("pqpFilterStep").hidden=false;
+      loadPaperSubjects().catch(console.error);
+    }));
     $("regGuide")?.addEventListener("change",()=>{
       if(val("regGuide") && $("guideSelection"))$("guideSelection").hidden=false;
       updateRegulationDetails();
