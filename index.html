@@ -1263,7 +1263,7 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
   robot.addEventListener("pointerdown",react,{passive:true});
   robot.addEventListener("keydown",react);
   robot.addEventListener("load",()=>{stage.classList.add("robot-3d-ready");if(robot.availableAnimations?.length){play("Dance","Tap the robot · Watch it react ✦");schedule()}});
-  if(robot.loaded){play("Dance","Tap the robot · Watch it react ✦");schedule()}
+  if(robot.loaded){stage.classList.add("robot-3d-ready");play("Dance","Tap the robot · Watch it react ✦");schedule()}
   document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);else schedule()});
  };
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
