@@ -507,8 +507,21 @@ body.theme-night .home-score-card.sgpa-glow{box-shadow:0 0 0 1px rgba(84,231,208
 @media(hover:hover){.motion-active .home-score-card:hover{transform:perspective(900px) rotateX(calc(var(--motion-y)*-1deg)) rotateY(calc(var(--motion-x)*1deg)) translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){body:before,.home-score-card:before,.home-score-card:after{animation:none!important}.motion-active .home-score-card,.motion-active .nav button,.motion-active .btn,.motion-active .profile-trigger,.motion-active .top-theme,.motion-active .top-auth,.motion-active .page.active{transform:none!important}}
 
+
+/* Home 3D dance stage — compact, decorative and continuously looping. */
+.home-dance-stage{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;flex-direction:column;height:clamp(145px,25vh,205px);margin:0 auto;overflow:hidden;border-radius:26px;background:radial-gradient(ellipse at 50% 72%,rgba(74,119,255,.15),transparent 62%),linear-gradient(135deg,rgba(226,237,255,.24),rgba(197,226,255,.08));border:1px solid rgba(121,157,224,.16)}
+.dance-stage-glow{position:absolute;inset:12% 18%;z-index:-1;border-radius:50%;background:conic-gradient(from 20deg,rgba(92,132,255,.18),rgba(57,222,197,.16),rgba(190,122,255,.17),rgba(92,132,255,.18));filter:blur(28px);animation:dance-aura 12s linear infinite}
+.home-dance-robot{width:min(100%,360px);height:100%;background:transparent;--poster-color:transparent;pointer-events:none}
+.dance-caption{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;font-weight:750;letter-spacing:1.2px;text-transform:uppercase;color:rgba(105,126,165,.78);pointer-events:none}
+body.theme-night .home-dance-stage{background:radial-gradient(ellipse at 50% 72%,rgba(74,119,255,.23),transparent 62%),linear-gradient(135deg,rgba(26,48,82,.58),rgba(13,25,46,.28));border-color:rgba(122,157,230,.22)}
+body.theme-night .dance-caption{color:rgba(193,211,248,.72)}
+@keyframes dance-aura{to{transform:rotate(360deg)}}
+@media(max-width:700px){.home-dance-stage{height:clamp(138px,22vh,175px);margin-top:3px;border-radius:21px}.home-score-grid{margin-bottom:5px}.home-score-card{min-height:162px}}
+@media(prefers-reduced-motion:reduce){.dance-stage-glow{animation:none}.home-dance-robot{display:none}}
+
 </style>
 
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </head>
 
 <body><div class="shell">
@@ -544,16 +557,37 @@ body.theme-night .home-score-card.sgpa-glow{box-shadow:0 0 0 1px rgba(84,231,208
       <span class="score-card-top"><span class="score-orb cgpa-orb" aria-hidden="true">◈</span><span class="score-card-label">CUMULATIVE PERFORMANCE</span><span class="score-card-arrow" aria-hidden="true">↗</span></span>
       <span class="score-card-name">Your CGPA</span>
       <span class="score-card-value" id="homeCgpaValue">—</span>
-      <span class="score-card-meta" id="homeCreditMeta">Across your saved semesters</span>
+      
       <span class="score-card-track"><span></span></span>
     </button>
     <button type="button" class="home-score-card sgpa-glow" data-page="sgpa" aria-label="Open SGPA calculator and latest semester">
       <span class="score-card-top"><span class="score-orb sgpa-orb" aria-hidden="true">∑</span><span class="score-card-label">LATEST SEMESTER</span><span class="score-card-arrow" aria-hidden="true">↗</span></span>
       <span class="score-card-name">Your SGPA</span>
       <span class="score-card-value" id="homeSgpaValue">—</span>
-      <span class="score-card-meta" id="homeSgpaMeta">Your latest saved semester</span>
+      
       <span class="score-card-track"><span></span></span>
     </button>
+  </section>
+  <section class="home-dance-stage" aria-label="Decorative animated 3D robot">
+    <div class="dance-stage-glow" aria-hidden="true"></div>
+    <model-viewer class="home-dance-robot"
+      src="https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb"
+      alt="A friendly 3D robot dancing"
+      camera-orbit="0deg 78deg 3.2m"
+      camera-target="0m 0.9m 0m"
+      field-of-view="28deg"
+      autoplay
+      animation-name="Dance"
+      interaction-policy="none"
+      disable-zoom
+      loading="eager"
+      reveal="auto"
+      shadow-intensity="0"
+      exposure="1.1"
+      environment-image="neutral"
+      aria-hidden="true">
+    </model-viewer>
+    <span class="dance-caption">Keep learning. Keep moving. ✦</span>
   </section>
 </section>
 
