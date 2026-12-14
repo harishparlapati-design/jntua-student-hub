@@ -18,12 +18,13 @@ jobs:
           import re
           from pathlib import Path
           html = Path("index.html").read_text(encoding="utf-8")
+          lowered = html.lstrip().lower()
           checks = {
-              "HTML doctype": re.search(r"^\\s*<!doctype html>", html, re.I),
-              "HTML root element": re.search(r"<html\\b", html, re.I),
-              "embedded CSS": re.search(r"<style\\b[\\s\\S]*?</style>", html, re.I),
-              "Home page container": re.search(r'id=["\\']page-home["\\']', html, re.I),
-              "closing HTML element": re.search(r"</html>\\s*$", html, re.I),
+              "HTML doctype": lowered.startswith("<!doctype html>"),
+              "HTML root element": "<html" in lowered,
+              "embedded CSS": "<style" in lowered and "</style>" in lowered,
+              "Home page container": 'id="page-home"' in html or "id='page-home'" in html,
+              "closing HTML element": lowered.rstrip().endswith("</html>"),
           }
           missing = [name for name, match in checks.items() if not match]
           if missing:
