@@ -28,7 +28,7 @@ function officialResultUrl(value){
   const u=new URL(value,PORTAL);
   if(u.protocol!=="https:"&&u.protocol!=="http:")return "";
   if(!["jntuacep.ac.in","www.jntuacep.ac.in"].includes(u.hostname.toLowerCase()))return "";
-  if(!/\/results\/(?:get-results\/?|)$/i.test(u.pathname))return "";
+  if(!/^\/results(?:\/|$)/i.test(u.pathname))return "";
   u.protocol="https:";u.hostname="www.jntuacep.ac.in";
   if(/\/results\/?$/i.test(u.pathname))u.pathname="/results/";
   return u.href;
