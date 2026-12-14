@@ -762,27 +762,37 @@ function show(name){
  if(!document.getElementById('page-'+name))name='home';
  renderPage(name);
 }
-// App-wide Back policy: Back from ANY inner page returns directly to Overview/Home.
-// Page tabs do not create separate browser-history entries. A single sentinel lets
-// Android/browser Back be handled consistently; Back on Home itself can exit normally.
-let jshWasHidden=false;
-try{
- window.history.replaceState({jshAppEntry:true},'',location.href);
- window.history.pushState({jshBackSentinel:true},'',location.href);
-}catch(_){}
+// Global return-to-Home policy for browser and installed-PWA navigation.
+// Keep a history guard so Android system Back / browser Back is intercepted
+// even when the app was opened from another website or restored from background.
+const jshHomeUrl=()=>location.pathname+location.search+location.hash;
+const jshArmBackGuard=()=>{
+ try{
+   if(!history.state?.jshHomeGuard)history.pushState({jshHomeGuard:true},'',jshHomeUrl());
+ }catch(_){}
+};
+const jshReturnHome=()=>{
+ const active=document.querySelector('.page.active')?.id?.replace('page-','')||'home';
+ if(active!=='home')renderPage('home');
+};
+jshArmBackGuard();
 window.addEventListener('popstate',()=>{
- const current=document.querySelector('.page.active')?.id?.replace('page-','')||'home';
- if(current!=='home'){
-   renderPage('home');
-   try{window.history.pushState({jshBackSentinel:true},'',location.href)}catch(_){}
- }
+ jshReturnHome();
+ jshArmBackGuard();
+});
+window.addEventListener('pageshow',()=>{
+ jshReturnHome();
+ jshArmBackGuard();
+});
+window.addEventListener('focus',()=>{
+ jshReturnHome();
+ jshArmBackGuard();
 });
 document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='hidden'){jshWasHidden=true;return;}
- if(jshWasHidden){jshWasHidden=false;renderPage('home');}
-});
-window.addEventListener('pageshow',event=>{
- if(event.persisted)renderPage('home');
+ if(document.visibilityState==='visible'){
+   jshReturnHome();
+   jshArmBackGuard();
+ }
 });
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>show(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 
