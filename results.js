@@ -57,9 +57,9 @@ function render(){
   const body=make("div","result-card-body"),title=make("div","result-card-title",item.title);
   const meta=make("div","result-card-meta");meta.append(make("span","result-tag",item.reg),make("span","result-tag",item.semester),make("span","result-tag",isSupp?"Supplementary":/regular/i.test(item.title)?"Regular":"Examination"));
   if(index===0&&!searchText)meta.append(make("span","result-tag","Latest official post"));
-  const actions=make("div","result-card-actions"),a=make("a","result-open","Enter Hall Ticket & DOB ↗");
+  const actions=make("div","result-card-actions"),a=make("a","result-open","Result ↗");
   a.href=officialResultUrl(item.url)||PORTAL;a.target="_blank";a.rel="noopener noreferrer";
-  a.setAttribute("aria-label","Open official result application for "+item.title);
+  a.setAttribute("aria-label","Open official result page for "+item.title);
   actions.append(a);body.append(title,meta,actions);card.append(art,body);list.append(card);
  });
 }
