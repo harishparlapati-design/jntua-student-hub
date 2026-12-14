@@ -519,6 +519,13 @@ body.theme-night .dance-caption{color:rgba(193,211,248,.72)}
 @media(max-width:700px){.home-dance-stage{height:clamp(138px,22vh,175px);margin-top:3px;border-radius:21px}.home-score-grid{margin-bottom:5px}.home-score-card{min-height:162px}}
 @media(prefers-reduced-motion:reduce){.dance-stage-glow{animation:none}.home-dance-robot{display:none}}
 
+
+.jsh-update-notice{position:fixed;z-index:3000;left:12px;right:12px;bottom:calc(94px + env(safe-area-inset-bottom));max-width:560px;margin-inline:auto;padding:18px;border:1px solid rgba(107,139,214,.45);border-radius:20px;background:rgba(245,249,255,.97);color:#18253e;box-shadow:0 20px 60px rgba(7,18,42,.28);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);animation:jsh-update-in .35s ease-out}
+.jsh-update-notice h3{font-size:17px;margin:0 0 6px}.jsh-update-summary{font-size:13px;color:#596985;margin:0 0 8px}.jsh-update-notice ul{font-size:12px;line-height:1.5;margin:8px 0 14px;padding-left:19px;max-height:28vh;overflow:auto}.jsh-update-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+body.theme-night .jsh-update-notice{background:rgba(15,29,52,.97);color:#f0f5ff;border-color:rgba(125,158,235,.4)}body.theme-night .jsh-update-summary{color:#b5c4df}
+@keyframes jsh-update-in{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.jsh-update-notice{animation:none}}
+
 </style>
 
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
@@ -1003,17 +1010,49 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
  window.addEventListener('appinstalled',()=>{if(installBtn)installBtn.textContent='✓ App installed';installPrompt=null;hidePromo();sessionStorage.setItem('jsh_install_promo_dismissed','1')});
  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
    const hadController=!!navigator.serviceWorker.controller;
-   let updateReloadStarted=false;
+   let updateReloadStarted=false,releaseInfo=null,registrationRef=null;
+   const releaseKey='jsh_app_release_version';
+   const bannerId='jshUpdateNotice';
+   const showMajorNotice=()=>{
+     if(!releaseInfo||!registrationRef?.waiting||localStorage.getItem('jsh_update_dismissed')===releaseInfo.version)return;
+     let banner=document.getElementById(bannerId);
+     if(!banner){
+       banner=document.createElement('section');banner.id=bannerId;banner.className='jsh-update-notice';banner.setAttribute('role','dialog');banner.setAttribute('aria-live','polite');banner.setAttribute('aria-label','App update available');
+       const heading=document.createElement('h3');heading.textContent=releaseInfo.title||'A new app update is available';
+       const summary=document.createElement('p');summary.className='jsh-update-summary';summary.textContent=releaseInfo.summary||'Review what is changing before updating.';
+       const list=document.createElement('ul');(releaseInfo.changes||[]).forEach(change=>{const li=document.createElement('li');li.textContent=change;list.append(li)});
+       const actions=document.createElement('div');actions.className='jsh-update-actions';
+       const later=document.createElement('button');later.type='button';later.className='btn secondary';later.textContent='Later';
+       later.addEventListener('click',()=>{localStorage.setItem('jsh_update_dismissed',releaseInfo.version);banner.remove()});
+       const update=document.createElement('button');update.type='button';update.className='btn';update.textContent='Update app now';
+       update.addEventListener('click',()=>{if(registrationRef?.waiting){localStorage.setItem(releaseKey,releaseInfo.version);registrationRef.waiting.postMessage({type:'JSH_SKIP_WAITING'});update.disabled=true;update.textContent='Updating…'}});
+       actions.append(later,update);banner.append(heading,summary,list,actions);document.body.append(banner);
+     }
+   };
+   const handleWaiting=()=>{
+     if(!registrationRef?.waiting)return;
+     if(releaseInfo?.updateType==='major')showMajorNotice();
+     else registrationRef.waiting.postMessage({type:'JSH_SKIP_WAITING'});
+   };
    navigator.serviceWorker.addEventListener('controllerchange',()=>{
      if(!hadController||updateReloadStarted)return;
      updateReloadStarted=true;
+     if(releaseInfo?.version)localStorage.setItem(releaseKey,releaseInfo.version);
      location.reload();
    });
    window.addEventListener('load',async()=>{
      try{
-       const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-       await registration.update().catch(()=>{});
-     }catch(err){console.warn('App offline support could not start:',err)}
+       const response=await fetch('./app-release.json',{cache:'no-store'});
+       if(response.ok)releaseInfo=await response.json();
+       registrationRef=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+       registrationRef.addEventListener('updatefound',()=>{
+         const worker=registrationRef.installing;
+         worker?.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)handleWaiting()});
+       });
+       await registrationRef.update().catch(()=>{});
+       if(registrationRef.waiting)handleWaiting();
+       if(!hadController&&releaseInfo?.version)localStorage.setItem(releaseKey,releaseInfo.version);
+     }catch(err){console.warn('App update service could not start:',err)}
    },{once:true});
  }
 })();
