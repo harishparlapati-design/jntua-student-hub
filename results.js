@@ -86,24 +86,33 @@ function normalize(records){
 }
 async function load(){
  const status=$("resultsStatus");if(!status)return;
- status.textContent="Loading the complete official JNTUACEP results archive…";
+ status.textContent="Refreshing official JNTUACEP result notices…";
+ let snapshotCount=0;
  try{
   const dataResponse=await fetch("./results-data.json",{cache:"no-store"});
-  if(dataResponse.ok){const data=await dataResponse.json();if(Array.isArray(data.notices)&&data.notices.length)all=normalize(data.notices)}
+  if(dataResponse.ok){const data=await dataResponse.json();if(Array.isArray(data.notices)&&data.notices.length){all=normalize(data.notices);snapshotCount=all.length}}
  }catch{}
- if(!all.length){
-  try{
-   const response=await fetch(PROXY,{headers:{Accept:"text/plain"},cache:"no-store"});if(!response.ok)throw new Error("Official listing mirror returned HTTP "+response.status);
-   const source=await response.text(),links=[],re=/\[([^\]]{8,300})\]\(([^\s)]+)\)/g;let m;
-   while((m=re.exec(source))){let href;try{href=new URL(m[2],PORTAL).href}catch{continue}const item=parseTitle(m[1],href);(Array.isArray(item)?item:[item]).forEach(x=>links.push({...x,url:href,sourceOrder:links.length}))}
-   all=normalize(links);
-  }catch(error){status.textContent="Automatic archive refresh is temporarily unavailable ("+error.message+"). Open the official portal below; try again later.";render();return}
- }
- status.textContent=all.length?"Loaded "+all.length+" official result notices from the JNTUACEP archive. Select a regulation and semester, or choose All notices.":"The official listing returned no readable notices. Use the official portal below.";
+ let liveUpdated=false,liveError="";
+ try{
+  const response=await fetch(PROXY,{headers:{Accept:"text/plain"},cache:"no-store"});
+  if(!response.ok)throw new Error("Official listing mirror returned HTTP "+response.status);
+  const source=await response.text(),links=[],re=/\[([^\]]{8,300})\]\(([^\s)]+)\)/g;let m;
+  while((m=re.exec(source))){
+   let href;try{href=new URL(m[2],PORTAL).href}catch{continue}
+   const item=parseTitle(m[1],href);
+   (Array.isArray(item)?item:[item]).forEach(x=>links.push({...x,url:href,sourceOrder:links.length}));
+  }
+  const live=normalize(links);
+  if(live.length){all=liveUpdated?all:live;liveUpdated=true}
+  else if(!snapshotCount)throw new Error("No official notices could be parsed");
+ }catch(error){liveError=error.message}
+ status.textContent=all.length
+  ?"Loaded "+all.length+" official result notices. "+(liveUpdated?"Live official listing checked just now.":"Showing saved archive"+(liveError?"; live refresh unavailable.":"."))+" Select a regulation and semester, or choose All notices."
+  :"The official results archive is temporarily unavailable. "+(liveError||"No saved archive is available.")+" Use the official portal below.";
  render();
 }
 $("resultsBackReg")?.addEventListener("click",()=>{activeReg="";activeSem="";searchText="";render()});
 $("resultsBackSem")?.addEventListener("click",()=>{activeSem="";searchText="";if($("resultsSearch"))$("resultsSearch").value="";render()});
 $("resultsSearch")?.addEventListener("input",e=>{searchText=e.target.value.trim().toLowerCase();render()});
-window.addEventListener("load",load,{once:true});
+window.addEventListener("load",load,{once:true});\nsetInterval(()=>{if(!document.hidden)load()},60000);\ndocument.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 })();
