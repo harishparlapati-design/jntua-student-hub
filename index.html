@@ -601,6 +601,12 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 }
 @media(max-width:360px){.home-score-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)!important;gap:3px!important}.home-score-grid>.home-score-card{padding:7px 4px!important}.home-score-card .score-card-label{font-size:5px!important}}
 @media(prefers-reduced-motion:reduce){.dance-touch-ripple{animation:none!important}.home-dance-robot{filter:none!important}}
+
+/* More noticeable but restrained phone-gyroscope response across the interface. */
+.motion-active .home-score-card,.motion-active .nav button,.motion-active .btn,.motion-active .profile-trigger,.motion-active .top-theme,.motion-active .top-auth{transform:perspective(900px) rotateX(calc(var(--motion-y)*-2.4deg)) rotateY(calc(var(--motion-x)*2.4deg)) translate3d(calc(var(--motion-x)*-2px),calc(var(--motion-y)*-2px),0);box-shadow:0 12px 28px rgba(48,91,180,.16),inset 0 1px 0 rgba(255,255,255,.6)}
+.motion-active .page.active{transform:perspective(1400px) rotateX(calc(var(--motion-y)*-.4deg)) rotateY(calc(var(--motion-x)*.4deg)) translate3d(calc(var(--motion-x)*-2px),calc(var(--motion-y)*-2px),0)}
+.motion-active .card{box-shadow:0 12px 34px rgba(35,74,150,.12),inset 0 1px 0 rgba(255,255,255,.5)}
+.motion-active .home-dance-stage{box-shadow:0 0 52px rgba(76,126,255,.24),inset 0 0 38px rgba(98,151,255,.13)}
 </style>
 
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
