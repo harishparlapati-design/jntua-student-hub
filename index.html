@@ -359,6 +359,41 @@ body.theme-night .profile-menu{background:rgba(13,27,49,.97)!important;color:#f0
 .profile-more-links button:nth-of-type(5){animation-delay:.25s}
 @keyframes profile-option-in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
 
+
+/* Home score cards: ambient glass, luminous frames and subtle motion. */
+.home-score-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 8px}
+.home-score-card{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0;min-height:205px;padding:19px 19px 17px;border:1px solid rgba(94,127,190,.30);border-radius:23px;text-align:left;overflow:hidden;cursor:pointer;color:inherit;background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(231,240,255,.79) 58%,rgba(224,242,255,.88));box-shadow:0 12px 30px rgba(57,89,150,.12),inset 0 1px 0 rgba(255,255,255,.95);transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease;animation:score-card-enter .65s cubic-bezier(.2,.8,.2,1) both}
+.home-score-card:nth-child(2){animation-delay:.12s}
+.home-score-card:before{content:"";position:absolute;z-index:-1;width:180px;height:180px;right:-55px;top:-75px;border-radius:50%;filter:blur(25px);opacity:.48;pointer-events:none}
+.home-score-card:after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(255,255,255,.8),transparent 38%,rgba(117,150,255,.45));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.cgpa-glow:before{background:#72a6ff}.sgpa-glow:before{background:#62e8d3}
+.cgpa-glow{box-shadow:0 12px 32px rgba(66,113,210,.15),0 0 25px rgba(100,151,255,.10),inset 0 1px 0 #fff}
+.sgpa-glow{box-shadow:0 12px 32px rgba(28,168,158,.13),0 0 25px rgba(75,225,205,.10),inset 0 1px 0 #fff}
+.home-score-card:active{transform:scale(.985)}
+@media(hover:hover){.home-score-card:hover{transform:translateY(-4px);box-shadow:0 17px 38px rgba(57,89,150,.2),0 0 28px rgba(105,155,255,.17)}}
+.score-card-top{display:flex;align-items:center;gap:9px;width:100%}
+.score-orb{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;font-size:20px;font-weight:800;background:rgba(255,255,255,.75);box-shadow:0 4px 14px rgba(50,90,160,.12)}
+.cgpa-orb{color:#416de0}.sgpa-orb{color:#079b91}
+.score-card-label{font-size:10px;font-weight:850;letter-spacing:1.35px;color:#60718f}
+.score-card-arrow{margin-left:auto;font-size:18px;color:#7184a8}
+.score-card-name{margin-top:8px;font-size:14px;font-weight:750;color:#526481}
+.score-card-value{font-size:clamp(37px,7vw,51px);line-height:1.05;letter-spacing:-2px;font-weight:850;font-variant-numeric:tabular-nums;color:#1e3156;text-shadow:0 3px 18px rgba(82,130,230,.16);animation:score-value-in .8s .15s both}
+.score-card-meta{font-size:11px;color:#687b99;line-height:1.45;min-height:16px}
+.score-card-track{display:block;width:100%;height:3px;margin-top:auto;border-radius:99px;background:rgba(93,119,164,.12);overflow:hidden}
+.score-card-track span{display:block;width:42%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#648cff,#a3c5ff,#67e4d4);box-shadow:0 0 12px rgba(91,145,255,.65);animation:score-track-flow 3.5s ease-in-out infinite alternate}
+.sgpa-glow .score-card-track span{background:linear-gradient(90deg,#24b8b0,#8ce8d8,#82a9ff)}
+@keyframes score-card-enter{from{opacity:0;transform:translateY(13px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes score-value-in{from{opacity:.25;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes score-track-flow{from{transform:translateX(-8%);width:36%}to{transform:translateX(160%);width:48%}}
+body.theme-night .home-score-card{color:#edf4ff;background:linear-gradient(135deg,rgba(28,48,82,.96),rgba(16,35,59,.94) 58%,rgba(16,54,66,.91));border-color:rgba(133,166,235,.3);box-shadow:0 14px 34px rgba(0,0,0,.24),0 0 24px rgba(76,126,255,.12),inset 0 1px 0 rgba(255,255,255,.09)}
+body.theme-night .home-score-card:before{opacity:.62;filter:blur(32px)}
+body.theme-night .score-card-label,body.theme-night .score-card-name{color:#bdccef}
+body.theme-night .score-card-value{color:#f2f6ff;text-shadow:0 0 22px rgba(119,166,255,.32)}
+body.theme-night .score-card-meta,body.theme-night .score-card-arrow{color:#9db0d2}
+body.theme-night .score-orb{background:rgba(255,255,255,.1);box-shadow:0 0 18px rgba(104,153,255,.18)}
+@media(max-width:520px){.home-score-grid{gap:10px;margin:14px 0 6px}.home-score-card{min-height:183px;padding:14px 12px;border-radius:19px}.score-card-label{font-size:8px;letter-spacing:.85px}.score-orb{width:30px;height:30px}.score-card-value{font-size:38px}.score-card-meta{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.home-score-card,.score-card-value,.score-card-track span{animation:none!important;transition:none!important}}
+
 </style>
 
 </head>
@@ -390,6 +425,22 @@ body.theme-night .profile-menu{background:rgba(13,27,49,.97)!important;color:#f0
     <div class="home-eyebrow">JNTUA STUDENT HUB · YOUR ACADEMIC COMPANION</div>
     <h2><span id="homeGreeting">Welcome</span>, <span id="homeGreetingName">Student</span> <span class="welcome-spark" aria-hidden="true">✦</span></h2>
     <p>Your academic workspace for JNTUAACEP. Use the navigation below to calculate SGPA and CGPA, check examination results and find previous question papers.</p>
+  </section>
+  <section class="home-score-grid" aria-label="Your academic scores">
+    <button type="button" class="home-score-card cgpa-glow" data-page="cgpa" aria-label="Open CGPA calculator and academic record">
+      <span class="score-card-top"><span class="score-orb cgpa-orb" aria-hidden="true">◈</span><span class="score-card-label">CUMULATIVE PERFORMANCE</span><span class="score-card-arrow" aria-hidden="true">↗</span></span>
+      <span class="score-card-name">Your CGPA</span>
+      <span class="score-card-value" id="homeCgpaValue">—</span>
+      <span class="score-card-meta" id="homeCreditMeta">Across your saved semesters</span>
+      <span class="score-card-track"><span></span></span>
+    </button>
+    <button type="button" class="home-score-card sgpa-glow" data-page="sgpa" aria-label="Open SGPA calculator and latest semester">
+      <span class="score-card-top"><span class="score-orb sgpa-orb" aria-hidden="true">∑</span><span class="score-card-label">LATEST SEMESTER</span><span class="score-card-arrow" aria-hidden="true">↗</span></span>
+      <span class="score-card-name">Your SGPA</span>
+      <span class="score-card-value" id="homeSgpaValue">—</span>
+      <span class="score-card-meta" id="homeSgpaMeta">Your latest saved semester</span>
+      <span class="score-card-track"><span></span></span>
+    </button>
   </section>
 </section>
 
