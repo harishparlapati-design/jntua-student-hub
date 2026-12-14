@@ -563,6 +563,44 @@ body.theme-night .jsh-update-notice{background:rgba(15,29,52,.97);color:#f0f5ff;
  .home-score-card .score-card-label{font-size:6px!important}
 }
 
+ 
+/* Home score / robot three-column composition; robot remains fully visible. */
+.home-score-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr)!important;align-items:center!important;gap:clamp(7px,1.4vw,18px)!important;margin:12px 0 8px!important}
+.home-score-grid>.home-score-card{grid-row:1;min-width:0;min-height:126px!important;height:auto!important;padding:12px 10px!important;gap:5px!important;border-radius:17px!important}
+.home-score-grid>.home-score-card:nth-child(1){grid-column:1}
+.home-score-grid>.home-dance-stage{grid-column:2;grid-row:1;width:100%;height:clamp(270px,38vh,360px)!important;min-width:0;margin:0!important;overflow:visible!important}
+.home-score-grid>.home-score-card:nth-child(3){grid-column:3}
+.home-dance-robot{width:100%!important;height:100%!important;max-width:440px!important;pointer-events:auto!important;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 12px 22px rgba(58,105,210,.2))}
+.home-score-card .score-card-label{font-size:clamp(7px,.72vw,10px)!important;letter-spacing:.35px!important}
+.home-score-card .score-card-name{font-size:clamp(11px,1.05vw,16px)!important}
+.home-score-card .score-card-value{font-size:clamp(19px,2vw,30px)!important}
+.home-score-card .score-card-top{gap:5px!important;flex-wrap:wrap}
+.home-score-card .score-orb{width:25px!important;height:25px!important}
+.home-dance-stage.robot-touched{box-shadow:0 0 0 1px rgba(98,147,255,.35),0 0 36px rgba(73,131,255,.24)}
+.home-dance-stage.robot-touched .home-dance-robot{filter:brightness(1.12) drop-shadow(0 0 18px rgba(82,143,255,.7))}
+.dance-touch-ripple{position:absolute;left:50%;top:55%;width:18px;height:18px;border:2px solid rgba(95,151,255,.85);border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
+.robot-touched .dance-touch-ripple{animation:robot-touch-ripple .65s ease-out}
+@keyframes robot-touch-ripple{0%{opacity:.9;width:12px;height:12px}100%{opacity:0;width:180px;height:180px}}
+.dance-caption{z-index:2;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.48);backdrop-filter:blur(8px)}
+body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
+/* Tilt-responsive lighting and depth on touch and motion devices. */
+.motion-active .home-score-card,.motion-active .nav button,.motion-active .btn,.motion-active .profile-trigger,.motion-active .top-theme,.motion-active .top-auth{will-change:transform;box-shadow:0 10px 25px rgba(48,91,180,.12),inset 0 1px 0 rgba(255,255,255,.55)}
+.motion-active .card,.motion-active .home-hero,.motion-active .home-dance-stage{transition:box-shadow .25s ease,border-color .25s ease}
+.motion-active .card{box-shadow:0 12px 34px rgba(35,74,150,.09),inset 0 1px 0 rgba(255,255,255,.45)}
+.motion-active .home-dance-stage{box-shadow:0 0 42px rgba(76,126,255,.16),inset 0 0 34px rgba(98,151,255,.09)}
+@media(max-width:700px){
+ .home-score-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr)!important;gap:5px!important;margin:9px 0 5px!important}
+ .home-score-grid>.home-score-card{min-height:105px!important;padding:9px 6px!important;border-radius:13px!important}
+ .home-score-grid>.home-dance-stage{height:clamp(205px,30vh,270px)!important;border-radius:16px!important}
+ .home-score-card .score-card-label{font-size:6px!important;letter-spacing:0!important}
+ .home-score-card .score-card-name{font-size:10px!important}
+ .home-score-card .score-card-value{font-size:18px!important}
+ .home-score-card .score-orb{width:20px!important;height:20px!important}
+ .home-score-card .score-card-arrow{display:none!important}
+ .dance-caption{font-size:7px!important;letter-spacing:.3px!important}
+}
+@media(max-width:360px){.home-score-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr)!important;gap:3px!important}.home-score-grid>.home-score-card{padding:7px 4px!important}.home-score-card .score-card-label{font-size:5px!important}}
+@media(prefers-reduced-motion:reduce){.dance-touch-ripple{animation:none!important}.home-dance-robot{filter:none!important}}
 </style>
 
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
@@ -596,42 +634,43 @@ body.theme-night .jsh-update-notice{background:rgba(15,29,52,.97);color:#f0f5ff;
     <h2><span id="homeGreeting">Welcome</span>, <span id="homeGreetingName">Student</span> <span class="welcome-spark" aria-hidden="true">✦</span></h2>
     <p>Your academic workspace for JNTUAACEP. Use the navigation below to calculate SGPA and CGPA, check examination results and find previous question papers.</p>
   </section>
-  <section class="home-score-grid" aria-label="Your academic scores">
+  <section class="home-score-grid" aria-label="Academic scores and interactive dancing robot">
     <button type="button" class="home-score-card cgpa-glow" data-page="cgpa" aria-label="Open CGPA calculator and academic record">
       <span class="score-card-top"><span class="score-orb cgpa-orb" aria-hidden="true">◈</span><span class="score-card-label">CUMULATIVE PERFORMANCE</span><span class="score-card-arrow" aria-hidden="true">↗</span></span>
       <span class="score-card-name">Your CGPA</span>
       <span class="score-card-value" id="homeCgpaValue">—</span>
-      
       <span class="score-card-track"><span></span></span>
     </button>
+    <section class="home-dance-stage" aria-label="Interactive 3D dancing robot">
+      <div class="dance-stage-glow" aria-hidden="true"></div>
+      <model-viewer class="home-dance-robot"
+        src="https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb"
+        alt="Interactive friendly 3D robot; tap to trigger a gesture"
+        camera-orbit="0deg 78deg 4.2m"
+        camera-target="0m 0.95m 0m"
+        field-of-view="35deg"
+        autoplay
+        loop
+        animation-name="Dance"
+        disable-zoom
+        loading="eager"
+        reveal="auto"
+        shadow-intensity="0.25"
+        exposure="1.25"
+        environment-image="neutral"
+        tabindex="0"
+        role="button"
+        aria-label="Tap the robot to make it react">
+      </model-viewer>
+      <span class="dance-caption" aria-live="polite">Tap the robot · Watch it react ✦</span>
+      <span class="dance-touch-ripple" aria-hidden="true"></span>
+    </section>
     <button type="button" class="home-score-card sgpa-glow" data-page="sgpa" aria-label="Open SGPA calculator and latest semester">
       <span class="score-card-top"><span class="score-orb sgpa-orb" aria-hidden="true">∑</span><span class="score-card-label">LATEST SEMESTER</span><span class="score-card-arrow" aria-hidden="true">↗</span></span>
       <span class="score-card-name">Your SGPA</span>
       <span class="score-card-value" id="homeSgpaValue">—</span>
-      
       <span class="score-card-track"><span></span></span>
     </button>
-  </section>
-  <section class="home-dance-stage" aria-label="Decorative animated 3D robot">
-    <div class="dance-stage-glow" aria-hidden="true"></div>
-    <model-viewer class="home-dance-robot"
-      src="https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb"
-      alt="A friendly 3D robot dancing"
-      camera-orbit="0deg 78deg 4.2m"
-      camera-target="0m 0.95m 0m"
-      field-of-view="35deg"
-      autoplay
-      animation-name="Dance"
-      interaction-policy="none"
-      disable-zoom
-      loading="eager"
-      reveal="auto"
-      shadow-intensity="0"
-      exposure="1.1"
-      environment-image="neutral"
-      aria-hidden="true">
-    </model-viewer>
-    <span class="dance-caption">Keep learning. Keep moving. ✦</span>
   </section>
 </section>
 
@@ -796,14 +835,17 @@ function renderPage(name){
 }
 
 const jshHomeState={jshAppNavigation:true,jshPage:'home',jshHome:true};
-// Every full app launch/reload begins with a Home history entry.
+// Keep exactly one app page-history entry above Home. Back from any app page
+// returns to Home; Back again leaves the app/browser normally.
 try{history.replaceState(jshHomeState,'',location.href);}catch(_){}
 function show(name){
  if(!document.getElementById('page-'+name))name='home';
  const current=document.querySelector('.page.active')?.id?.replace('page-','')||'home';
  if(current===name)return;
+ const nextState={jshAppNavigation:true,jshPage:name,jshHome:name==='home'};
  try{
-   history.pushState({jshAppNavigation:true,jshPage:name},'',location.href);
+   if(current==='home'&&name!=='home')history.pushState(nextState,'',location.href);
+   else history.replaceState(nextState,'',location.href);
  }catch(_){}
  renderPage(name);
 }
@@ -1136,4 +1178,60 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
 })();
 </script>
 <script src="./motion-effects.js" defer></script>
+ 
+<script>
+/* Interactive robot: random dance changes plus touch-directed reactions. */
+(()=>{"use strict";
+ const start=()=>{
+  const robot=document.querySelector(".home-dance-robot");
+  const stage=document.querySelector(".home-dance-stage");
+  const caption=stage?.querySelector(".dance-caption");
+  if(!robot||!stage||robot.dataset.interactiveReady)return;
+  robot.dataset.interactiveReady="1";
+  const danceMoves=["Dance","Walking","Running","Jump","Yes","No","Wave"];
+  const touchMoves=["Wave","Yes","No","ThumbsUp","Punch","Jump"];
+  let timer=0,clearTouch=0,lastMove="";
+  const choose=(items)=>{const pool=items.filter(x=>x!==lastMove);const list=pool.length?pool:items;lastMove=list[Math.floor(Math.random()*list.length)];return lastMove};
+  const play=(name,label)=>{
+   if(!robot.availableAnimations?.includes(name))return false;
+   robot.animationName=name;
+   robot.play();
+   if(caption&&label)caption.textContent=label;
+   return true;
+  };
+  const schedule=()=>{
+   clearTimeout(timer);
+   timer=setTimeout(()=>{
+    if(!document.hidden&&stage.isConnected)play(choose(danceMoves),"Auto dance · "+lastMove);
+    schedule();
+   },4500+Math.floor(Math.random()*2500));
+  };
+  const react=(event)=>{
+   if(event.type==="keydown"&&event.key!=="Enter"&&event.key!==" ")return;
+   if(event.type==="keydown")event.preventDefault();
+   if(event.type==="pointerdown"&&event.pointerType==="mouse"&&event.button!==0)return;
+   const rect=robot.getBoundingClientRect();
+   const x=event.clientX??(rect.left+rect.width/2),y=event.clientY??(rect.top+rect.height/2);
+   const rx=(x-rect.left)/Math.max(1,rect.width),ry=(y-rect.top)/Math.max(1,rect.height);
+   let move;
+   if(ry<.32)move="Yes";
+   else if(rx<.34)move="No";
+   else if(rx>.66)move="ThumbsUp";
+   else if(ry>.72)move="Jump";
+   else move=choose(touchMoves);
+   clearTimeout(timer);
+   if(!play(move,"You touched me · "+move+"!"))play("Wave","Hello! 👋");
+   stage.classList.remove("robot-touched");void stage.offsetWidth;stage.classList.add("robot-touched");
+   clearTimeout(clearTouch);clearTouch=setTimeout(()=>stage.classList.remove("robot-touched"),850);
+   schedule();
+  };
+  robot.addEventListener("pointerdown",react,{passive:true});
+  robot.addEventListener("keydown",react);
+  robot.addEventListener("load",()=>{if(robot.availableAnimations?.length){play("Dance","Tap the robot · Watch it react ✦");schedule()}});
+  if(robot.loaded){play("Dance","Tap the robot · Watch it react ✦");schedule()}
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);else schedule()});
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
 </body></html>
