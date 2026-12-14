@@ -159,7 +159,7 @@
       if(token!==sgpaLoadToken || cid!==val("collegeS") || rid!==val("regS") || bid!==val("branchS") || sid!==val("semS"))return;
       if(!rows.length){
         $("subjects").replaceChildren();
-        if(subjectTable)subjectTable.hidden=true;
+        if(subjectTable)subjectTable.hidden=false;
         if(addButton)addButton.hidden=false;
         // Even without a published catalogue, keep any manually entered draft for this semester.
         window.restoreSgpaDraftForCurrentSelection?.();
