@@ -394,6 +394,60 @@ body.theme-night .score-orb{background:rgba(255,255,255,.1);box-shadow:0 0 18px 
 @media(max-width:520px){.home-score-grid{gap:10px;margin:14px 0 6px}.home-score-card{min-height:183px;padding:14px 12px;border-radius:19px}.score-card-label{font-size:8px;letter-spacing:.85px}.score-orb{width:30px;height:30px}.score-card-value{font-size:38px}.score-card-meta{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.home-score-card,.score-card-value,.score-card-track span{animation:none!important;transition:none!important}}
 
+
+/* Responsive frame-position pass: keep calculator and PQP content snug to its own height. */
+.layout{align-items:start;min-height:0!important;height:auto!important}
+.content{align-self:start;min-height:0!important;height:auto!important}
+.page,.page.active{height:auto!important;min-height:0!important}
+.page.active{padding-bottom:0!important;margin-bottom:0!important}
+#page-cgpa{padding:0!important;margin:0!important}
+#page-cgpa>.card{margin:0!important;padding:clamp(13px,2.2vw,20px)!important}
+#page-cgpa .sub{margin-bottom:10px!important}
+#page-cgpa .notice{margin:0 0 10px!important;padding:9px 11px!important;line-height:1.4}
+#page-cgpa .tablewrap{margin:0!important;max-width:100%;overscroll-behavior-x:contain}
+#page-cgpa table{margin:0}
+#page-cgpa th,#page-cgpa td{padding:7px 6px}
+#page-cgpa .actions{margin-top:10px!important}
+#page-cgpa .result{margin-top:10px!important;padding:12px 14px!important}
+#page-papers{padding:0!important;margin:0!important}
+#page-papers>.card{margin:0!important;padding:clamp(13px,2vw,19px)!important}
+#page-papers .section-heading{margin:0 0 10px!important}
+#page-papers .papers-fields{margin:0!important;gap:9px!important}
+#page-papers .field label{margin-bottom:4px!important}
+#page-papers .field input,#page-papers .field select{min-height:41px}
+#page-papers .actions{margin-top:10px!important}
+#page-papers #paperUploadStatus{margin:8px 0 0!important}
+@media(max-width:700px){
+ .shell{padding:7px 9px 4px!important}
+ .top{margin:0 0 8px!important;min-height:48px}
+ .layout{padding:0 0 calc(76px + env(safe-area-inset-bottom))!important;gap:0!important}
+ .content{padding:0!important;margin:0!important;width:100%!important}
+ .page.active{padding:0!important;margin:0!important}
+ #page-cgpa>.card,#page-papers>.card{border-radius:17px!important;padding:12px!important}
+ #page-cgpa .card h3,#page-papers .card h3{margin-bottom:3px!important}
+ #page-cgpa .sub{font-size:12px;line-height:1.4;margin-bottom:8px!important}
+ #page-cgpa .notice{font-size:11px;margin-bottom:8px!important}
+ #page-cgpa th,#page-cgpa td{padding:6px 5px;font-size:12px}
+ #page-cgpa .actions{gap:7px;margin-top:8px!important}
+ #page-cgpa .actions .btn{padding:9px 11px;font-size:12px}
+ #page-papers .section-heading{margin-bottom:8px!important}
+ #page-papers .papers-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #page-papers .papers-fields .field:nth-child(5){grid-column:1/-1!important}
+ #page-papers .field label{font-size:11px;margin-bottom:3px!important}
+ #page-papers .field input,#page-papers .field select{min-height:39px;padding:7px 8px;font-size:13px}
+ #page-papers #paperFile{font-size:11px;min-height:38px}
+ #page-papers .actions .btn{padding:9px 10px;font-size:12px}
+}
+@media(max-width:360px){
+ #page-papers .papers-fields{grid-template-columns:1fr!important}
+ #page-papers .papers-fields .field:nth-child(5){grid-column:auto!important}
+ #page-cgpa table{min-width:360px}
+}
+@media(min-width:701px){
+ .layout{padding-bottom:100px!important}
+ #page-cgpa>.card,#page-papers>.card{max-width:100%}
+}
+
 </style>
 
 </head>
