@@ -21,6 +21,14 @@ function parseTitle(title,url){
  return {reg,semester:year+"-"+sem,title:t,url};
 }
 function make(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function officialResultUrl(value){
+ try{
+  const u=new URL(value,PORTAL);
+  if(!/^https?:$/.test(u.protocol))return "";
+  if(!/\/results\/get-results\/?$/i.test(u.pathname))return "";
+  return u.href;
+ }catch{return ""}
+}
 function stepView(){
  const regStep=$("resultsRegStep"),semStep=$("resultsSemStep"),archive=$("resultsArchiveStep");
  if(regStep)regStep.hidden=!!activeReg;
@@ -49,8 +57,8 @@ function render(){
   const body=make("div","result-card-body"),title=make("div","result-card-title",item.title);
   const meta=make("div","result-card-meta");meta.append(make("span","result-tag",item.reg),make("span","result-tag",item.semester),make("span","result-tag",isSupp?"Supplementary":/regular/i.test(item.title)?"Regular":"Examination"));
   if(index===0&&!searchText)meta.append(make("span","result-tag","Latest official post"));
-  const actions=make("div","result-card-actions"),a=make("a","result-open","Result ↗");
-  a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";
+  const actions=make("div","result-card-actions"),a=make("a","result-open","Enter Hall Ticket & DOB ↗");
+  a.href=officialResultUrl(item.url)||PORTAL;a.target="_blank";a.rel="noopener noreferrer";
   a.setAttribute("aria-label","Open official result application for "+item.title);
   actions.append(a);body.append(title,meta,actions);card.append(art,body);list.append(card);
  });
@@ -65,7 +73,7 @@ async function load(){
    let href;try{href=new URL(m[2],PORTAL).href}catch{continue}
    const parsed=parseTitle(m[1],href);if(Array.isArray(parsed))links.push(...parsed);else if(parsed)links.push(parsed);
   }
-  if(!links.length){const doc=new DOMParser().parseFromString(source,"text/html");doc.querySelectorAll("a[href]").forEach(a=>{const parsed=parseTitle(a.textContent,a.href);if(Array.isArray(parsed))links.push(...parsed);else if(parsed)links.push(parsed)})}
+  if(!links.length){const doc=new DOMParser().parseFromString(source,"text/html");doc.querySelectorAll("a[href]").forEach(a=>{const href=officialResultUrl(a.href);if(!href)return;const parsed=parseTitle(a.textContent,href);if(Array.isArray(parsed))links.push(...parsed);else if(parsed)links.push(parsed)})}
   const unique=new Map();links.forEach((x,i)=>{const key=x.reg+"|"+x.semester+"|"+x.url;if(!unique.has(key))unique.set(key,{...x,sourceOrder:i})});
   // Keep official page order: it is the source's newest-to-oldest publication order.
   all=[...unique.values()].sort((a,b)=>a.sourceOrder-b.sourceOrder);
