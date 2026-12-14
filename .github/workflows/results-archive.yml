@@ -1,0 +1,34 @@
+name: Refresh official JNTUA results archive
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/results-archive.yml"
+      - "scripts/sync-results.py"
+permissions:
+  contents: write
+concurrency:
+  group: refresh-results-archive
+  cancel-in-progress: true
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Fetch official results archive
+        run: python scripts/sync-results.py
+      - name: Commit changed archive snapshot
+        run: |
+          if git diff --quiet -- results-data.json; then
+            echo "Official results archive has no changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results-data.json
+          git commit -m "chore: refresh official results archive"
+          git push
