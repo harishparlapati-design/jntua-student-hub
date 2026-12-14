@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "updateType": "major",
+  "releaseDate": "2026-12-14",
+  "title": "A smoother JNTUA Student Hub",
+  "summary": "A major visual and app-update improvement.",
+  "changes": [
+    "Added a continuously looping 3D dancing robot below the Home score cards.",
+    "Removed the extra academic-record and latest-saved-semester captions beneath the Home score values.",
+    "Improved the mobile Home layout to keep the welcome, scores and animation together in a compact frame.",
+    "Introduced update notifications with a readable change list for major releases.",
+    "Small maintenance updates will install automatically in the background; major updates wait for your confirmation."
+  ]
+}
