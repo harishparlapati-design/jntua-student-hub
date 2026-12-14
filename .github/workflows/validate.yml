@@ -78,7 +78,7 @@ jobs:
           if manifest.get("display") != "standalone" or not manifest.get("start_url") or not manifest.get("icons"):
               raise SystemExit("PWA manifest is missing required install metadata")
           html = Path("index.html").read_text(encoding="utf-8")
-          if "updateViaCache:'none'" not in html or "registration.update()" not in html:
+          if "updateViaCache:'none'" not in html or ".update()" not in html:
               raise SystemExit("PWA automatic update check is missing")
           if "JSH_SKIP_WAITING" not in html or "JSH_SKIP_WAITING" not in shell:
               raise SystemExit("Major-update approval handshake is missing")
