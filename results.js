@@ -2,8 +2,8 @@
    Order follows the official JNTUACEP results page (newest post first). */
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
-const PORTAL="https://jntuacep.ac.in/results/";
-const PROXY="https://r.jina.ai/http://jntuacep.ac.in/results/";
+const PORTAL="https://www.jntuacep.ac.in/results/";
+const PROXY="https://r.jina.ai/http://www.jntuacep.ac.in/results/";
 const semesters=["1-1","1-2","2-1","2-2","3-1","3-2","4-1","4-2"];
 let all=[],activeReg="",activeSem="",searchText="";
 const romanYear=n=>({I:1,II:2,III:3,IV:4})[String(n||"").toUpperCase()]||0;
@@ -25,7 +25,9 @@ function officialResultUrl(value){
  try{
   const u=new URL(value,PORTAL);
   if(!/^https?:$/.test(u.protocol))return "";
+  if(!["jntuacep.ac.in","www.jntuacep.ac.in"].includes(u.hostname.toLowerCase()))return "";
   if(!/\/results\/get-results\/?$/i.test(u.pathname))return "";
+  u.protocol="https:";u.hostname="www.jntuacep.ac.in";u.pathname="/results/get-results/";
   return u.href;
  }catch{return ""}
 }
