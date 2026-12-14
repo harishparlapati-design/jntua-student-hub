@@ -762,36 +762,40 @@ function show(name){
  if(!document.getElementById('page-'+name))name='home';
  renderPage(name);
 }
-// Global return-to-Home policy for browser and installed-PWA navigation.
-// Keep a history guard so Android system Back / browser Back is intercepted
-// even when the app was opened from another website or restored from background.
-const jshHomeUrl=()=>location.pathname+location.search+location.hash;
-const jshArmBackGuard=()=>{
+// Keep browser/Android Back navigation in sync with the visible app page.
+// The first app history entry is Home; each in-app navigation adds one page entry.
+// Back therefore returns one page at a time, and Back from Home can leave the app.
+const jshHomeState={jshAppNavigation:true,jshPage:'home',jshHome:true};
+const jshEnsureHomeEntry=()=>{
  try{
-   if(!history.state?.jshHomeGuard)history.pushState({jshHomeGuard:true},'',jshHomeUrl());
+   if(!history.state?.jshAppNavigation){
+     history.pushState(jshHomeState,'',location.href);
+   }else if(history.state.jshPage!=='home'&&!document.querySelector('.page.active')){
+     history.replaceState(jshHomeState,'',location.href);
+   }
  }catch(_){}
 };
-const jshReturnHome=()=>{
- const active=document.querySelector('.page.active')?.id?.replace('page-','')||'home';
- if(active!=='home')renderPage('home');
-};
-jshArmBackGuard();
-window.addEventListener('popstate',()=>{
- jshReturnHome();
- jshArmBackGuard();
+function show(name){
+ if(!document.getElementById('page-'+name))name='home';
+ const current=document.querySelector('.page.active')?.id?.replace('page-','')||'home';
+ if(current===name)return;
+ try{
+   if(!history.state?.jshAppNavigation)jshEnsureHomeEntry();
+   history.pushState({jshAppNavigation:true,jshPage:name},'',location.href);
+ }catch(_){}
+ renderPage(name);
+}
+jshEnsureHomeEntry();
+window.addEventListener('popstate',event=>{
+ const target=event.state?.jshAppNavigation?event.state.jshPage:'home';
+ renderPage(document.getElementById('page-'+target)?target:'home');
 });
-window.addEventListener('pageshow',()=>{
- jshReturnHome();
- jshArmBackGuard();
-});
-window.addEventListener('focus',()=>{
- jshReturnHome();
- jshArmBackGuard();
-});
-document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='visible'){
-   jshReturnHome();
-   jshArmBackGuard();
+window.addEventListener('pageshow',event=>{
+ // A fresh launch or a restored app starts at Home. Do not reset on focus or
+ // visibility changes: those must not interrupt an active page.
+ if(event.persisted){
+   renderPage('home');
+   try{history.replaceState(jshHomeState,'',location.href);}catch(_){}
  }
 });
 document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>show(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
