@@ -114,5 +114,7 @@ async function load(){
 $("resultsBackReg")?.addEventListener("click",()=>{activeReg="";activeSem="";searchText="";render()});
 $("resultsBackSem")?.addEventListener("click",()=>{activeSem="";searchText="";if($("resultsSearch"))$("resultsSearch").value="";render()});
 $("resultsSearch")?.addEventListener("input",e=>{searchText=e.target.value.trim().toLowerCase();render()});
-window.addEventListener("load",load,{once:true});\nsetInterval(()=>{if(!document.hidden)load()},60000);\ndocument.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+window.addEventListener("load",load,{once:true});
+setInterval(()=>{if(!document.hidden)load()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 })();
