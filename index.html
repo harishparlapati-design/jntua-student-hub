@@ -607,6 +607,27 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 .motion-active .page.active{transform:perspective(1400px) rotateX(calc(var(--motion-y)*-.4deg)) rotateY(calc(var(--motion-x)*.4deg)) translate3d(calc(var(--motion-x)*-2px),calc(var(--motion-y)*-2px),0)}
 .motion-active .card{box-shadow:0 12px 34px rgba(35,74,150,.12),inset 0 1px 0 rgba(255,255,255,.5)}
 .motion-active .home-dance-stage{box-shadow:0 0 52px rgba(76,126,255,.24),inset 0 0 38px rgba(98,151,255,.13)}
+
+/* Always-visible CSS robot fallback while the remote 3D model loads or if a CDN is unavailable. */
+.home-dance-stage{position:relative}
+.robot-fallback{position:absolute;z-index:1;left:50%;top:50%;width:116px;height:156px;transform:translate(-50%,-53%);display:flex;align-items:center;flex-direction:column;filter:drop-shadow(0 10px 12px rgba(10,25,55,.25));animation:robot-fallback-bob 1.6s ease-in-out infinite}
+.robot-fallback-head{width:76px;height:55px;border-radius:20px 20px 15px 15px;background:linear-gradient(145deg,#ffd16b,#e99b26);border:4px solid #f5c45d;display:flex;align-items:center;justify-content:space-evenly;box-shadow:inset 0 -6px 0 rgba(125,72,20,.12)}
+.robot-fallback-head i{width:9px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #344e83}
+.robot-fallback-body{height:66px;display:flex;align-items:flex-start;justify-content:center;position:relative}
+.robot-fallback-chest{width:54px;height:64px;border-radius:12px 12px 16px 16px;background:linear-gradient(135deg,#ffc65a,#e99b25);border:3px solid #f6d17b}
+.robot-fallback-arm{position:absolute;top:5px;width:13px;height:52px;border-radius:12px;background:#e9a52e;transform-origin:50% 8px}
+.robot-fallback-arm.left{right:53px;transform:rotate(28deg);animation:robot-fallback-left .8s ease-in-out infinite alternate}
+.robot-fallback-arm.right{left:53px;transform:rotate(-28deg);animation:robot-fallback-right .8s ease-in-out infinite alternate}
+.robot-fallback-legs{display:flex;gap:17px}
+.robot-fallback-legs i{display:block;width:17px;height:31px;border-radius:0 0 8px 8px;background:linear-gradient(#e9a52e,#bd7620);transform-origin:top;animation:robot-fallback-walk .65s ease-in-out infinite alternate}
+.robot-fallback-legs i:last-child{animation-delay:-.65s}
+.home-dance-stage.robot-3d-ready .robot-fallback{display:none}
+.home-dance-robot{position:relative;z-index:2}
+@keyframes robot-fallback-bob{0%,100%{margin-top:0}50%{margin-top:-8px}}
+@keyframes robot-fallback-left{to{transform:rotate(-34deg)}}
+@keyframes robot-fallback-right{to{transform:rotate(34deg)}}
+@keyframes robot-fallback-walk{to{transform:rotate(18deg)}}
+@media(prefers-reduced-motion:reduce){.robot-fallback,.robot-fallback-arm,.robot-fallback-legs i{animation:none!important}}
 </style>
 
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
@@ -649,6 +670,7 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
     </button>
     <section class="home-dance-stage" aria-label="Interactive 3D dancing robot">
       <div class="dance-stage-glow" aria-hidden="true"></div>
+      <div class="robot-fallback" aria-hidden="true"><div class="robot-fallback-head"><i></i><i></i></div><div class="robot-fallback-body"><i class="robot-fallback-arm left"></i><i class="robot-fallback-chest"></i><i class="robot-fallback-arm right"></i></div><div class="robot-fallback-legs"><i></i><i></i></div></div>
       <model-viewer class="home-dance-robot"
         src="https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb"
         alt="Interactive friendly 3D robot; tap to trigger a gesture"
@@ -1240,7 +1262,7 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
   };
   robot.addEventListener("pointerdown",react,{passive:true});
   robot.addEventListener("keydown",react);
-  robot.addEventListener("load",()=>{if(robot.availableAnimations?.length){play("Dance","Tap the robot · Watch it react ✦");schedule()}});
+  robot.addEventListener("load",()=>{stage.classList.add("robot-3d-ready");if(robot.availableAnimations?.length){play("Dance","Tap the robot · Watch it react ✦");schedule()}});
   if(robot.loaded){play("Dance","Tap the robot · Watch it react ✦");schedule()}
   document.addEventListener("visibilitychange",()=>{if(document.hidden)clearTimeout(timer);else schedule()});
  };
