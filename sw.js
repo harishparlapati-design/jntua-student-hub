@@ -1,10 +1,11 @@
 /* JNTUA Student Hub — network-first app shell with offline fallback. */
-const CACHE_NAME = "jntua-student-hub-v18";
+const CACHE_NAME = "jntua-student-hub-v19";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./motion-effects.js",
   "./manifest.webmanifest",
+  "./app-release.json",
   "./icons/jntua-hub.svg",
   "./academic-catalogue.js",
   "./student-sync.js",
@@ -20,8 +21,12 @@ const APP_SHELL = [
 self.addEventListener("install", event => event.waitUntil(
   caches.open(CACHE_NAME)
     .then(cache => cache.addAll(APP_SHELL))
-    .then(() => self.skipWaiting())
+    .then(() => { if (!self.registration.active) return self.skipWaiting(); })
 ));
+
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "JSH_SKIP_WAITING") self.skipWaiting();
+});
 
 self.addEventListener("activate", event => event.waitUntil(
   caches.keys()
