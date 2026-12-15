@@ -1,0 +1,59 @@
+name: Live website browser checks
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/tests/**'
+      - '.github/workflows/live-browser-check.yml'
+      - 'index.html'
+      - '*.js'
+      - '*.webmanifest'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-browser-check
+  cancel-in-progress: true
+
+jobs:
+  live-browser-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save @playwright/test
+          npx playwright install --with-deps chromium
+      - name: Run deployed website checks
+        id: run-tests
+        env:
+          BASE_URL: https://jntuacepstudentshub.runs-at.dev/
+        run: |
+          mkdir -p test-results
+          npx playwright test .github/tests/live.spec.js --reporter=list
+        continue-on-error: true
+      - name: Upload screenshots and test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jntua-live-browser-report
+          path: |
+            test-results/
+            playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Fail workflow if browser checks failed
+        if: steps.run-tests.outcome == 'failure'
+        run: exit 1
