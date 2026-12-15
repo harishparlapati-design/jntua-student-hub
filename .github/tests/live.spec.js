@@ -22,7 +22,7 @@ test('live site loads and primary navigation works', async ({ page }, testInfo) 
   expect(navCount, 'Bottom navigation must contain exactly five tools').toBe(5);
   const expectedTools = ['Results', 'PQP', 'Home', 'CGPA', 'SGPA'];
   const actualTools = [];
-  for (let i = 0; i < navCount; i++) actualTools.push((await navButtons.nth(i).innerText()).trim().replace(/\\s+/g, ' '));
+  for (let i = 0; i < navCount; i++) actualTools.push((await navButtons.nth(i).innerText()).trim().replace(/\s+/g, ' '));
   expect(actualTools).toEqual(expectedTools);
   const navigation = [];
   for (let i = 0; i < navCount; i++) {
