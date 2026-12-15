@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id);
 const PORTAL="https://www.jntuacep.ac.in/results/";
 const PROXY="https://r.jina.ai/http://www.jntuacep.ac.in/results/";
-const SEMESTERS=["All notices","1-1","1-2","2-1","2-2","3-1","3-2","4-1","4-2"];
+const SEMESTERS=["1-1","1-2","2-1","2-2","3-1","3-2","4-1","4-2"];
 let all=[],activeReg="",activeSem="",searchText="";
 const romanYear=n=>({I:1,II:2,III:3,IV:4})[String(n||"").toUpperCase()]||0;
 function parseTitle(title,url){
@@ -28,7 +28,7 @@ function officialResultUrl(value){
   const u=new URL(value,PORTAL);
   if(u.protocol!=="https:"&&u.protocol!=="http:")return "";
   if(!["jntuacep.ac.in","www.jntuacep.ac.in"].includes(u.hostname.toLowerCase()))return "";
-  if(!/^\/results(?:\/|$)/i.test(u.pathname))return "";
+  if(!/^\/results\/get-results\/?$/i.test(u.pathname)||!/^r[a-z0-9_-]+$/i.test(u.searchParams.get("rid")||""))return "";
   u.protocol="https:";u.hostname="www.jntuacep.ac.in";
   if(/\/results\/?$/i.test(u.pathname))u.pathname="/results/";
   return u.href;
@@ -54,7 +54,7 @@ function render(){
  stepView();
  if(!activeReg){list.replaceChildren();if(summary)summary.textContent="Choose a regulation to browse every matching official result notice.";return}
  if(!activeSem){list.replaceChildren();if(summary)summary.textContent="Choose a semester or All notices to see the complete official archive.";return}
- const matches=all.filter(x=>x.reg===activeReg&&(activeSem==="All notices"||x.semester===activeSem||x.semester==="All"));
+ const matches=all.filter(x=>x.reg===activeReg&&x.semester===activeSem);
  const filtered=matches.filter(x=>(x.title+" "+x.reg+" "+x.semester).toLowerCase().includes(searchText));
  if(summary)summary.textContent=filtered.length+" official notice"+(filtered.length===1?"":"s")+" for "+activeReg+" · "+activeSem+". Newest official post first.";
  list.replaceChildren();
@@ -84,31 +84,64 @@ function normalize(records){
  const unique=new Map();parsed.forEach(x=>{const key=x.title+"|"+x.url;if(!unique.has(key))unique.set(key,x)});
  return [...unique.values()].sort((a,b)=>a.sourceOrder-b.sourceOrder);
 }
+async function readArchiveDatabase(){
+ const client=window.supabaseClient;
+ if(!client)return [];
+ const {data,error}=await client.from("official_result_notices")
+  .select("title,regulation_code,semester_code,result_url,source_order,last_seen_at")
+  .order("source_order",{ascending:true});
+ if(error)throw error;
+ return (data||[]).map(row=>({title:row.title,reg:row.regulation_code,semester:row.semester_code,url:row.result_url,sourceOrder:row.source_order}));
+}
+async function saveArchiveDatabase(records){
+ const client=window.supabaseClient;
+ if(!client||!records.length)return;
+ const existing=await readArchiveDatabase();
+ const keys=new Set(existing.map(x=>x.url+"|"+x.semester));
+ const fresh=records.filter(x=>!keys.has(x.url+"|"+x.semester)).map(x=>({
+  title:x.title,regulation_code:x.reg,semester_code:x.semester,result_url:x.url,
+  source_order:Number(x.sourceOrder)||0,source:"JNTUA College of Engineering official results portal"
+ }));
+ if(!fresh.length)return;
+ const {error}=await client.from("official_result_notices").insert(fresh);
+ if(error&&error.code!=="23505")throw error;
+}
 async function load(){
  const status=$("resultsStatus");if(!status)return;
- status.textContent="Refreshing official JNTUACEP result notices…";
- let snapshotCount=0;
+ status.textContent="Loading official JNTUA result notices…";
+ let snapshot=[],live=[],liveUpdated=false,liveError="",dbError="";
  try{
-  const dataResponse=await fetch("./results-data.json",{cache:"no-store"});
-  if(dataResponse.ok){const data=await dataResponse.json();if(Array.isArray(data.notices)&&data.notices.length){all=normalize(data.notices);snapshotCount=all.length}}
- }catch{}
- let liveUpdated=false,liveError="";
+  const response=await fetch("./results-data.json",{cache:"no-store"});
+  if(response.ok){const data=await response.json();if(Array.isArray(data.notices))snapshot=normalize(data.notices)}
+ }catch(error){liveError=error.message}
  try{
   const response=await fetch(PROXY,{headers:{Accept:"text/plain"},cache:"no-store"});
   if(!response.ok)throw new Error("Official listing mirror returned HTTP "+response.status);
-  const source=await response.text(),links=[],re=/\[([^\]]{8,300})\]\(([^\s)]+)\)/g;let m;
-  while((m=re.exec(source))){
-   let href;try{href=new URL(m[2],PORTAL).href}catch{continue}
-   const item=parseTitle(m[1],href);
+  const source=await response.text(),links=[],re=/\[([^\]]{8,300})\]\(([^\s)]+)\)/g;let match;
+  while((match=re.exec(source))){
+   let href;try{href=new URL(match[2],PORTAL).href}catch{continue}
+   const item=parseTitle(match[1],href);
    (Array.isArray(item)?item:[item]).forEach(x=>links.push({...x,url:href,sourceOrder:links.length}));
   }
-  const live=normalize(links);
-  if(live.length){all=liveUpdated?all:live;liveUpdated=true}
-  else if(!snapshotCount)throw new Error("No official notices could be parsed");
+  live=normalize(links);liveUpdated=live.length>0;
  }catch(error){liveError=error.message}
+ try{
+  let stored=await readArchiveDatabase();
+  if(!stored.length){
+   const seed=snapshot.length?snapshot:live;
+   if(seed.length){await saveArchiveDatabase(seed);stored=await readArchiveDatabase()}
+  }else if(live.length){
+   await saveArchiveDatabase(live);
+   stored=await readArchiveDatabase();
+  }
+  all=stored.length?stored:(snapshot.length?snapshot:live);
+ }catch(error){
+  dbError=error.message;
+  all=snapshot.length?snapshot:live;
+ }
  status.textContent=all.length
-  ?"Loaded "+all.length+" official result notices. "+(liveUpdated?"Live official listing checked just now.":"Showing saved archive"+(liveError?"; live refresh unavailable.":"."))+" Select a regulation and semester, or choose All notices."
-  :"The official results archive is temporarily unavailable. "+(liveError||"No saved archive is available.")+" Use the official portal below.";
+  ?"Loaded "+all.length+" official result links from the saved archive. "+(dbError?"Cloud archive sync unavailable; showing the verified source snapshot.": "Archive database connected.")+(liveUpdated?" Official listing refreshed.":"")
+  :"No individual official result links could be loaded. "+(liveError||dbError||"The archive is temporarily unavailable.")+" Please retry later.";
  render();
 }
 $("resultsBackReg")?.addEventListener("click",()=>{activeReg="";activeSem="";searchText="";render()});
