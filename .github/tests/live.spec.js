@@ -1,0 +1,64 @@
+const { test, expect } = require('@playwright/test');
+
+const baseURL = process.env.BASE_URL || 'https://jntuacepstudentshub.runs-at.dev/';
+const consoleErrors = [];
+const pageErrors = [];
+const failedRequests = [];
+
+test('live site loads and primary navigation works', async ({ page }, testInfo) => {
+  page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push({ text: msg.text(), url: page.url() }); });
+  page.on('pageerror', error => pageErrors.push({ message: error.message, url: page.url() }));
+  page.on('requestfailed', request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText || 'request failed', resourceType: request.resourceType() }));
+
+  const response = await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  expect(response, 'No HTTP response from deployed website').not.toBeNull();
+  expect(response.status(), 'Website returned an HTTP error').toBeLessThan(400);
+  await expect(page).toHaveTitle(/JNTUA|Student Hub/i);
+  await expect(page.locator('#page-home')).toBeVisible({ timeout: 20000 });
+  await page.screenshot({ path: 'test-results/live-home.png', fullPage: true });
+
+  const navButtons = page.locator('.nav-dock button:visible');
+  const navCount = await navButtons.count();
+  const navigation = [];
+  for (let i = 0; i < navCount; i++) {
+    const button = navButtons.nth(i);
+    const label = (await button.innerText()).trim().replace(/\s+/g, ' ') || `navigation-${i + 1}`;
+    await button.click();
+    await page.waitForTimeout(250);
+    const activePages = await page.locator('.page.active').count();
+    navigation.push({ label, activePages });
+    expect(activePages, `Navigation "${label}" must activate exactly one page`).toBe(1);
+  }
+
+  const dimensions = await page.evaluate(() => ({ viewportWidth: document.documentElement.clientWidth, documentWidth: document.documentElement.scrollWidth }));
+  expect(dimensions.documentWidth, 'Desktop page has horizontal overflow').toBeLessThanOrEqual(dimensions.viewportWidth + 1);
+  expect(pageErrors, 'Uncaught JavaScript errors were detected').toEqual([]);
+
+  await testInfo.attach('live-site-report.json', {
+    body: Buffer.from(JSON.stringify({ baseURL, checkedAt: new Date().toISOString(), httpStatus: response.status(), title: await page.title(), navigation, dimensions, consoleErrors, pageErrors, failedRequests }, null, 2)),
+    contentType: 'application/json'
+  });
+});
+
+test('mobile PWA viewport loads and bottom navigation fits', async ({ browser }, testInfo) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 1 });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const response = await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  expect(response).not.toBeNull();
+  expect(response.status()).toBeLessThan(400);
+  await expect(page.locator('#page-home')).toBeVisible({ timeout: 20000 });
+  const nav = page.locator('.nav-dock');
+  await expect(nav).toBeVisible();
+  const navBox = await nav.boundingBox();
+  expect(navBox).not.toBeNull();
+  expect(navBox.x).toBeGreaterThanOrEqual(0);
+  expect(navBox.x + navBox.width).toBeLessThanOrEqual(391);
+  const dimensions = await page.evaluate(() => ({ viewportWidth: document.documentElement.clientWidth, documentWidth: document.documentElement.scrollWidth }));
+  expect(dimensions.documentWidth, 'Mobile page has horizontal overflow').toBeLessThanOrEqual(dimensions.viewportWidth + 1);
+  expect(errors, 'Mobile viewport produced uncaught JavaScript errors').toEqual([]);
+  await page.screenshot({ path: 'test-results/live-mobile-home.png', fullPage: true });
+  await testInfo.attach('mobile-report.json', { body: Buffer.from(JSON.stringify({ baseURL, dimensions, navBox, pageErrors: errors }, null, 2)), contentType: 'application/json' });
+  await context.close();
+});
