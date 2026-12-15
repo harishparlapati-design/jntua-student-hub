@@ -49,10 +49,10 @@ function render(){
   b.addEventListener("click",()=>{activeReg=reg;activeSem="";searchText="";if($("resultsSearch"))$("resultsSearch").value="";render()});regBox.append(b);
  });
  semBox.replaceChildren();
- SEMESTERS.forEach(s=>{const b=make("button","btn secondary result-semester",s);b.type="button";b.classList.toggle("active",s===activeSem);b.setAttribute("aria-pressed",String(s===activeSem));b.onclick=()=>{activeSem=s;searchText="";if($("resultsSearch"))$("resultsSearch").value="";stepView();render()};semBox.append(b)});
+ SEMESTERS.filter(s=>all.some(item=>item.reg===activeReg&&item.semester===s)).forEach(s=>{const b=make("button","btn secondary result-semester",s);b.type="button";b.classList.toggle("active",s===activeSem);b.setAttribute("aria-pressed",String(s===activeSem));b.onclick=()=>{activeSem=s;searchText="";if($("resultsSearch"))$("resultsSearch").value="";stepView();render()};semBox.append(b)});
  stepView();
  if(!activeReg){list.replaceChildren();if(summary)summary.textContent="Choose a regulation to browse every matching official result notice.";return}
- if(!activeSem){list.replaceChildren();if(summary)summary.textContent="Choose a semester or All notices to see the complete official archive.";return}
+ if(!activeSem){list.replaceChildren();if(summary)summary.textContent="Choose one of the semesters that has published result links.";return}
  const matches=all.filter(x=>x.reg===activeReg&&x.semester===activeSem);
  const filtered=matches.filter(x=>(x.title+" "+x.reg+" "+x.semester).toLowerCase().includes(searchText));
  if(summary)summary.textContent=filtered.length+" official notice"+(filtered.length===1?"":"s")+" for "+activeReg+" · "+activeSem+". Newest official post first.";
