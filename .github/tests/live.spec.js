@@ -71,3 +71,23 @@ test('mobile PWA viewport loads and bottom navigation fits', async ({ browser },
   await testInfo.attach('mobile-report.json', { body: Buffer.from(JSON.stringify({ baseURL, dimensions, navBox, pageErrors: errors }, null, 2)), contentType: 'application/json' });
   await context.close();
 });
+
+test('results archive filters R20 1-2 and opens individual official links', async ({ page }) => {
+  const response = await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  expect(response).not.toBeNull();
+  await expect(page.locator('#page-home')).toBeVisible({ timeout: 20000 });
+  await page.locator('.nav-dock button[data-page="results"]').click();
+  await expect.poll(async () => page.locator('#resultsRegulations .reg-chip').count(), { timeout: 45000 }).toBeGreaterThan(0);
+  await page.locator('#resultsRegulations .reg-chip').filter({ hasText: /^R20$/ }).click();
+  await expect.poll(async () => page.locator('#resultsSemesters .result-semester').count(), { timeout: 15000 }).toBeGreaterThan(0);
+  const semester = page.locator('#resultsSemesters .result-semester').filter({ hasText: /^1-2$/ });
+  await expect(semester, 'R20 1-2 should have its own result links').toBeVisible();
+  await semester.click();
+  await expect.poll(async () => page.locator('#resultsList .result-card').count(), { timeout: 15000 }).toBeGreaterThan(0);
+  const links = await page.locator('#resultsList .result-open').evaluateAll(nodes => nodes.map(node => node.href));
+  expect(links.length).toBeGreaterThan(0);
+  for (const href of links) {
+    expect(href).toMatch(/^https:\/\/(www\.)?jntuacep\.ac\.in\/results\/get-results\?rid=r[\w-]+$/i);
+    expect(href).not.toBe('https://jntuacep.ac.in/results/');
+  }
+});
