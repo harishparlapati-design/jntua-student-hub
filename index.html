@@ -772,6 +772,30 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
  #page-home .home-score-grid.home-in-view .home-dance-stage{animation:none!important}
  #page-home .home-score-card{transition:none!important}
 }
+
+
+/* 2026-12-15 navigation + home hero alignment refinement */
+.nav-dock{grid-template-columns:repeat(3,minmax(0,1fr))!important;width:min(360px,calc(100vw - 28px))!important;gap:8px!important;padding:8px 12px!important;align-items:center!important}
+.nav-dock button{min-height:50px!important;height:50px!important;border-radius:16px!important;transition:background-color .16s ease,color .16s ease,transform .16s ease!important}
+.nav-dock .dock-home{height:58px!important;min-height:58px!important;margin:-9px 0 0!important;border-radius:19px!important}
+.nav-dock .dock-home:hover,.nav-dock .dock-home.active{transform:translateY(-2px)!important}
+.nav-dock button:not(.dock-home):hover{transform:translateY(-1px)!important}
+.page{transition:none!important}
+.page.active{animation:hub-page-enter .18s ease-out both!important}
+@keyframes hub-page-enter{from{opacity:.86}to{opacity:1}}
+#page-home>.home-hero{margin-bottom:0!important}
+#page-home .home-score-grid{min-height:clamp(420px,58vh,560px)!important}
+#page-home .home-dance-stage{top:-24px!important;height:calc(100% + 24px)!important;z-index:4!important}
+#page-home .home-dance-robot{width:100%!important;height:100%!important;max-width:440px!important}
+#page-home .home-score-grid>.home-score-card{top:68%!important;z-index:6!important}
+@media(max-width:700px){
+ .nav-dock{width:min(340px,calc(100vw - 28px))!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #page-home .home-score-grid{min-height:clamp(410px,57vh,520px)!important}
+ #page-home .home-dance-stage{top:-20px!important;height:calc(100% + 20px)!important}
+ #page-home .home-score-grid>.home-score-card{top:69%!important}
+}
+@media(prefers-reduced-motion:reduce){.page.active,.nav-dock button{animation:none!important;transition:none!important}}
+
 </style>
 
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
@@ -795,7 +819,7 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 
 
 <div class="stats" hidden><div id="statCgpa"></div><div id="statSemesters"></div><div id="statBacklogs"></div></div>
-<div class="layout"><aside class="nav nav-dock" aria-label="Main navigation"><button data-page="results"><span class="dock-icon">▤</span><span>Results</span></button><button data-page="papers"><span class="dock-icon">▣</span><span>PQP</span></button><button class="dock-home active" data-page="home" aria-label="Home"><span class="dock-home-icon">⌂</span><span>Home</span></button><button data-page="cgpa"><span class="dock-icon">◈</span><span>CGPA</span></button><button data-page="sgpa"><span class="dock-icon">∑</span><span>SGPA</span></button></aside>
+<div class="layout"><aside class="nav nav-dock" aria-label="Main navigation"><button data-page="results"><span class="dock-icon">▤</span><span>Results</span></button><button data-page="papers"><span class="dock-icon">▣</span><span>PQP</span></button><button class="dock-home active" data-page="home" aria-label="Home"><span class="dock-home-icon">⌂</span><span>Home</span></button></aside>
 
 <main class="content">
 
