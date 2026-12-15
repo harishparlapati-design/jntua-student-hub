@@ -148,6 +148,7 @@ $("resultsBackReg")?.addEventListener("click",()=>{activeReg="";activeSem="";sea
 $("resultsBackSem")?.addEventListener("click",()=>{activeSem="";searchText="";if($("resultsSearch"))$("resultsSearch").value="";render()});
 $("resultsSearch")?.addEventListener("input",e=>{searchText=e.target.value.trim().toLowerCase();render()});
 window.addEventListener("load",load,{once:true});
+window.addEventListener("supabase-ready",()=>{if(!document.hidden)load()});
 setInterval(()=>{if(!document.hidden)load()},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 })();
