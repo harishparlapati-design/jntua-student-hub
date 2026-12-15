@@ -19,6 +19,11 @@ test('live site loads and primary navigation works', async ({ page }, testInfo) 
 
   const navButtons = page.locator('.nav-dock button:visible');
   const navCount = await navButtons.count();
+  expect(navCount, 'Bottom navigation must contain exactly five tools').toBe(5);
+  const expectedTools = ['Results', 'PQP', 'Home', 'CGPA', 'SGPA'];
+  const actualTools = [];
+  for (let i = 0; i < navCount; i++) actualTools.push((await navButtons.nth(i).innerText()).trim().replace(/\\s+/g, ' '));
+  expect(actualTools).toEqual(expectedTools);
   const navigation = [];
   for (let i = 0; i < navCount; i++) {
     const button = navButtons.nth(i);
@@ -49,6 +54,10 @@ test('mobile PWA viewport loads and bottom navigation fits', async ({ browser },
   expect(response).not.toBeNull();
   expect(response.status()).toBeLessThan(400);
   await expect(page.locator('#page-home')).toBeVisible({ timeout: 20000 });
+  const robot = page.locator('#page-home .home-dance-robot');
+  await expect(robot).toBeVisible();
+  const homeMotion = await page.locator('#page-home .page.active, #page-home').first().evaluate(el => getComputedStyle(el).animationName);
+  expect(homeMotion).toBe('none');
   const nav = page.locator('.nav-dock');
   await expect(nav).toBeVisible();
   const navBox = await nav.boundingBox();
