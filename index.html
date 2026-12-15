@@ -1428,3 +1428,10 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
 })();
 </script>
 </body></html>
+
+
+/* Mobile viewport guard: keep the floating dock inside narrow screens. */
+@media(max-width:700px){
+ .nav-dock{left:12px!important;right:12px!important;bottom:max(14px,env(safe-area-inset-bottom))!important;width:auto!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;transform:none!important}
+ .nav-dock button{min-width:0!important;padding-left:1px!important;padding-right:1px!important}
+}
