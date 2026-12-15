@@ -3,7 +3,6 @@
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
 const PORTAL="https://www.jntuacep.ac.in/results/";
-const PROXY="https://r.jina.ai/http://www.jntuacep.ac.in/results/";
 const SEMESTERS=["1-1","1-2","2-1","2-2","3-1","3-2","4-1","4-2"];
 let all=[],activeReg="",activeSem="",searchText="";
 const romanYear=n=>({I:1,II:2,III:3,IV:4})[String(n||"").toUpperCase()]||0;
@@ -93,55 +92,28 @@ async function readArchiveDatabase(){
  if(error)throw error;
  return (data||[]).map(row=>({title:row.title,reg:row.regulation_code,semester:row.semester_code,url:row.result_url,sourceOrder:row.source_order}));
 }
-async function saveArchiveDatabase(records){
- const client=window.supabaseClient;
- if(!client||!records.length)return;
- const existing=await readArchiveDatabase();
- const keys=new Set(existing.map(x=>x.url+"|"+x.semester));
- const fresh=records.filter(x=>!keys.has(x.url+"|"+x.semester)).map(x=>({
-  title:x.title,regulation_code:x.reg,semester_code:x.semester,result_url:x.url,
-  source_order:Number(x.sourceOrder)||0,source:"JNTUA College of Engineering official results portal"
- }));
- if(!fresh.length)return;
- const {error}=await client.from("official_result_notices").insert(fresh);
- if(error&&error.code!=="23505")throw error;
-}
 async function load(){
  const status=$("resultsStatus");if(!status)return;
- status.textContent="Loading official JNTUA result notices…";
- let snapshot=[],live=[],liveUpdated=false,liveError="",dbError="";
+ status.textContent="Connecting to the official JNTUA results archive…";
+ let snapshot=[],syncMessage="",dbError="";
  try{
   const response=await fetch("./results-data.json",{cache:"no-store"});
   if(response.ok){const data=await response.json();if(Array.isArray(data.notices))snapshot=normalize(data.notices)}
- }catch(error){liveError=error.message}
- try{
-  const response=await fetch(PROXY,{headers:{Accept:"text/plain"},cache:"no-store"});
-  if(!response.ok)throw new Error("Official listing mirror returned HTTP "+response.status);
-  const source=await response.text(),links=[],re=/\[([^\]]{8,300})\]\(([^\s)]+)\)/g;let match;
-  while((match=re.exec(source))){
-   let href;try{href=new URL(match[2],PORTAL).href}catch{continue}
-   const item=parseTitle(match[1],href);
-   (Array.isArray(item)?item:[item]).forEach(x=>links.push({...x,url:href,sourceOrder:links.length}));
-  }
-  live=normalize(links);liveUpdated=live.length>0;
- }catch(error){liveError=error.message}
- try{
-  let stored=await readArchiveDatabase();
-  if(!stored.length){
-   const seed=snapshot.length?snapshot:live;
-   if(seed.length){await saveArchiveDatabase(seed);stored=await readArchiveDatabase()}
-  }else if(live.length){
-   await saveArchiveDatabase(live);
-   stored=await readArchiveDatabase();
-  }
-  all=stored.length?stored:(snapshot.length?snapshot:live);
- }catch(error){
-  dbError=error.message;
-  all=snapshot.length?snapshot:live;
+ }catch(error){dbError=error.message}
+ const client=window.supabaseClient;
+ if(client){
+  try{
+   const {data,error}=await client.functions.invoke("sync-official-results",{method:"GET"});
+   if(error)throw error;
+   if(data?.ok)syncMessage=data.cached?"Official archive is up to date.":"Official JNTUA listing refreshed.";
+   else if(data?.error)throw new Error(data.error);
+  }catch(error){dbError=error.message||"Official source refresh is temporarily unavailable."}
+  try{all=await readArchiveDatabase()}catch(error){dbError=error.message}
  }
+ if(!all.length)all=snapshot;
  status.textContent=all.length
-  ?"Loaded "+all.length+" official result links from the saved archive. "+(dbError?"Cloud archive sync unavailable; showing the verified source snapshot.": "Archive database connected.")+(liveUpdated?" Official listing refreshed.":"")
-  :"No individual official result links could be loaded. "+(liveError||dbError||"The archive is temporarily unavailable.")+" Please retry later.";
+  ?"Loaded "+all.length+" direct result links, organized by regulation and semester. "+(syncMessage||"Showing the last saved archive.")+(dbError?" Source refresh note: "+dbError:"")
+  :"No saved direct result links are available yet. "+(dbError||"The official results source could not be reached. Please retry later.");
  render();
 }
 $("resultsBackReg")?.addEventListener("click",()=>{activeReg="";activeSem="";searchText="";render()});
@@ -149,6 +121,6 @@ $("resultsBackSem")?.addEventListener("click",()=>{activeSem="";searchText="";if
 $("resultsSearch")?.addEventListener("input",e=>{searchText=e.target.value.trim().toLowerCase();render()});
 window.addEventListener("load",load,{once:true});
 window.addEventListener("supabase-ready",()=>{if(!document.hidden)load()});
-setInterval(()=>{if(!document.hidden)load()},60000);
+setInterval(()=>{if(!document.hidden)load()},10*60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 })();
