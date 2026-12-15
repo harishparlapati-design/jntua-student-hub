@@ -83,6 +83,16 @@ function normalize(records){
  const unique=new Map();parsed.forEach(x=>{const key=x.title+"|"+x.url;if(!unique.has(key))unique.set(key,x)});
  return [...unique.values()].sort((a,b)=>a.sourceOrder-b.sourceOrder);
 }
+async function waitForSupabaseClient(timeout=10000){
+ if(window.supabaseClient)return window.supabaseClient;
+ return await new Promise(resolve=>{
+  let done=false;
+  const finish=value=>{if(done)return;done=true;clearTimeout(timer);window.removeEventListener("supabase-ready",ready);resolve(value)};
+  const ready=()=>finish(window.supabaseClient||null);
+  const timer=setTimeout(()=>finish(window.supabaseClient||null),timeout);
+  window.addEventListener("supabase-ready",ready,{once:true});
+ });
+}
 async function readArchiveDatabase(){
  const client=window.supabaseClient;
  if(!client)return [];
@@ -103,7 +113,7 @@ async function load(){
   const response=await fetch("./results-data.json",{cache:"no-store"});
   if(response.ok){const data=await response.json();if(Array.isArray(data.notices))snapshot=normalize(data.notices)}
  }catch(error){dbError=error.message}
- const client=window.supabaseClient;
+ const client=await waitForSupabaseClient();
  if(client){
   try{
    const {data,error}=await client.functions.invoke("sync-official-results",{method:"GET"});
