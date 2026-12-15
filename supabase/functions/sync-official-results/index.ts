@@ -48,7 +48,8 @@ function parseNotices(html: string) {
     if (!url) continue;
     const title = decodeEntities(match[3].replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")).trim();
     if (title.length < 12 || title.length > 300) continue;
-    const regulation = (title.match(/\b(R13|R15|R17|R19|R20|R21|R23|R25)\b/i)?.[1] || "Other").toUpperCase();
+    const regulationMatch = title.match(/\b(R13|R15|R17|R19|R20|R21|R23|R25)\b/i)?.[1];
+    const regulation = regulationMatch ? regulationMatch.toUpperCase() : "Other";
     const semesters = parseSemesters(title);
     for (const semester of semesters) {
       if (!/^[1-4]-[1-2]$/.test(semester)) continue;
