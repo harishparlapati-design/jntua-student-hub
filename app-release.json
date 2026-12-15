@@ -1,12 +1,14 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "updateType": "minor",
-  "releaseDate": "2026-12-14",
-  "title": "Results and navigation improvements",
-  "summary": "Official result links and Home-first navigation refinements.",
+  "releaseDate": "2026-12-15",
+  "title": "Five-tool navigation and official results archive",
+  "summary": "Restored all five navigation tools, stabilized the Home robot layout, and added a database-backed official results archive.",
   "changes": [
-    "Result buttons open the matching official JNTUACEP result form directly; Hall Ticket and Date of Birth are entered only on the official site.",
-    "Official result links are restricted to the JNTUACEP results domain and normalized to secure HTTPS.",
-    "Improved Home-first Back navigation so returning Home from a subpage does not create a duplicate Home history entry."
+    "Restored Results, PQP, Home, CGPA and SGPA in the fixed bottom navigation.",
+    "Removed dock movement and page transition animations; stopped automatic robot dancing.",
+    "Reduced the Home robot size and layered CGPA/SGPA score cards behind it below the welcome panel.",
+    "Organized individual JNTUA College of Engineering result links by regulation and semester; each result opens its direct official result form.",
+    "Added a shared Supabase archive for validated official result links and scheduled source snapshots."
   ]
 }
