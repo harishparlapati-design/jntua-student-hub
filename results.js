@@ -92,7 +92,10 @@ async function readArchiveDatabase(){
  if(error)throw error;
  return (data||[]).map(row=>({title:row.title,reg:row.regulation_code,semester:row.semester_code,url:row.result_url,sourceOrder:row.source_order}));
 }
+let loadInProgress=false;
 async function load(){
+ if(loadInProgress)return;
+ loadInProgress=true;
  const status=$("resultsStatus");if(!status)return;
  status.textContent="Connecting to the official JNTUA results archive…";
  let snapshot=[],syncMessage="",dbError="";
@@ -115,12 +118,21 @@ async function load(){
   ?"Loaded "+all.length+" direct result links, organized by regulation and semester. "+(syncMessage||"Showing the last saved archive.")+(dbError?" Source refresh note: "+dbError:"")
   :"No saved direct result links are available yet. "+(dbError||"The official results source could not be reached. Please retry later.");
  render();
+ loadInProgress=false;
 }
 $("resultsBackReg")?.addEventListener("click",()=>{activeReg="";activeSem="";searchText="";render()});
 $("resultsBackSem")?.addEventListener("click",()=>{activeSem="";searchText="";if($("resultsSearch"))$("resultsSearch").value="";render()});
 $("resultsSearch")?.addEventListener("input",e=>{searchText=e.target.value.trim().toLowerCase();render()});
 window.addEventListener("load",load,{once:true});
-window.addEventListener("supabase-ready",()=>{if(!document.hidden)load()});
-setInterval(()=>{if(!document.hidden)load()},10*60*1000);
+window.addEventListener("supabase-ready",()=>{
+ if(!document.hidden)load();
+ const client=window.supabaseClient;
+ if(client&&!window.__officialResultsRealtime){
+  window.__officialResultsRealtime=client.channel("official-results-live")
+   .on("postgres_changes",{event:"*",schema:"public",table:"official_result_notices"},()=>{if(!document.hidden)load()})
+   .subscribe();
+ }
+});
+setInterval(()=>{if(!document.hidden)load()},60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
 })();
