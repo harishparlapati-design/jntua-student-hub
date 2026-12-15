@@ -59,7 +59,7 @@ def main():
             parsed = urllib.parse.urlparse(absolute)
             if parsed.scheme not in ("http", "https") or parsed.hostname not in ALLOWED:
                 continue
-            if "/results" not in parsed.path.lower():
+            if parsed.path.lower().rstrip("/") != "/results/get-results" or not (urllib.parse.parse_qs(parsed.query).get("rid") or [""])[0]:
                 continue
             absolute = urllib.parse.urlunparse(("https", parsed.netloc, parsed.path, "", parsed.query, ""))
             key = (title, absolute)
