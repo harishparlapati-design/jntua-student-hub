@@ -838,9 +838,14 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
  .nav-dock button{font-size:10px!important;padding:4px 0!important}
  .nav-dock .dock-icon{font-size:19px!important}
  .nav-dock .dock-home-icon{font-size:24px!important}
- #page-home .home-score-grid{min-height:clamp(300px,40vh,370px)!important}
- #page-home .home-score-grid>.home-score-card{top:72%!important;width:31%!important;min-height:100px!important;padding:8px 6px!important}
- #page-home .home-dance-robot{max-width:245px!important}
+ #page-home .home-score-grid{height:clamp(390px,48vh,470px)!important;min-height:0!important;margin-top:0!important;overflow:visible!important}
+ #page-home .home-dance-stage{top:0!important;bottom:0!important;height:100%!important;z-index:3!important}
+ #page-home .home-dance-robot{left:50%!important;right:auto!important;top:0!important;bottom:0!important;width:min(100%,220px)!important;height:100%!important;max-width:220px!important;transform:translateX(-50%)!important;z-index:3!important}
+ #page-home .home-score-grid>.home-score-card{top:72%!important;width:31%!important;min-height:100px!important;height:clamp(100px,12vh,126px)!important;padding:8px 6px!important;z-index:2!important}
+ #page-home .home-score-grid>.home-score-card:nth-child(1){left:3%!important}
+ #page-home .home-score-grid>.home-score-card:nth-child(3){right:3%!important}
+ #page-home .home-score-card{overflow:hidden!important;box-sizing:border-box!important}
+ #page-home .robot-fallback{top:45%!important;transform:translate(-50%,-50%) scale(.78)!important}
  #page-home .home-score-card .score-card-label{font-size:6px!important}
  #page-home .home-score-card .score-card-name{font-size:10px!important}
  #page-home .home-score-card .score-card-value{font-size:18px!important}
@@ -893,10 +898,9 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
       <model-viewer class="home-dance-robot"
         src="https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb"
         alt="Interactive friendly 3D robot; tap to trigger a gesture"
-        camera-orbit="0deg 78deg 4.2m"
+        camera-orbit="0deg 78deg 5.8m"
         camera-target="0m 0.95m 0m"
         field-of-view="35deg"
-        animation-name="Dance"
         disable-zoom
         loading="eager"
         reveal="auto"
