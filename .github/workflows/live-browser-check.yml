@@ -1,0 +1,47 @@
+name: Live website browser check
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: Public deployed website URL
+        required: false
+        default: https://jntuacepstudentshub.runs-at.dev/
+  schedule:
+    - cron: "30 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-browser-check
+  cancel-in-progress: true
+
+jobs:
+  browser-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Inspect live website on desktop and mobile viewport
+        env:
+          TARGET_URL: \${{ github.event.inputs.target_url || 'https://jntuacepstudentshub.runs-at.dev/' }}
+        run: node scripts/live-browser-check.cjs
+      - name: Upload screenshots, recordings, and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-browser-check-\${{ github.run_number }}
+          path: artifacts/live-check/
+          if-no-files-found: warn
+          retention-days: 14
