@@ -1065,11 +1065,11 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 }
 
 
-/* Robot-only 2x downward move from the previous setting; enlarge the animation frame to keep head and limbs inside view. */
-#page-home .home-dance-stage{top:468px!important;bottom:-468px!important;overflow:visible!important}
+/* Restore robot position while retaining a taller animation frame below it. */
+#page-home .home-dance-stage{top:234px!important;bottom:-468px!important;overflow:visible!important}
 #page-home .home-dance-robot{height:100%!important;max-height:none!important;width:min(100%,230px)!important;max-width:230px!important}
 @media(max-width:700px){
- #page-home .home-dance-stage{top:552px!important;bottom:-552px!important;overflow:visible!important}
+ #page-home .home-dance-stage{top:276px!important;bottom:-552px!important;overflow:visible!important}
  #page-home .home-dance-robot{height:100%!important;max-height:none!important;width:min(100%,220px)!important;max-width:220px!important}
 }
 
