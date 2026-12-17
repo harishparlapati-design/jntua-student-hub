@@ -1027,6 +1027,43 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 #page-home .home-dance-robot{transition:opacity 520ms ease-in-out,filter 520ms ease-in-out!important}
 @media(prefers-reduced-motion:reduce){#page-home .home-dance-robot{transition:none!important}}
 
+
+/* Locked Home composition: shorter welcome panel, breathing gap, centered robot, lifted cards. */
+#page-home>.home-hero{
+ padding:clamp(14px,2.2vw,21px)!important;
+ margin-bottom:0!important;
+}
+#page-home>.home-hero .home-eyebrow{margin-bottom:7px!important}
+#page-home>.home-hero h2{font-size:clamp(21px,4vw,32px)!important;line-height:1.06!important;margin:7px 0 6px!important}
+#page-home>.home-hero p{font-size:12px!important;line-height:1.38!important;margin:0!important}
+#page-home .home-score-grid{
+ height:clamp(370px,43vh,415px)!important;
+ margin-top:14px!important;
+}
+#page-home .home-dance-stage{
+ top:18px!important;bottom:0!important;
+}
+#page-home .home-dance-robot{
+ left:50%!important;top:0!important;bottom:0!important;
+ width:min(100%,210px)!important;max-width:210px!important;
+ transform:translateX(-50%)!important;
+ transform-origin:50% 50%!important;
+}
+#page-home .home-score-grid>.home-score-card{top:57%!important}
+@media(max-width:700px){
+ #page-home>.home-hero{padding:13px 15px!important;border-radius:20px!important}
+ #page-home>.home-hero .home-eyebrow{font-size:7.5px!important;letter-spacing:.9px!important;padding:6px 8px!important;margin-bottom:6px!important}
+ #page-home>.home-hero h2{font-size:clamp(20px,5.3vw,27px)!important;line-height:1.05!important;margin:6px 0!important}
+ #page-home>.home-hero p{font-size:11px!important;line-height:1.34!important}
+ #page-home .home-score-grid{height:clamp(360px,42vh,405px)!important;margin-top:12px!important}
+ #page-home .home-dance-stage{top:20px!important;bottom:0!important}
+ #page-home .home-dance-robot{width:min(100%,200px)!important;max-width:200px!important}
+ #page-home .home-score-grid>.home-score-card{top:57%!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #page-home .home-dance-robot{transition:none!important}
+}
+
 </style>
 
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
@@ -1628,45 +1665,41 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
 <script>
 /* Home study/scroll emphasis: keep all home elements visible; animate only their finish. */
 (()=>{const start=()=>{const grid=document.querySelector('#page-home .home-score-grid');if(!grid)return;grid.classList.add('home-in-view');if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){grid.classList.add('home-in-view');observer.disconnect()}},{threshold:.08});observer.observe(grid)} };if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();window.addEventListener('pageshow',start);})();
-/* Full-body robot dance playlist: smooth 520ms visual crossfades, five-second movement sets. */
+/* Full-body robot choreography: slow playback, gentle transitions, synced body movement. */
 (()=>{const setup=()=>{
  const stage=document.querySelector('#page-home .home-dance-stage');
  const model=stage?.querySelector('.home-dance-robot');
- if(!stage||!model||model.dataset.homeRobotSetup)return;
- model.dataset.homeRobotSetup='1';
- const preferred=['Dance','Walking','Running','Jump','Punch','ThumbsUp','Yes','No'];
- let playlist=[],index=0,timer=0,transitionTimer=0,playing=false;
+ if(!stage||!model||model.dataset.homeRobotSmoothSetup)return;
+ model.dataset.homeRobotSmoothSetup='1';
+ const preferred=['Dance','Walking','Running','Jump','Wave','Punch','ThumbsUp','Yes','No','Sitting','Standing'];
+ let playlist=[],index=0,timer=0,active=false;
  const homeVisible=()=>!document.hidden&&!!document.querySelector('#page-home.active, #page-home[aria-hidden="false"]');
- const stop=()=>{if(timer)clearTimeout(timer);if(transitionTimer)clearTimeout(transitionTimer);timer=0;transitionTimer=0;playing=false};
+ const stop=()=>{if(timer)clearTimeout(timer);timer=0;active=false;if(typeof model.pause==='function')model.pause()};
  const playNext=()=>{
-  stop();if(!homeVisible()||!playlist.length)return;
-  playing=true;
-  model.style.transition='opacity 520ms ease-in-out, filter 520ms ease-in-out';
-  model.style.opacity='0.18';
-  transitionTimer=window.setTimeout(()=>{
-   if(!homeVisible())return;
-   model.animationName=playlist[index%playlist.length];
-   model.autoplay=true;model.loop=true;model.timeScale=0.82;
-   if(typeof model.play==='function')model.play();
-   requestAnimationFrame(()=>{model.style.opacity='1'});
-   index=(index+1)%playlist.length;
-   timer=window.setTimeout(playNext,5000);
-  },520);
+  if(!homeVisible()||!playlist.length)return;
+  active=true;
+  const next=playlist[index%playlist.length];index=(index+1)%playlist.length;
+  model.style.transition='filter 900ms ease-in-out, opacity 900ms ease-in-out';
+  model.style.filter='brightness(.92)';
+  model.animationName=next;
+  model.autoplay=true;model.loop=true;model.timeScale=.68;
+  if(typeof model.play==='function')model.play();
+  requestAnimationFrame(()=>{model.style.filter='brightness(1)'});
+  timer=window.setTimeout(playNext,6500);
  };
  const ready=()=>{
   stage.classList.remove('robot-3d-error');stage.classList.add('robot-3d-ready');
-  model.style.opacity='1';
   const available=Array.isArray(model.availableAnimations)?model.availableAnimations:[];
   playlist=preferred.filter(name=>available.includes(name));
-  if(!playlist.length)playlist=available.length?available:['Dance'];
+  if(!playlist.length)playlist=available.length?[...available]:['Dance'];
   index=0;playNext();
  };
  model.addEventListener('load',ready);
  model.addEventListener('error',()=>{stop();stage.classList.remove('robot-3d-ready');stage.classList.add('robot-3d-error')});
  if(model.loaded)ready();
- document.addEventListener('visibilitychange',()=>{if(homeVisible()){if(!playing)playNext()}else stop()});
- window.addEventListener('pageshow',()=>{if(homeVisible()&&!playing)playNext()});
- const observer=new MutationObserver(()=>{if(homeVisible()){if(!playing)playNext()}else stop()});
+ document.addEventListener('visibilitychange',()=>{if(homeVisible()){if(!active)playNext()}else stop()});
+ window.addEventListener('pageshow',()=>{if(homeVisible()&&!active)playNext()});
+ const observer=new MutationObserver(()=>{if(homeVisible()){if(!active)playNext()}else stop()});
  observer.observe(document.querySelector('#page-home'),{attributes:true,attributeFilter:['class','aria-hidden']});
 };if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup()})();
 
