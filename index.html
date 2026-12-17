@@ -1065,12 +1065,16 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 }
 
 
-/* Restore robot position while retaining a taller animation frame below it. */
-#page-home .home-dance-stage{top:234px!important;bottom:-468px!important;overflow:visible!important}
+/* Home spacing correction: 1 cm visual gap after welcome; keep the full robot animation frame visible. */
+#page-home>.home-hero{margin-top:20px!important}
+#page-home .home-dance-stage{top:0!important;bottom:-552px!important;overflow:visible!important}
 #page-home .home-dance-robot{height:100%!important;max-height:none!important;width:min(100%,230px)!important;max-width:230px!important}
+#page-home .home-score-grid>.home-score-card{top:calc(57% + 20px)!important}
 @media(max-width:700px){
- #page-home .home-dance-stage{top:276px!important;bottom:-552px!important;overflow:visible!important}
+ #page-home>.home-hero{margin-top:20px!important}
+ #page-home .home-dance-stage{top:0!important;bottom:-552px!important;overflow:visible!important}
  #page-home .home-dance-robot{height:100%!important;max-height:none!important;width:min(100%,220px)!important;max-width:220px!important}
+ #page-home .home-score-grid>.home-score-card{top:calc(57% + 20px)!important}
 }
 
 </style>
