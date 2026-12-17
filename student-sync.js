@@ -223,11 +223,14 @@
     clearTimeout(saveTimer);
     saveRemote(true);
   });
+  // Bind login controls immediately, before the asynchronously loaded Supabase SDK is ready.
+  // This ensures a tap always gives feedback instead of appearing unresponsive.
+  $("googleConnect")?.addEventListener("click", signIn);
+  $("headerAuthButton")?.addEventListener("click", () => activeUser ? signOut() : signIn());
+
   function initialize(client) {
     if (sb) return;
     sb = client;
-    $("googleConnect")?.addEventListener("click", signIn);
-    $("headerAuthButton")?.addEventListener("click",()=>activeUser?signOut():signIn());
     if ($("googleSignOut")) $("googleSignOut").addEventListener("click", signOut);
     window.addEventListener("jsh-data-changed", scheduleSave);
     window.addEventListener("online", () => { if (activeUser) saveRemote(true); });
