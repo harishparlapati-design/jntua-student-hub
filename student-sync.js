@@ -170,19 +170,23 @@
     }
   }
   async function signIn() {
-    if (!sb) { setStatus("Database is still connecting. Please try again in a moment."); return; }
-    $("googleConnect").disabled = true;
-    setStatus("Redirecting to Google sign-in…");
-    const redirectTo = window.location.origin + window.location.pathname;
-    const { error } = await sb.auth.signInWithOAuth({
-      provider: "google",
-      // Do not force Google consent on every login. Supabase stores the app session;
-      // Drive offline access is not used by this app currently.
-      options: { redirectTo, queryParams: { prompt: "select_account" } }
-    });
-    if (error) {
-      $("googleConnect").disabled = false;
-      setStatus("Google sign-in could not start: " + error.message);
+    const button = $("googleConnect");
+    if (!sb) { setStatus("Sign-in is still initializing. Please wait a moment and try again."); return; }
+    if (button) button.disabled = true;
+    setStatus("Connecting to Google sign-in…");
+    try {
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo, queryParams: { prompt: "select_account" } }
+      });
+      if (error) throw error;
+      // OAuth normally navigates away. If it does not, restore the button for retry.
+      window.setTimeout(() => { if (button && document.visibilityState === "visible") button.disabled = false; }, 12000);
+    } catch (error) {
+      console.error("Google sign-in failed:", error);
+      if (button) button.disabled = false;
+      setStatus("Google sign-in failed: " + (error?.message || "Please check your connection and try again."));
     }
   }
   async function signOut() {
@@ -262,7 +266,14 @@
     });
   }
   if (window.supabaseClient) initialize(window.supabaseClient);
-  else window.addEventListener("supabase-ready", () => {
-    if (window.supabaseClient) initialize(window.supabaseClient);
-  }, { once: true });
+  else {
+    setStatus("Connecting securely…");
+    window.addEventListener("supabase-ready", () => {
+      if (window.supabaseClient) initialize(window.supabaseClient);
+    }, { once: true });
+    window.addEventListener("supabase-error", () => {
+      setStatus("Sign-in service could not load. Check your internet connection, then refresh.");
+      setHeaderAuth(false);
+    }, { once: true });
+  }
 })();
