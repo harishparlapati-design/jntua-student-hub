@@ -1536,8 +1536,38 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
 <script>
 /* Home study/scroll emphasis: keep all home elements visible; animate only their finish. */
 (()=>{const start=()=>{const grid=document.querySelector('#page-home .home-score-grid');if(!grid)return;grid.classList.add('home-in-view');if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){grid.classList.add('home-in-view');observer.disconnect()}},{threshold:.08});observer.observe(grid)} };if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();window.addEventListener('pageshow',start);})();
-/* Use the CSS robot only until the 3D model loads or if it fails. */
-(()=>{const setup=()=>{const stage=document.querySelector('#page-home .home-dance-stage');const model=stage?.querySelector('.home-dance-robot');if(!stage||!model||model.dataset.homeRobotSetup)return;model.dataset.homeRobotSetup='1';const ready=()=>{stage.classList.remove('robot-3d-error');stage.classList.add('robot-3d-ready','robot-intro');window.setTimeout(()=>stage.classList.remove('robot-intro'),1000)};model.addEventListener('load',ready,{once:true});model.addEventListener('error',()=>{stage.classList.remove('robot-3d-ready','robot-intro');stage.classList.add('robot-3d-error')},{once:true});if(model.loaded)ready()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup()})();
+/* One 3D robot: compress into its saved frame, then autoplay a varied animation loop. */
+(()=>{const setup=()=>{
+ const stage=document.querySelector('#page-home .home-dance-stage');
+ const model=stage?.querySelector('.home-dance-robot');
+ if(!stage||!model||model.dataset.homeRobotSetup)return;
+ model.dataset.homeRobotSetup='1';
+ const preferred=['Dance','Walking','Running','Jump','Yes','No','Punch','ThumbsUp','Sitting','Standing','Idle'];
+ let playlist=[],index=0,timer=0;
+ const homeVisible=()=>!document.hidden&&!!document.querySelector('#page-home.active, #page-home[aria-hidden="false"]');
+ const stop=()=>{if(timer){clearTimeout(timer);timer=0}};
+ const playNext=()=>{
+  stop();if(!homeVisible()||!playlist.length)return;
+  model.animationName=playlist[index%playlist.length];model.autoplay=true;model.loop=true;
+  if(typeof model.play==='function')model.play();
+  index++;timer=window.setTimeout(playNext,5200);
+ };
+ const ready=()=>{
+  stage.classList.remove('robot-3d-error');stage.classList.add('robot-3d-ready','robot-intro');
+  window.setTimeout(()=>stage.classList.remove('robot-intro'),1000);
+  const available=Array.isArray(model.availableAnimations)?model.availableAnimations:[];
+  playlist=preferred.filter(name=>available.includes(name));
+  if(!playlist.length)playlist=available.length?available:['Dance'];
+  index=0;playNext();
+ };
+ model.addEventListener('load',ready);
+ model.addEventListener('error',()=>{stop();stage.classList.remove('robot-3d-ready','robot-intro');stage.classList.add('robot-3d-error')});
+ if(model.loaded)ready();
+ document.addEventListener('visibilitychange',()=>{if(homeVisible())playNext();else stop()});
+ window.addEventListener('pageshow',()=>{if(homeVisible())playNext()});
+ const observer=new MutationObserver(()=>{if(homeVisible())playNext();else stop()});
+ observer.observe(document.querySelector('#page-home'),{attributes:true,attributeFilter:['class','aria-hidden']});
+};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup()})();
 
 </script>
 </body></html>
