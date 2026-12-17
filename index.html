@@ -1067,14 +1067,14 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 
 /* Final measured Home layout: hero stays fixed; robot starts 1cm below it; score cards start 4cm below it. */
 #page-home>.home-hero{margin-top:0!important}
-#page-home .home-score-grid{position:relative!important;margin-top:0!important;height:clamp(390px,48vh,470px)!important;min-height:390px!important;overflow:visible!important}
+#page-home .home-score-grid{position:relative!important;margin-top:0!important;height:560px!important;min-height:560px!important;overflow:visible!important}
 #page-home .home-dance-stage{position:absolute!important;top:38px!important;bottom:auto!important;left:0!important;right:0!important;width:100%!important;height:12cm!important;min-height:12cm!important;max-height:12cm!important;margin:0!important;overflow:visible!important;z-index:3!important}
-#page-home .home-dance-robot{position:absolute!important;left:50%!important;top:0!important;right:auto!important;bottom:auto!important;width:auto!important;height:12cm!important;min-height:12cm!important;max-height:12cm!important;max-width:100%!important;aspect-ratio:1/1!important;transform:translateX(-50%)!important;transform-origin:50% 50%!important;z-index:3!important}
+#page-home .home-dance-robot{display:block!important;position:absolute!important;left:50%!important;top:0!important;right:auto!important;bottom:auto!important;width:min(100%,360px)!important;height:12cm!important;min-height:12cm!important;max-height:12cm!important;max-width:360px!important;aspect-ratio:auto!important;transform:translateX(-50%)!important;transform-origin:50% 50%!important;z-index:3!important}
 #page-home .home-score-grid>.home-score-card{top:151px!important;z-index:8!important}
 @media(max-width:700px){
- #page-home .home-score-grid{height:clamp(390px,48vh,470px)!important;min-height:390px!important}
+ #page-home .home-score-grid{height:560px!important;min-height:560px!important}
  #page-home .home-dance-stage{top:38px!important;height:12cm!important;min-height:12cm!important;max-height:12cm!important}
- #page-home .home-dance-robot{width:auto!important;height:12cm!important;min-height:12cm!important;max-height:12cm!important;max-width:100%!important;aspect-ratio:1/1!important}
+ #page-home .home-dance-robot{width:min(100%,340px)!important;height:12cm!important;min-height:12cm!important;max-height:12cm!important;max-width:340px!important;aspect-ratio:auto!important}
  #page-home .home-score-grid>.home-score-card{top:151px!important}
 }
 
@@ -1124,9 +1124,9 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
       <model-viewer class="home-dance-robot"
         src="https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb"
         alt="Interactive friendly 3D robot; tap to trigger a gesture"
-        camera-orbit="0deg 78deg 13m"
+        camera-orbit="0deg 78deg 8m"
         camera-target="0m 0.95m 0m"
-        field-of-view="48deg"
+        field-of-view="38deg"
         autoplay
         loop
         animation-name="Dance"
