@@ -89,7 +89,7 @@ jobs:
           manifest = json.loads(Path("manifest.webmanifest").read_text(encoding="utf-8"))
           shell_assets = set(re.findall(r'"(\./[^"]+)"', shell))
           missing_files = [src for src in parser.scripts if not Path(src.split("?", 1)[0].split("#", 1)[0].removeprefix("./")).is_file()]
-          missing_cache = [src for src in parser.scripts if src not in shell_assets]
+          missing_cache = [src for src in parser.scripts if src.split("?", 1)[0].split("#", 1)[0] not in shell_assets]
           if missing_files:
               raise SystemExit("Missing local app scripts: " + ", ".join(missing_files))
           if missing_cache:
