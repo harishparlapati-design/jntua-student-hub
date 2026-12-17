@@ -908,6 +908,33 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
   #page-home .home-score-card .score-card-value{font-size:clamp(18px,5vw,24px)!important}
 }
 
+
+/* Home robot target frame: one compact centered model below the welcome card. */
+#page-home .home-score-grid{position:relative!important;display:block!important;isolation:isolate!important;height:clamp(330px,40vh,390px)!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
+#page-home .home-dance-stage{position:absolute!important;inset:0!important;z-index:2!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;pointer-events:none!important}
+#page-home .home-dance-robot{display:block!important;position:absolute!important;left:50%!important;top:0!important;right:auto!important;bottom:0!important;width:min(100%,205px)!important;height:100%!important;max-width:205px!important;margin:0!important;transform:translateX(-50%) scale(1)!important;transform-origin:50% 55%!important;z-index:2!important;pointer-events:auto!important;filter:drop-shadow(0 8px 14px rgba(0,0,0,.18))!important}
+#page-home .home-dance-stage.robot-3d-ready .robot-fallback{display:none!important}
+#page-home .home-dance-stage.robot-3d-error .home-dance-robot{display:none!important}
+#page-home .home-dance-stage .dance-stage-glow,#page-home .home-dance-stage .dance-caption,#page-home .home-dance-stage .dance-touch-ripple{display:none!important}
+#page-home .home-score-grid>.home-score-card{position:absolute!important;top:61%!important;z-index:6!important;width:31%!important;height:clamp(96px,11vh,112px)!important;min-height:0!important;padding:8px 7px!important;margin:0!important;box-sizing:border-box!important;overflow:hidden!important;transform:none!important;transition:none!important}
+#page-home .home-score-grid>.home-score-card:nth-child(1){left:2%!important;right:auto!important}
+#page-home .home-score-grid>.home-score-card:nth-child(3){right:2%!important;left:auto!important}
+#page-home .home-score-card .score-card-label{font-size:clamp(6px,1.55vw,8px)!important;letter-spacing:0!important}
+#page-home .home-score-card .score-card-name{font-size:clamp(10px,2.8vw,12px)!important}
+#page-home .home-score-card .score-card-value{font-size:clamp(18px,5vw,24px)!important}
+#page-home .home-score-card,#page-home .home-score-card:before,#page-home .home-score-card:after,#page-home .home-score-card *{animation:none!important;transition:none!important}
+@keyframes robot-compress-to-saved-frame{0%{transform:translateX(-50%) scale(1.28)}100%{transform:translateX(-50%) scale(1)}}
+#page-home .home-dance-stage.robot-intro .home-dance-robot{animation:robot-compress-to-saved-frame .9s cubic-bezier(.2,.75,.25,1) both!important}
+@media(max-width:700px){
+ #page-home .home-score-grid{height:clamp(330px,40vh,370px)!important}
+ #page-home .home-dance-robot{width:min(100%,195px)!important;max-width:195px!important}
+ #page-home .home-score-grid>.home-score-card{top:63%!important;width:31%!important;height:clamp(94px,11vh,108px)!important;padding:7px 5px!important;border-radius:14px!important}
+ #page-home .home-score-grid>.home-score-card:nth-child(1){left:2%!important}
+ #page-home .home-score-grid>.home-score-card:nth-child(3){right:2%!important}
+}
+@media(max-width:360px){#page-home .home-dance-robot{width:180px!important;max-width:180px!important}#page-home .home-score-grid>.home-score-card{width:32%!important}}
+@media(prefers-reduced-motion:reduce){#page-home .home-dance-stage.robot-intro .home-dance-robot{animation:none!important}}
+
 </style>
 
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
@@ -954,7 +981,7 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
       <model-viewer class="home-dance-robot"
         src="https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb"
         alt="Interactive friendly 3D robot; tap to trigger a gesture"
-        camera-orbit="0deg 78deg 8.2m"
+        camera-orbit="0deg 78deg 11.5m"
         camera-target="0m 0.95m 0m"
         field-of-view="40deg"
         autoplay
@@ -1509,6 +1536,8 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
 <script>
 /* Home study/scroll emphasis: keep all home elements visible; animate only their finish. */
 (()=>{const start=()=>{const grid=document.querySelector('#page-home .home-score-grid');if(!grid)return;grid.classList.add('home-in-view');if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){grid.classList.add('home-in-view');observer.disconnect()}},{threshold:.08});observer.observe(grid)} };if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();window.addEventListener('pageshow',start);})();
-/* Robot animation and auto-dance are intentionally disabled for a stable Home layout. */;
+/* Use the CSS robot only until the 3D model loads or if it fails. */
+(()=>{const setup=()=>{const stage=document.querySelector('#page-home .home-dance-stage');const model=stage?.querySelector('.home-dance-robot');if(!stage||!model||model.dataset.homeRobotSetup)return;model.dataset.homeRobotSetup='1';const ready=()=>{stage.classList.remove('robot-3d-error');stage.classList.add('robot-3d-ready','robot-intro');window.setTimeout(()=>stage.classList.remove('robot-intro'),1000)};model.addEventListener('load',ready,{once:true});model.addEventListener('error',()=>{stage.classList.remove('robot-3d-ready','robot-intro');stage.classList.add('robot-3d-error')},{once:true});if(model.loaded)ready()};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup()})();
+
 </script>
 </body></html>
