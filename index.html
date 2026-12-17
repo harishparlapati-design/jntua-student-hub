@@ -1065,10 +1065,12 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 }
 
 
-/* Triple the previous downward adjustment; preserve robot size, center, cards and all other layout. */
-#page-home .home-dance-stage{top:78px!important}
+/* Robot-only 3x downward move. Extend the stage by the same amount so its full height and animation viewport are preserved. */
+#page-home .home-dance-stage{top:234px!important;bottom:-234px!important;overflow:visible!important}
+#page-home .home-dance-robot{height:100%!important;max-height:none!important}
 @media(max-width:700px){
- #page-home .home-dance-stage{top:92px!important}
+ #page-home .home-dance-stage{top:276px!important;bottom:-276px!important;overflow:visible!important}
+ #page-home .home-dance-robot{height:100%!important;max-height:none!important}
 }
 
 </style>
