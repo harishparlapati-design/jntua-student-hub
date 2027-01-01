@@ -1080,8 +1080,8 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
  #page-home .home-score-grid>.home-score-card{top:151px!important;z-index:8!important}
 }
 
+ .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
-<link rel="stylesheet" href="./robot-settings.css">
 
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </head>
@@ -1159,9 +1159,9 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 <div class="sgpa-step" id="sgpaSelectionStep">
  <span class="section-kicker">SGPA CALCULATOR · STEP 1</span><h3>Choose your semester</h3><p class="sub">Select your regulation, branch and semester. Your official subject names and credits will open on the next screen.</p>
  <div class="fields sgpa-selection-fields">
-  <div class="field"><label>Regulation</label><select id="regS"><option value="">Loading regulations…</option></select><button type="button" id="openRegWizard" hidden aria-hidden="true">Add Regulation</button></div>
-  <div class="field"><label>Branch</label><select id="branchS"><option value="">Select branch</option></select></div>
-  <div class="field"><label>Semester</label><select id="semS"><option value="">Select semester</option></select></div>
+  <div class="field"><label for="regS">Regulation</label><select id="regS" name="regS"><option value="">Loading regulations…</option></select><button type="button" id="openRegWizard" hidden aria-hidden="true">Add Regulation</button></div>
+  <div class="field"><label for="branchS">Branch</label><select id="branchS" name="branchS"><option value="">Select branch</option></select></div>
+  <div class="field"><label for="semS">Semester</label><select id="semS" name="semS"><option value="">Select semester</option></select></div>
  </div>
  <div class="actions"><button type="button" class="btn" id="openSgpaSubjects">Continue to subjects →</button></div>
  <p class="sub" id="sgpaSelectionStatus" aria-live="polite">Choose all three options to continue.</p>
@@ -1190,11 +1190,11 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
   <div class="actions"><button type="button" class="btn" id="googleConnect">Continue with Google</button><button type="button" class="btn secondary" id="googleSignOut" style="display:none">Sign out</button></div>
   <p class="sub" id="googleStatus" role="status" aria-live="polite">Checking sign-in status…</p>
 </section>
-</div><section id="studentProfileForm"><p class="sub">Your student details are managed here. Sign in with Google to sync them privately with your account; otherwise they stay on this device.</p><div class="fields"><div class="field"><label>Full name</label><input id="studentFullName" autocomplete="name"></div><div class="field"><label>Roll number</label><input id="studentRollNumber" autocomplete="off"></div><div class="field"><label>Branch</label><select id="studentBranch"><option value="">Select branch</option><option>CE</option><option>EEE</option><option>ECE</option><option>ME</option><option>CSE</option></select></div><div class="field"><label>Regulation</label><select id="studentRegulation"><option value="">Select regulation</option><option>R20</option><option>R23</option></select></div><div class="field"><label>Admission year</label><input id="studentAdmissionYear" inputmode="numeric" maxlength="4"></div></div><div class="actions"><button class="btn" id="saveStudentProfile">Save student details</button><button class="btn secondary" id="manageGoogleAccount">Manage / switch Google account</button><button class="btn secondary" data-page="history" id="profileHistory">Academic history</button></div><p class="sub" id="profileSaveStatus" aria-live="polite"></p></section></div></section>
+</div><section id="studentProfileForm"><p class="sub">Your student details are managed here. Sign in with Google to sync them privately with your account; otherwise they stay on this device.</p><div class="fields"><div class="field"><label for="studentFullName">Full name</label><input id="studentFullName" autocomplete="name" name="studentFullName"></div><div class="field"><label for="studentRollNumber">Roll number</label><input id="studentRollNumber" autocomplete="off" name="studentRollNumber"></div><div class="field"><label for="studentBranch">Branch</label><select id="studentBranch" name="studentBranch"><option value="">Select branch</option><option>CE</option><option>EEE</option><option>ECE</option><option>ME</option><option>CSE</option></select></div><div class="field"><label for="studentRegulation">Regulation</label><select id="studentRegulation" name="studentRegulation"><option value="">Select regulation</option><option>R20</option><option>R23</option></select></div><div class="field"><label for="studentAdmissionYear">Admission year</label><input id="studentAdmissionYear" inputmode="numeric" maxlength="4" name="studentAdmissionYear"></div></div><div class="actions"><button class="btn" id="saveStudentProfile">Save student details</button><button class="btn secondary" id="manageGoogleAccount">Manage / switch Google account</button><button class="btn secondary" data-page="history" id="profileHistory">Academic history</button></div><p class="sub" id="profileSaveStatus" aria-live="polite"></p></section></div></section>
 
 <section class="page" id="page-history"><div class="card"><h3>Academic history</h3><p class="sub">Saved in this browser on this device.</p><div id="historyList" class="empty">No saved semesters yet.</div><div class="actions"><button class="btn secondary" id="exportData">Export my data (JSON)</button><button class="btn danger" id="clearHistory">Clear history</button></div></div></section>
 
-<section class="page" id="page-backlogs" hidden><div class="card"><h3>Backlog tracker</h3><p class="sub">Track subjects yourself. This list does not automatically change official SGPA/CGPA.</p><div class="fields"><div class="field"><label>Subject name or code</label><input id="backlogName" placeholder="e.g. Engineering Mathematics"></div><div class="field"><label>Semester</label><select id="backlogSem"><option>1-1</option><option>1-2</option><option>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option><option>4-1</option><option>4-2</option></select></div></div><div class="actions"><button class="btn" id="addBacklog">＋ Add backlog</button></div><div id="backlogList" class="empty" style="margin-top:10px">No backlogs recorded.</div></div></section>
+<section class="page" id="page-backlogs" hidden><div class="card"><h3>Backlog tracker</h3><p class="sub">Track subjects yourself. This list does not automatically change official SGPA/CGPA.</p><div class="fields"><div class="field"><label for="backlogName">Subject name or code</label><input id="backlogName" placeholder="e.g. Engineering Mathematics" name="backlogName"></div><div class="field"><label for="backlogSem">Semester</label><select id="backlogSem" name="backlogSem"><option>1-1</option><option>1-2</option><option>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option><option>4-1</option><option>4-2</option></select></div></div><div class="actions"><button class="btn" id="addBacklog">＋ Add backlog</button></div><div id="backlogList" class="empty" style="margin-top:10px">No backlogs recorded.</div></div></section>
 
 <section class="page" id="page-results">
 <div class="card results-shell">
@@ -1202,7 +1202,7 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
   <div id="resultsStatus" class="notice" role="status">Loading official JNTUACEP result notices…</div>
   <div class="results-step" id="resultsRegStep"><span class="results-step-label">STEP 1 · REGULATION</span><div id="resultsRegulations" class="reg-list"><button type="button" class="reg-chip" data-result-reg="R20">R20</button><button type="button" class="reg-chip" data-result-reg="R23">R23</button></div></div>
   <div class="results-step" id="resultsSemStep" hidden><div class="results-step-head"><span class="results-step-label">STEP 2 · SEMESTER</span><button type="button" class="results-back" id="resultsBackReg">← Change regulation</button></div><div id="resultsSemesters" class="results-semester-grid"></div></div>
-  <div class="results-archive-step" id="resultsArchiveStep" hidden><div class="results-step-head"><span class="results-step-label">STEP 3 · RESULT ARCHIVE</span><button type="button" class="results-back" id="resultsBackSem">← Change semester</button></div><div class="field results-search-field"><label for="resultsSearch">Search result notices</label><input id="resultsSearch" type="search" placeholder="Search regular, supplementary, phase, month or year…" autocomplete="off"></div><div id="resultsSummary" class="results-summary" aria-live="polite"></div><div id="resultsList" class="results-list"></div></div>
+  <div class="results-archive-step" id="resultsArchiveStep" hidden><div class="results-step-head"><span class="results-step-label">STEP 3 · RESULT ARCHIVE</span><button type="button" class="results-back" id="resultsBackSem">← Change semester</button></div><div class="field results-search-field"><label for="resultsSearch">Search result notices</label><input id="resultsSearch" type="search" placeholder="Search regular, supplementary, phase, month or year…" autocomplete="off" name="resultsSearch"></div><div id="resultsSummary" class="results-summary" aria-live="polite"></div><div id="resultsList" class="results-list"></div></div>
   <div class="results-footer"><a href="https://jntuacep.ac.in/results/" target="_blank" rel="noopener noreferrer">Open the complete official JNTUACEP results portal ↗</a><p class="sub">The official result application may ask for your hall-ticket / roll number and date of birth. Enter those details only on the official JNTUACEP page.</p></div>
 </div>
 </section>
@@ -1218,10 +1218,10 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
  <button type="button" class="btn secondary" data-reg-code="R23">R23</button>
 </div>
 <div class="actions" style="margin:8px 0 12px"><button type="button" class="btn secondary" id="guideAddRegulation">＋ Add Regulation</button></div>
-<div class="field"><label>Regulation</label><select id="regGuide"><option value="">Loading regulations…</option></select></div>
+<div class="field"><label for="regGuide">Regulation</label><select id="regGuide" name="regGuide"><option value="">Loading regulations…</option></select></div>
 <div class="fields" id="guideSelection" hidden>
- <div class="field"><label>Branch</label><select id="guideBranch"><option value="">Select branch</option></select></div>
- <div class="field"><label>Semester</label><select id="guideSemester"><option value="">Select semester</option></select></div>
+ <div class="field"><label for="guideBranch">Branch</label><select id="guideBranch" name="guideBranch"><option value="">Select branch</option></select></div>
+ <div class="field"><label for="guideSemester">Semester</label><select id="guideSemester" name="guideSemester"><option value="">Select semester</option></select></div>
 </div>
 <div id="regulationDetails" class="notice" style="margin-top:14px">Choose a regulation, branch and semester to view subjects.</div>
 <div class="tablewrap" style="margin-top:12px"><table id="guideSubjectTable" hidden><thead><tr><th>Subject code</th><th>Official subject name</th><th>Official credits</th><th>Community average</th><th>Your proposed edit</th></tr></thead><tbody id="guideSubjectRows"></tbody></table></div>
@@ -1241,15 +1241,15 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 <div class="pqp-step" id="pqpFilterStep">
  <span class="section-kicker">STUDY RESOURCE LIBRARY · STEP 1</span><h3>Find question papers</h3><p class="sub">Choose your regulation, semester and branch to browse available papers.</p>
  <div class="fields papers-fields">
-  <div class="field"><label>Regulation</label><select id="paperReg"><option value="">Select regulation</option></select></div>
-  <div class="field"><label>Semester</label><select id="paperSem"><option value="">Select semester</option></select></div>
-  <div class="field"><label>Branch</label><select id="paperBranch"><option value="">Select branch</option></select></div>
+  <div class="field"><label for="paperReg">Regulation</label><select id="paperReg" name="paperReg"><option value="">Select regulation</option></select></div>
+  <div class="field"><label for="paperSem">Semester</label><select id="paperSem" name="paperSem"><option value="">Select semester</option></select></div>
+  <div class="field"><label for="paperBranch">Branch</label><select id="paperBranch" name="paperBranch"><option value="">Select branch</option></select></div>
  </div>
  <div class="actions"><button type="button" class="btn" id="openPaperList">Show question papers →</button></div>
 </div>
 <div class="pqp-step" id="pqpListStep" hidden>
  <div class="section-heading"><div><span class="section-kicker">AVAILABLE PAPERS · STEP 2</span><h3>Question paper list</h3><p class="sub" id="paperListSummary"></p></div></div>
- <div class="field pqp-subject-filter"><label>Filter by subject</label><select id="paperSubject"><option value="">All subjects</option></select></div>
+ <div class="field pqp-subject-filter"><label for="paperSubject">Filter by subject</label><select id="paperSubject" name="paperSubject"><option value="">All subjects</option></select></div>
  <div class="actions"><button type="button" class="btn" id="openPaperUpload">＋ Upload question paper</button><button type="button" class="btn secondary" id="searchPapers">Refresh list</button></div>
  <div id="paperResults" class="paper-list" aria-live="polite"></div>
  <div class="actions"><button type="button" class="btn secondary" id="backPaperFilters">← Change selection</button></div>
@@ -1262,11 +1262,11 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 <div class="pqp-step" id="pqpUploadStep" hidden>
  <span class="section-kicker">COMMUNITY LIBRARY · UPLOAD</span><h3>Upload a question paper</h3><p class="sub">Add clear paper details so other students can find it easily. Google sign-in is required.</p>
  <div class="fields papers-fields">
-  <div class="field"><label>Paper name / title</label><input id="paperTitle" placeholder="e.g. Engineering Chemistry"></div>
-  <div class="field"><label>Subject</label><select id="paperSubjectUpload"><option value="">Select subject</option></select></div>
-  <div class="field"><label>Exam month and year</label><input id="paperExamDate" type="month"></div>
-  <div class="field"><label>Exam type</label><select id="paperExamType"><option value="">Select exam type</option><option value="Regular">Regular</option><option value="Supply">Supply</option></select></div>
-  <div class="field"><label>Choose question paper (PDF / JPG / PNG / WEBP)</label><input id="paperFile" type="file" accept=".pdf,image/jpeg,image/png,image/webp"></div>
+  <div class="field"><label for="paperTitle">Paper name / title</label><input id="paperTitle" placeholder="e.g. Engineering Chemistry" name="paperTitle"></div>
+  <div class="field"><label for="paperSubjectUpload">Subject</label><select id="paperSubjectUpload" name="paperSubjectUpload"><option value="">Select subject</option></select></div>
+  <div class="field"><label for="paperExamDate">Exam month and year</label><input id="paperExamDate" type="month" name="paperExamDate"></div>
+  <div class="field"><label for="paperExamType">Exam type</label><select id="paperExamType" name="paperExamType"><option value="">Select exam type</option><option value="Regular">Regular</option><option value="Supply">Supply</option></select></div>
+  <div class="field"><label for="paperFile">Choose question paper (PDF / JPG / PNG / WEBP)</label><input id="paperFile" type="file" accept=".pdf,image/jpeg,image/png,image/webp" name="paperFile"></div>
  </div>
  <div class="actions"><button type="button" class="btn" id="paperUpload">Upload paper</button><button type="button" class="btn secondary" id="cancelPaperUpload">Cancel</button></div>
  <p class="sub" id="paperUploadStatus" aria-live="polite"></p>
@@ -1279,11 +1279,11 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
    <button type="button" class="btn secondary" id="closeRegWizard">Close</button>
   </div>
   <div class="wizard-grid">
-   <div class="field"><label>Regulation code</label><input id="v4RegCode" placeholder="R20 or R23"></div>
-   <div class="field"><label>Start year</label><input id="v4StartYear" type="number" placeholder="2020 or 2023"></div>
-   <div class="field"><label>Branch</label><select id="v4Branch"><option value="">Select branch</option></select></div>
+   <div class="field"><label for="v4RegCode">Regulation code</label><input id="v4RegCode" placeholder="R20 or R23" name="v4RegCode"></div>
+   <div class="field"><label for="v4StartYear">Start year</label><input id="v4StartYear" type="number" placeholder="2020 or 2023" name="v4StartYear"></div>
+   <div class="field"><label for="v4Branch">Branch</label><select id="v4Branch" name="v4Branch"><option value="">Select branch</option></select></div>
   </div>
-  <select id="v4Semester" hidden aria-hidden="true"><option value="">Select semester</option></select>
+  <select id="v4Semester" hidden aria-hidden="true" name="v4Semester"><option value="">Select semester</option></select>
   <section id="v4SemesterPicker">
    <h3>Select semester</h3>
    <div class="v4-semester-grid" id="v4SemesterButtons"></div>
@@ -1309,7 +1309,7 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
 <div class="profile-more-links"><span>ACCOUNT & STUDENT TOOLS</span><button class="btn secondary mini" data-page="profile">Profile</button><button class="btn secondary mini" data-page="guide">Regulations</button><button class="btn secondary mini" data-page="history">Academic history</button><button class="btn secondary mini" data-page="backlogs">Backlog tracker</button><button class="btn secondary mini" id="installApp">Install app</button></div></div>
 
 <div hidden>
-<input id="attemptS" value=""><select id="adminCollege"></select>
+<input id="attemptS" value="" name="attemptS"><select id="adminCollege" name="adminCollege"></select>
 </div>
 
 
@@ -1361,8 +1361,10 @@ function normalizeGrade(g){
   const legacy={'10':'S','9':'A','8':'B','7':'C','6':'D','5':'E','0':'F'};
   return legacy[value]||'';
 }
+let subjectRowSequence=0;
 function addSubject(n='',c='',g='',obtained=''){
   let tr=document.createElement('tr');
+  const rowId='sgpa-subject-'+(++subjectRowSequence);
   const isR23=$('regS')?.selectedOptions?.[0]?.textContent?.toUpperCase().includes('R23');
   const gradeOptions=[
     ['S','S (Superior) — 10 points'],
@@ -1376,7 +1378,7 @@ function addSubject(n='',c='',g='',obtained=''){
     ['MP','MP (Malpractice — result withheld; not calculated)']
   ];
   const selected=normalizeGrade(g);
-  tr.innerHTML='<td><textarea aria-label="Subject name" placeholder="Subject name" rows="1">'+esc(n)+'</textarea></td><td><input aria-label="Credits" type="number" min=".1" max="30" step=".5" placeholder="e.g. 3 or 4" value="'+c+'"></td><td><select aria-label="Letter grade"><option value="">Select grade</option>'+gradeOptions.map(([v,label])=>'<option value="'+v+'" '+(selected===v?'selected':'')+'>'+label+'</option>').join('')+'</select></td><td><button class="btn danger mini" aria-label="Remove subject">×</button></td>';
+  tr.innerHTML='<td><label class="sr-only" for="'+rowId+'-name">Subject name</label><textarea id="'+rowId+'-name" name="subjectName[]" aria-label="Subject name" placeholder="Subject name" rows="1">'+esc(n)+'</textarea></td><td><label class="sr-only" for="'+rowId+'-credits">Credits</label><input id="'+rowId+'-credits" name="subjectCredits[]" aria-label="Credits" type="number" min=".1" max="30" step=".5" placeholder="e.g. 3 or 4" value="'+c+'"></td><td><label class="sr-only" for="'+rowId+'-grade">Letter grade</label><select id="'+rowId+'-grade" name="subjectGrade[]" aria-label="Letter grade"><option value="">Select grade</option>'+gradeOptions.map(([v,label])=>'<option value="'+v+'" '+(selected===v?'selected':'')+'>'+label+'</option>').join('')+'</select></td><td><button class="btn danger mini" aria-label="Remove subject">×</button></td>';
   tr.querySelector('button').onclick=()=>tr.remove();$('subjects').appendChild(tr);
 }
 
@@ -1386,7 +1388,7 @@ $('calcSgpa').onclick=()=>{let rows=[...$('subjects').querySelectorAll('tr')].ma
 
 $('saveSemester').onclick=()=>show('cgpa');
 
-function addCgpaRow(sem='',sgpa='',credits=''){let tr=document.createElement('tr');tr.innerHTML='<td><select aria-label="Semester">'+['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'].map(x=>'<option '+(x===sem?'selected':'')+'>'+x+'</option>').join('')+'</select></td><td><input aria-label="SGPA" type="number" min="0" max="10" step=".01" placeholder="8.25" value="'+sgpa+'"></td><td><input aria-label="Credits" type="number" min=".1" max="300" step=".5" placeholder="22" value="'+credits+'"></td><td><button class="btn danger mini">×</button></td>';tr.querySelector('button').onclick=()=>tr.remove();$('cgpaRows').appendChild(tr)}
+function addCgpaRow(sem='',sgpa='',credits=''){let tr=document.createElement('tr');const rowId='cgpa-row-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);tr.innerHTML='<td><label class="sr-only" for="'+rowId+'-semester">Semester</label><select id="'+rowId+'-semester" name="cgpaSemester[]" aria-label="Semester">'+['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'].map(x=>'<option '+(x===sem?'selected':'')+'>'+x+'</option>').join('')+'</select></td><td><label class="sr-only" for="'+rowId+'-sgpa">SGPA</label><input id="'+rowId+'-sgpa" name="cgpaSgpa[]" aria-label="SGPA" type="number" min="0" max="10" step=".01" placeholder="8.25" value="'+sgpa+'"></td><td><label class="sr-only" for="'+rowId+'-credits">Credits</label><input id="'+rowId+'-credits" name="cgpaCredits[]" aria-label="Credits" type="number" min=".1" max="300" step=".5" placeholder="22" value="'+credits+'"></td><td><button class="btn danger mini" aria-label="Remove semester">×</button></td>';tr.querySelector('button').onclick=()=>tr.remove();$('cgpaRows').appendChild(tr)}
 
 $('addCgpaRow').onclick=()=>addCgpaRow();$('calcCgpa').onclick=()=>{let rows=[...$('cgpaRows').querySelectorAll('tr')].map(tr=>({semester:tr.querySelector('select')?.value||'',sgpaText:tr.querySelectorAll('input')[0]?.value.trim()||'',creditsText:tr.querySelectorAll('input')[1]?.value.trim()||'',sgpa:Number(tr.querySelectorAll('input')[0]?.value),credits:Number(tr.querySelectorAll('input')[1]?.value)})).filter(x=>x.sgpaText!==''||x.creditsText!=='');if(!rows.length||rows.some(x=>!x.semester||x.sgpaText===''||x.creditsText===''||!Number.isFinite(x.sgpa)||x.sgpa<0||x.sgpa>10||!Number.isFinite(x.credits)||x.credits<=0)){alert('Enter a semester, SGPA from 0 to 10, and positive credits for every row. Blank SGPA is not treated as zero.');return}const used=new Set();for(const row of rows){if(used.has(row.semester)){alert('Each semester can be included only once. Remove the duplicate '+row.semester+' row.');return}used.add(row.semester)}let c=rows.reduce((s,x)=>s+x.credits,0),w=rows.reduce((s,x)=>s+x.sgpa*x.credits,0);$('cgpaValue').textContent=(w/c).toFixed(2);$('cgpaDetails').textContent='Weighted total '+w.toFixed(2)+' ÷ '+c+' credits';$('cgpaResult').style.display='block'};
 
