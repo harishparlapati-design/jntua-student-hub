@@ -3,8 +3,8 @@
    1cm is about 38 screen (CSS) pixels; it can differ from a real ruler on a phone. */
 :root{
   /* SIZE of the robot's visible frame (the robot grows or shrinks with it) */
-  --robot-width: 4.7cm;
-  --robot-height: 7.3cm;
+  --robot-width: 5cm;
+  --robot-height: 8cm;
 
   /* LOCATION of the frame */
   --robot-move-right: 0cm;   /* 0 = centre; 1cm = right; -1cm = left */
