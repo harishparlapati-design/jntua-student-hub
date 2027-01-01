@@ -1,0 +1,34 @@
+/* HOME ROBOT SETTINGS
+   Change only the numbers in the :root block. Units are cm.
+   1cm is about 38 screen (CSS) pixels; it can differ from a real ruler on a phone. */
+:root{
+  /* SIZE of the robot's visible frame (the robot grows or shrinks with it) */
+  --robot-width: 4.7cm;
+  --robot-height: 7.3cm;
+
+  /* LOCATION of the frame */
+  --robot-move-right: 0cm;   /* 0 = centre; 1cm = right; -1cm = left */
+  --robot-move-down: 0cm;    /* 0 = start position; 1cm = down; -1cm = up */
+
+  /* SPACE around the robot */
+  --welcome-gap-top: 1cm;      /* above the welcome panel */
+  --welcome-gap-bottom: 1cm;   /* between the welcome panel and the robot */
+  --robot-area-height: 18.5cm; /* height of the robot and score card area */
+  --score-cards-top: 4cm;      /* middle of the CGPA/SGPA cards, from the area top */
+
+  /* SHOW THE FRAME while adjusting: change 0px to 2px */
+  --robot-frame-line: 0px;
+}
+
+/* No need to edit below this line. */
+#page-home>.home-hero{margin-top:var(--welcome-gap-top)!important;margin-bottom:var(--welcome-gap-bottom)!important}
+#page-home .home-score-grid{height:var(--robot-area-height)!important;min-height:var(--robot-area-height)!important}
+#page-home .home-score-grid>.home-score-card{top:var(--score-cards-top)!important}
+#page-home .home-dance-robot{
+  width:var(--robot-width)!important;max-width:100%!important;
+  height:var(--robot-height)!important;min-height:var(--robot-height)!important;max-height:var(--robot-height)!important;
+  left:calc(50% + var(--robot-move-right))!important;
+  top:var(--robot-move-down)!important;
+  transform:translateX(-50%)!important;
+  outline:var(--robot-frame-line) solid red;
+}
