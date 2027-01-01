@@ -1,6 +1,57 @@
 {
-  "source": "https://jntuacep.ac.in/results/",
-  "updatedAt": null,
-  "noticeCount": 0,
-  "notices": []
+  "source": "https://www.jntuacep.ac.in/results/",
+  "updatedAt": "2027-01-01T12:00:00.000Z",
+  "noticeCount": 10,
+  "notices": [
+    {
+      "title": "IV B.Tech I Semester (R23) Regular Examinations Results November,2026 Phase 9.",
+      "url": "https://www.jntuacep.ac.in/results/get-results?rid=r20963558",
+      "order": 0
+    },
+    {
+      "title": "IV B.Tech I Semester (R20) Supplementary Examinations Results November,2026 .",
+      "url": "https://www.jntuacep.ac.in/results/get-results?rid=r24876118",
+      "order": 1
+    },
+    {
+      "title": "III B.Tech I Semester (R20) Supplementary Examinations Results November,2026 .",
+      "url": "https://www.jntuacep.ac.in/results/get-results?rid=r92203136",
+      "order": 2
+    },
+    {
+      "title": "I B.Tech II Semester (R23) Supplementary Examinations Results December,2026 .",
+      "url": "https://www.jntuacep.ac.in/results/get-results?rid=r41833283",
+      "order": 3
+    },
+    {
+      "title": "I B.Tech II Semester (R20) Supplementary Examinations Results December,2026 .",
+      "url": "https://www.jntuacep.ac.in/results/get-results?rid=r60728797",
+      "order": 4
+    },
+    {
+      "title": "II B.Tech II Semester (R23) Supplementary Examinations Results December,2026 .",
+      "url": "https://www.jntuacep.ac.in/results/get-results?rid=r39241366",
+      "order": 5
+    },
+    {
+      "title": "II B.Tech II Semester (R20) Supplementary Examinations Results December,2026 .",
+      "url": "https://www.jntuacep.ac.in/results/get-results?rid=r68907653",
+      "order": 6
+    },
+    {
+      "title": "III B.Tech II Semester (R23) Supplementary Examinations Results December,2026 .",
+      "url": "https://www.jntuacep.ac.in/results/get-results?rid=r78642819",
+      "order": 7
+    },
+    {
+      "title": "III B.Tech II Semester (R20) Supplementary Examinations Results December,2026 .",
+      "url": "https://www.jntuacep.ac.in/results/get-results?rid=r63839766",
+      "order": 8
+    },
+    {
+      "title": "III B.Tech I Semester (R23) Regular and Supplementary Examinations Results November,2026 Phase 7.",
+      "url": "https://www.jntuacep.ac.in/results/get-results?rid=r21948814",
+      "order": 9
+    }
+  ]
 }
