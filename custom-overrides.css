@@ -110,6 +110,7 @@ body { font-size: var(--jsh-body-font-size); }
 
 /* Mobile defaults preserve the existing compact phone layout. */
 @media (max-width: 650px) {
+  .nav-dock { width: var(--jsh-nav-width); }
   :root {
     --jsh-logo-size: 38px;
     --jsh-header-title-size: 15px;
