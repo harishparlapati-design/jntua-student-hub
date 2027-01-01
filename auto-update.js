@@ -1,7 +1,6 @@
 /* JNTUA Student Hub — picks up new commits while the site or app is open. */
 (()=>{"use strict";
  if(!/^https?:$/.test(location.protocol))return;
- const SETTINGS="./robot-settings.css";
  const PAGE_FILES=["./index.html","./motion-effects.js","./auto-update.js","./academic-catalogue.js","./student-sync.js","./results.js","./news.js","./papers.js","./regulation-wizard-v4.js","./sgpa-enhancements.js","./supabase-config.js"];
  const seen={};
  let typed=false,pageChanged=false,busy=false;
@@ -17,21 +16,10 @@
   return different;
  }
 
- function reloadSettings(){
-  const old=document.querySelector('link[href^="'+SETTINGS+'"]');
-  if(!old)return;
-  const next=old.cloneNode();
-  next.href=SETTINGS+"?v="+Date.now();
-  next.addEventListener("load",()=>old.remove(),{once:true});
-  next.addEventListener("error",()=>next.remove(),{once:true});
-  old.after(next);
- }
-
  async function check(){
   if(busy||document.hidden||!navigator.onLine)return;
   busy=true;
   try{
-   if(await changed(SETTINGS))reloadSettings();
    for(const url of PAGE_FILES)if(await changed(url))pageChanged=true;
    /* Never reload over something the student has typed. */
    if(pageChanged&&!typed)location.reload();
