@@ -24,39 +24,44 @@ label{display:block;font-size:12px;font-weight:650;margin:7px 0;color:#344054}in
 <div class="preview"><iframe id="site" src="./index.html" title="JNTUA Student Hub preview"></iframe></div>
 <aside class="panel">
 <h1>🤖 Robot Controller (mm)</h1>
-<p class="hint">నంబర్లు mmలో మార్చండి. 1 mm సుమారు 3.78 CSS px. మార్పులు Previewలో వెంటనే కనిపిస్తాయి.</p>
+<p class="hint">ఇక్కడ Visible Stage width/height మార్చినా score cards స్థానం మారదు. Stage transparentగా ఉంటుంది; Robot వెనుక, score cards ముందు ఉంటాయి.</p>
 <div class="group"><div class="label">Robot Position (mm)</div>
 <label>X Left / Right <input id="x" type="number" step="1" value="0"></label>
 <label>Y Up / Down <input id="y" type="number" step="1" value="0"></label>
-<p class="note">X: minus = Left, plus = Right. Y: minus = Up, plus = Down.</p></div>
+<p class="note">X: − = Left, + = Right. Y: − = Up, + = Down.</p></div>
 <div class="group"><div class="label">Robot Size</div>
-<label>Width (mm) <input id="width" type="number" min="20" max="200" step="1" value="116.4"></label>
-<label>Scale (%) <input id="scale" type="number" min="50" max="160" step="1" value="100"></label></div>
+<label>Robot Width (mm) <input id="robotWidth" type="number" min="30" max="250" step="1" value="90"></label>
+<label>Robot Scale (%) <input id="scale" type="number" min="30" max="200" step="1" value="100"></label></div>
 <div class="group"><div class="label">Visible Stage Size (mm)</div>
-<label>Stage Height (mm) <input id="height" type="number" min="50" max="200" step="1" value="95"></label></div>
+<label>Stage Width (mm) <input id="stageWidth" type="number" min="80" max="500" step="1" value="300"></label>
+<label>Stage Height (mm) <input id="stageHeight" type="number" min="80" max="500" step="1" value="140"></label></div>
 <div class="group actions"><button id="reset">Reset</button><button id="save" class="primary">Save CSS</button><button id="copy" class="wide">Copy CSS</button></div>
-<div class="group"><div class="label">CSS output</div><textarea id="output" readonly></textarea></div>
-<p class="note">ఈ toolలో values mmలో ఉంటాయి. Save CSS కోడ్‌ను custom-overrides.cssలో చివర చేర్చాలి. Website hosting deploy అయ్యిందని ఇది నిర్ధారించదు.</p>
+<div class="group"><div class="label">CSS output</div><textarea id="output" readonly></textarea><p class="note">Save CSS తరువాత వచ్చిన కోడ్‌ను custom-overrides.css చివర చేర్చాలి. ఇది score cards/grid height/position మార్చదు.</p></div>
 </aside>
 <script>
 (()=>{
  const frame=document.getElementById('site'),out=document.getElementById('output');
- const el=id=>document.getElementById(id);
- const mm=id=>Number(el(id).value)||0;
- const px=v=>(v*96/25.4).toFixed(2)+'px';
+ const el=id=>document.getElementById(id),v=id=>Number(el(id).value)||0;
+ const px=n=>(n*96/25.4).toFixed(2)+'px';
+ function cssText(){
+  return '/* Robot stage only. Score cards and their layout stay unchanged. */\\n'+
+  '#page-home .home-dance-stage { position:absolute !important; left:50% !important; right:auto !important; top:0 !important; bottom:auto !important; width:'+v('stageWidth')+'mm !important; height:'+v('stageHeight')+'mm !important; min-height:0 !important; max-width:100% !important; transform:translateX(-50%) !important; background:transparent !important; border:0 !important; box-shadow:none !important; overflow:visible !important; z-index:3 !important; }\\n'+
+  '#page-home .home-dance-robot { position:absolute !important; left:50% !important; top:0 !important; right:auto !important; bottom:auto !important; width:'+v('robotWidth')+'mm !important; height:'+v('stageHeight')+'mm !important; min-height:0 !important; max-height:none !important; max-width:100% !important; transform:translate(calc(-50% + '+v('x')+'mm), '+v('y')+'mm) scale('+(v('scale')/100).toFixed(2)+') !important; transform-origin:50% 0% !important; z-index:3 !important; }\\n'+
+  '#page-home .home-score-grid > .home-score-card { position:absolute !important; z-index:8 !important; }';
+ }
  function apply(){
   const d=frame.contentDocument;if(!d||!d.head)return;
-  const stage=d.querySelector('.home-dance-stage'),robot=d.querySelector('.home-dance-robot');
-  if(!stage||!robot){el('status')?.replaceChildren('Robot element load కాలేదు');return;}
+  const stage=d.querySelector('#page-home .home-dance-stage'),robot=d.querySelector('#page-home .home-dance-robot');
+  if(!stage||!robot)return;
   let st=d.getElementById('mm-robot-controller-style');
   if(!st){st=d.createElement('style');st.id='mm-robot-controller-style';d.head.appendChild(st)}
-  st.textContent='.home-dance-stage{height:'+px(mm('height'))+'!important;min-height:'+px(mm('height'))+'!important;overflow:visible!important}.home-dance-robot{width:min(100%,'+px(mm('width'))+')!important;max-width:'+px(mm('width'))+'!important;height:100%!important;transform:translate('+px(mm('x'))+','+px(mm('y'))+') scale('+(mm('scale')/100)+')!important;transform-origin:center center!important}';
+  st.textContent=cssText();
  }
- ['x','y','width','scale','height'].forEach(id=>el(id).addEventListener('input',apply));
- frame.addEventListener('load',()=>{let n=0;const t=setInterval(()=>{n++;apply();if(frame.contentDocument?.querySelector('.home-dance-robot')||n>30)clearInterval(t)},400)});
- el('reset').onclick=()=>{el('x').value=0;el('y').value=0;el('width').value=116.4;el('scale').value=100;el('height').value=95;apply();out.value=''};
- el('save').onclick=()=>{out.value='/* Robot dimensions in mm; converted by CSS to px */\\n.home-dance-stage { height: '+mm('height')+'mm !important; min-height: '+mm('height')+'mm !important; overflow: visible !important; }\\n.home-dance-robot { width: min(100%, '+mm('width')+'mm) !important; max-width: '+mm('width')+'mm !important; height: 100% !important; transform: translate('+mm('x')+'mm, '+mm('y')+'mm) scale('+(mm('scale')/100).toFixed(2)+') !important; transform-origin: center center !important; }';out.focus();out.select()};
- el('copy').onclick=async()=>{if(!out.value)el('save').click();try{await navigator.clipboard.writeText(out.value);el('copy').textContent='Copied ✓'}catch{out.focus();out.select();document.execCommand('copy')}};
+ ['x','y','robotWidth','scale','stageWidth','stageHeight'].forEach(id=>el(id).addEventListener('input',apply));
+ frame.addEventListener('load',()=>{let n=0;const t=setInterval(()=>{n++;apply();if(frame.contentDocument?.querySelector('#page-home .home-dance-robot')||n>30)clearInterval(t)},400)});
+ el('reset').onclick=()=>{[['x',0],['y',0],['robotWidth',90],['scale',100],['stageWidth',300],['stageHeight',140]].forEach(([id,val])=>el(id).value=val);apply();out.value=''};
+ el('save').onclick=()=>{out.value=cssText();out.focus();out.select()};
+ el('copy').onclick=async()=>{if(!out.value)el('save').click();try{await navigator.clipboard.writeText(out.value);el('copy').textContent='Copied ✓'}catch{out.focus();out.select();document.execCommand('copy');el('copy').textContent='Copy selected ✓'}};
  frame.addEventListener('load',apply);setTimeout(apply,900);
 })();
 </script>
