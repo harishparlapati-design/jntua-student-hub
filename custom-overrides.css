@@ -1,0 +1,124 @@
+/*
+  JNTUA STUDENT HUB — EASY LAYOUT CUSTOMIZATION
+  Edit ONLY the values in :root below. Keep the units (px, %, vh, clamp()).
+  Positive X moves right; negative X moves left.
+  Positive Y moves down; negative Y moves up.
+  Save this file to see changes in the VS Code Live Preview.
+*/
+
+:root {
+  /* Overall page and header */
+  --jsh-page-max-width: 1050px;
+  --jsh-body-font-size: 15px;
+  --jsh-logo-size: 44px;
+  --jsh-header-title-size: 18px;
+
+  /* Welcome panel */
+  --jsh-welcome-width: 100%;
+  --jsh-welcome-min-height: 0px;
+  --jsh-welcome-padding: clamp(22px, 4vw, 38px);
+  --jsh-welcome-radius: 28px;
+  --jsh-welcome-x: 0px;
+  --jsh-welcome-y: 0px;
+  --jsh-welcome-title-size: clamp(27px, 5vw, 43px);
+
+  /* Home robot stage and 3D model */
+  --jsh-robot-stage-width: 100%;
+  --jsh-robot-stage-height: clamp(145px, 25vh, 205px);
+  --jsh-robot-stage-x: 0px;
+  --jsh-robot-stage-y: 0px;
+  --jsh-robot-width: min(100%, 360px);
+  --jsh-robot-height: 100%;
+  --jsh-robot-scale: 1;
+  --jsh-robot-x: 0px;
+  --jsh-robot-y: 0px;
+
+  /* CGPA and SGPA cards */
+  --jsh-score-grid-gap: 16px;
+  --jsh-score-grid-x: 0px;
+  --jsh-score-grid-y: 0px;
+  --jsh-score-card-min-height: 205px;
+  --jsh-score-card-padding: 19px;
+  --jsh-cgpa-card-x: 0px;
+  --jsh-cgpa-card-y: 0px;
+  --jsh-sgpa-card-x: 0px;
+  --jsh-sgpa-card-y: 0px;
+
+  /* Bottom navigation */
+  --jsh-nav-width: 520px;
+  --jsh-nav-bottom: 14px;
+  --jsh-nav-button-height: 54px;
+  --jsh-nav-font-size: 11px;
+
+  /* General cards, buttons and form controls */
+  --jsh-card-padding: 16px;
+  --jsh-card-radius: 18px;
+  --jsh-control-height: 43px;
+  --jsh-button-font-size: 15px;
+}
+
+/* Apply the values above */
+body { font-size: var(--jsh-body-font-size); }
+.shell { max-width: var(--jsh-page-max-width); }
+.logo { width: var(--jsh-logo-size); height: var(--jsh-logo-size); }
+.brand h1 { font-size: var(--jsh-header-title-size); }
+
+.home-hero {
+  width: var(--jsh-welcome-width);
+  min-height: var(--jsh-welcome-min-height);
+  padding: var(--jsh-welcome-padding);
+  border-radius: var(--jsh-welcome-radius);
+  translate: var(--jsh-welcome-x) var(--jsh-welcome-y);
+}
+.home-hero h2 { font-size: var(--jsh-welcome-title-size); }
+
+.home-dance-stage {
+  width: var(--jsh-robot-stage-width);
+  height: var(--jsh-robot-stage-height);
+  translate: var(--jsh-robot-stage-x) var(--jsh-robot-stage-y);
+}
+.home-dance-robot {
+  width: var(--jsh-robot-width);
+  height: var(--jsh-robot-height);
+  transform: translate(var(--jsh-robot-x), var(--jsh-robot-y)) scale(var(--jsh-robot-scale));
+  transform-origin: center center;
+}
+
+.home-score-grid {
+  gap: var(--jsh-score-grid-gap);
+  translate: var(--jsh-score-grid-x) var(--jsh-score-grid-y);
+}
+.home-score-card {
+  min-height: var(--jsh-score-card-min-height);
+  padding: var(--jsh-score-card-padding);
+}
+.home-score-card.cgpa-glow { translate: var(--jsh-cgpa-card-x) var(--jsh-cgpa-card-y); }
+.home-score-card.sgpa-glow { translate: var(--jsh-sgpa-card-x) var(--jsh-sgpa-card-y); }
+
+.nav-dock {
+  width: min(var(--jsh-nav-width), calc(100vw - 24px));
+  bottom: max(var(--jsh-nav-bottom), env(safe-area-inset-bottom));
+}
+.nav-dock button {
+  min-height: var(--jsh-nav-button-height);
+  font-size: var(--jsh-nav-font-size);
+}
+
+.card { padding: var(--jsh-card-padding); border-radius: var(--jsh-card-radius); }
+.field input, .field select { min-height: var(--jsh-control-height); }
+.btn { font-size: var(--jsh-button-font-size); }
+
+/* Mobile defaults preserve the existing compact phone layout. */
+@media (max-width: 650px) {
+  :root {
+    --jsh-logo-size: 38px;
+    --jsh-header-title-size: 15px;
+    --jsh-welcome-padding: 21px;
+    --jsh-welcome-radius: 22px;
+    --jsh-nav-width: calc(100vw - 18px);
+    --jsh-nav-bottom: 9px;
+    --jsh-nav-button-height: 50px;
+    --jsh-nav-font-size: 10px;
+    --jsh-card-padding: 14px;
+  }
+}
