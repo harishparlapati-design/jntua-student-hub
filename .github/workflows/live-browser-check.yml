@@ -11,6 +11,9 @@ on:
       - '.github/workflows/live-browser-check.yml'
       - 'index.html'
       - '*.js'
+      - '*.css'
+      - '*.json'
+      - '.vscode/**'
       - '*.webmanifest'
 
 permissions:
