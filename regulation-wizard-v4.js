@@ -11,7 +11,8 @@
 
   function addRow(name = "", credits = "", subjectCode = "") {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td><input class="v4code" placeholder="Subject code (optional)" aria-label="Subject code"></td><td><input class="v4name" placeholder="Subject name" aria-label="Subject name"></td><td><input class="v4credits" type="number" min="0.5" step="0.5" placeholder="Credits" aria-label="Credits"></td><td><button type="button" class="btn danger mini" aria-label="Delete subject">×</button></td>`;
+    const rowId = "v4-subject-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+    tr.innerHTML = `<td><label class="sr-only" for="${rowId}-code">Subject code</label><input id="${rowId}-code" name="subjectCode[]" class="v4code" placeholder="Subject code (optional)" aria-label="Subject code"></td><td><label class="sr-only" for="${rowId}-name">Subject name</label><input id="${rowId}-name" name="subjectName[]" class="v4name" placeholder="Subject name" aria-label="Subject name"></td><td><label class="sr-only" for="${rowId}-credits">Credits</label><input id="${rowId}-credits" name="subjectCredits[]" class="v4credits" type="number" min="0.5" step="0.5" placeholder="Credits" aria-label="Credits"></td><td><button type="button" class="btn danger mini" aria-label="Delete subject">×</button></td>`;
     tr.querySelector(".v4code").value = subjectCode;
     tr.querySelector(".v4name").value = name;
     tr.querySelector(".v4credits").value = credits;
