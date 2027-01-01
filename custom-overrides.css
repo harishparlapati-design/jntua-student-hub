@@ -211,3 +211,22 @@ img, video, canvas, model-viewer, svg {
   }
 }
 
+
+
+/* Robot controller saved settings: transparent overlay behind fixed score cards.
+   Stage dimensions are absolute and therefore do not change score-card layout. */
+#page-home .home-score-grid { position:relative!important; }
+#page-home .home-dance-stage {
+  position:absolute!important;
+  z-index:3!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+}
+#page-home .home-dance-robot { z-index:3!important; }
+#page-home .home-score-grid > .home-score-card {
+  position:absolute!important;
+  z-index:8!important;
+}
