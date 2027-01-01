@@ -4,17 +4,10 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '23 2 * * *'
-  push:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
     branches: [main]
-    paths:
-      - '.github/tests/**'
-      - '.github/workflows/live-browser-check.yml'
-      - 'index.html'
-      - '*.js'
-      - '*.css'
-      - '*.json'
-      - '.vscode/**'
-      - '*.webmanifest'
 
 permissions:
   contents: read
