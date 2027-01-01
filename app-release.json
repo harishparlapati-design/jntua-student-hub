@@ -1,14 +1,14 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "updateType": "minor",
-  "releaseDate": "2026-12-15",
-  "title": "Five-tool navigation and official results archive",
-  "summary": "Restored all five navigation tools, stabilized the Home robot layout, and added a database-backed official results archive.",
+  "releaseDate": "2027-01-01",
+  "title": "Accessibility, results and editor fixes",
+  "summary": "Fixed the missing stylesheet request, improved form labels, restored a starter official results archive, and enabled scheduled archive refresh.",
   "changes": [
-    "Restored Results, PQP, Home, CGPA and SGPA in the fixed bottom navigation.",
-    "Removed dock movement and page transition animations; stopped automatic robot dancing.",
-    "Reduced the Home robot size and layered CGPA/SGPA score cards behind it below the welcome panel.",
-    "Organized individual JNTUA College of Engineering result links by regulation and semester; each result opens its direct official result form.",
-    "Added a shared Supabase archive for validated official result links and scheduled source snapshots."
+    "Removed the reference to the missing robot-settings.css file so the browser no longer requests a stylesheet that is not in the repository.",
+    "Added proper labels and stable identifiers to SGPA and CGPA row fields.",
+    "Changed result cards to the clear Result ↗ action; Hall Ticket and DOB are entered only on the official JNTUA page.",
+    "Seeded the archive with the latest notices currently listed by the official JNTUA results portal and enabled daily refresh.",
+    "Kept the existing website and installed app update flow."
   ]
 }
