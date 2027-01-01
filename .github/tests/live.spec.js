@@ -15,6 +15,8 @@ test('live site loads and primary navigation works', async ({ page }, testInfo) 
   expect(response.status(), 'Website returned an HTTP error').toBeLessThan(400);
   await expect(page).toHaveTitle(/JNTUA|Student Hub/i);
   await expect(page.locator('#page-home')).toBeVisible({ timeout: 20000 });
+  const customCssLoaded = await page.evaluate(() => [...document.styleSheets].some(sheet => sheet.href && sheet.href.includes('custom-overrides.css')));
+  expect(customCssLoaded, 'The user customization stylesheet must load successfully').toBe(true);
   await page.screenshot({ path: 'test-results/live-home.png', fullPage: true });
 
   const navButtons = page.locator('.nav-dock button:visible');
