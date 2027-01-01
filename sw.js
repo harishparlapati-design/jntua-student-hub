@@ -1,9 +1,10 @@
 /* JNTUA Student Hub — network-first app shell with offline fallback. */
-const CACHE_NAME = "jntua-student-hub-v27";
+const CACHE_NAME = "jntua-student-hub-v28";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./motion-effects.js",
+  "./auto-update.js",
   "./robot-settings.css",
   "./manifest.webmanifest",
   "./app-release.json",
@@ -22,8 +23,8 @@ const APP_SHELL = [
 
 self.addEventListener("install", event => event.waitUntil(
   caches.open(CACHE_NAME)
-    .then(cache => cache.addAll(APP_SHELL))
-    .then(() => { if (!self.registration.active) return self.skipWaiting(); })
+    .then(cache => cache.addAll(APP_SHELL.map(url => new Request(url, { cache: "reload" }))))
+    .then(() => self.skipWaiting())
 ));
 
 self.addEventListener("message", event => {
@@ -39,7 +40,8 @@ self.addEventListener("activate", event => event.waitUntil(
 async function networkFirst(request) {
   const cache = await caches.open(CACHE_NAME);
   try {
-    const response = await fetch(request);
+    // "no-cache" asks the server for the newest copy instead of reusing the browser's saved one.
+    const response = await fetch(request, { cache: "no-cache" });
     if (response && response.ok && response.type === "basic") {
       await cache.put(request, response.clone());
     }
