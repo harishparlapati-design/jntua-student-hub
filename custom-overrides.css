@@ -24,14 +24,14 @@
 
   /* Home robot stage and 3D model */
   --jsh-robot-stage-width: 100%;
-  --jsh-robot-stage-height: clamp(280px, 42vh, 360px);
-  --jsh-robot-stage-x: 0px;
-  --jsh-robot-stage-y: 0px;
-  --jsh-robot-width: min(100%, 440px);
+  --jsh-robot-stage-height: 95mm;
+  --jsh-robot-stage-x: 0mm;
+  --jsh-robot-stage-y: 0mm;
+  --jsh-robot-width: min(100%, 116.4mm);
   --jsh-robot-height: 100%;
   --jsh-robot-scale: 1;
-  --jsh-robot-x: 0px;
-  --jsh-robot-y: 0px;
+  --jsh-robot-x: 0mm;
+  --jsh-robot-y: 0mm;
   /* Robot frame border: examples: 0px solid transparent; 1px solid #888; 2px solid #38bdf8 */
   --jsh-robot-border: 0px solid transparent;
   --jsh-robot-radius: 0px;
@@ -133,13 +133,13 @@ body { font-size: var(--jsh-body-font-size); }
 /* Keep the complete dancing robot visible */
 .home-dance-stage {
   overflow: visible !important;
-  min-height: 280px;
+  min-height: 74mm;
 }
 
 .home-dance-robot {
   width: 100% !important;
   height: 100% !important;
-  max-width: 440px !important;
+  max-width: 116.4mm !important;
   overflow: visible !important;
 }
 
@@ -182,7 +182,7 @@ html, body {
 }
 .home-dance-robot {
   display: block !important;
-  width: min(100%, 440px) !important;
+  width: min(100%, 116.4mm) !important;
   max-width: 100% !important;
   height: 100% !important;
   overflow: visible !important;
@@ -204,10 +204,10 @@ img, video, canvas, model-viewer, svg {
 }
 @media (max-width: 700px) {
   :root {
-    --jsh-robot-stage-height: clamp(250px, 38vh, 310px);
+    --jsh-robot-stage-height: 82mm;
   }
   .home-dance-stage {
-    min-height: 250px;
+    min-height: 66mm;
   }
 }
 
