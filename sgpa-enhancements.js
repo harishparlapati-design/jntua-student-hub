@@ -58,12 +58,18 @@ Add before </body> in index.html:
     const gradeSelect = cells[2].querySelector("select");
     const td = document.createElement("td");
     const obtainedInput = document.createElement("input");
+    const rowId = (creditInput.id || "sgpa-subject-" + Date.now()).replace(/-credits$/, "");
+    obtainedInput.id = rowId + "-obtained-credits";
+    obtainedInput.name = "obtainedCredits[]";
     obtainedInput.type = "number"; obtainedInput.min = "0"; obtainedInput.max = "30";
     obtainedInput.step = ".5"; obtainedInput.placeholder = "Enter credits";
     obtainedInput.setAttribute("aria-label", "Obtained credits");
+    const obtainedLabel = document.createElement("label");
+    obtainedLabel.htmlFor = obtainedInput.id; obtainedLabel.className = "sr-only";
+    obtainedLabel.textContent = "Obtained credits";
     obtainedInput.value = obtained === "" ? "" : obtained;
     obtainedInput.title = "Enter obtained credits manually. Max credits are loaded from the subject catalogue and remain editable.";
-    td.appendChild(obtainedInput);
+    td.append(obtainedLabel, obtainedInput);
     row.insertBefore(td, cells[2]);
     obtainedInput.addEventListener("input", () => {
       obtainedInput.dataset.edited = "yes";
@@ -121,7 +127,7 @@ Add before </body> in index.html:
   const label=document.createElement("label");
   label.className="btn secondary"; label.style.display="inline-flex"; label.style.alignItems="center";
   label.style.cursor="pointer"; label.textContent="📷 Scan marks memo";
-  const file=document.createElement("input"); file.type="file"; file.accept="image/*"; file.capture="environment"; file.style.display="none";
+  const file=document.createElement("input"); file.id="marksMemoImage"; file.name="marksMemoImage"; file.type="file"; file.accept="image/*"; file.capture="environment"; file.style.display="none";
   label.appendChild(file); actions.insertBefore(label,$("calcSgpa"));
   const status=document.createElement("p"); status.className="sub"; status.setAttribute("aria-live","polite");
   actions.insertAdjacentElement("afterend",status);
