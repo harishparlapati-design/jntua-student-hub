@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temporary Robot Position Controller</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,Segoe UI,sans-serif}*{box-sizing:border-box}
+body{margin:0;background:#edf2fa;color:#172033}.preview{position:fixed;inset:0;background:#fff}.preview iframe{width:100%;height:100%;border:0;background:#fff}
+.panel{position:fixed;z-index:20;right:14px;top:14px;width:min(340px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:16px;border:1px solid #d7dfed;border-radius:20px;background:rgba(255,255,255,.97);box-shadow:0 14px 44px #14213d35;backdrop-filter:blur(14px)}
+h1{font-size:18px;margin:0 0 5px}.hint{font-size:12px;color:#64718a;margin:0 0 14px;line-height:1.45}
+.group{padding:12px 0;border-top:1px solid #e6ebf3}.label{font-size:12px;font-weight:800;margin-bottom:9px;display:flex;justify-content:space-between}
+.joy{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,48px);gap:6px;justify-content:center}
+button{border:1px solid #cbd5e5;background:#f6f8fc;color:#1e3156;border-radius:12px;font-size:20px;font-weight:800;cursor:pointer;touch-action:manipulation}
+button:active{background:#dce7ff;transform:scale(.96)}.joy button:nth-child(1){grid-column:2}.joy button:nth-child(2){grid-column:1;grid-row:2}.joy button:nth-child(3){grid-column:2;grid-row:2}.joy button:nth-child(4){grid-column:3;grid-row:2}.joy button:nth-child(5){grid-column:2;grid-row:3}
+.row{display:flex;gap:8px;justify-content:center}.row button{min-width:58px;padding:9px 13px;font-size:16px}
+.readout{font-size:12px;color:#475467;text-align:center;margin-top:8px;font-variant-numeric:tabular-nums}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{font-size:13px;padding:11px 8px}.primary{background:#315efb;color:white;border-color:#315efb}.wide{grid-column:1/-1}
+textarea{width:100%;min-height:112px;resize:vertical;border:1px solid #cbd5e5;border-radius:10px;padding:9px;font:11px/1.45 ui-monospace,monospace;color:#24324b;background:#f8faff}
+.note{font-size:11px;line-height:1.5;color:#64718a;margin-top:8px}
+@media(max-width:600px){.panel{top:auto;bottom:10px;right:10px;left:10px;width:auto;max-height:56dvh;padding:12px}.preview iframe{height:100dvh}.group{padding:8px 0}.joy{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,40px)}}
+</style>
+</head>
+<body>
+<div class="preview"><iframe id="site" src="./index.html" title="JNTUA Student Hub preview"></iframe></div>
+<aside class="panel">
+<h1>🎮 Robot Position Controller</h1>
+<p class="hint">తాత్కాలిక కంట్రోల్ మాత్రమే. బటన్లు నొక్కి రోబోట్‌ను సర్దండి. మార్పులు ఈ పేజీలో మాత్రమే ఉంటాయి; Save CSS నొక్కితే శాశ్వతంగా పెట్టాల్సిన కోడ్ చూపిస్తుంది.</p>
+<div class="group">
+<div class="label"><span>రోబోట్‌ను జరపండి</span><span>▲ ▼ ◀ ▶</span></div>
+<div class="joy">
+<button data-move="up" aria-label="Move up">▲</button>
+<button data-move="left" aria-label="Move left">◀</button>
+<button data-move="center" aria-label="Center">●</button>
+<button data-move="right" aria-label="Move right">▶</button>
+<button data-move="down" aria-label="Move down">▼</button>
+</div>
+<div class="readout" id="position">X: 0px · Y: 0px</div>
+</div>
+<div class="group">
+<div class="label"><span>రోబోట్ సైజు</span><span id="scaleLabel">100%</span></div>
+<div class="row"><button data-size="-">− చిన్నది</button><button data-size="+">＋ పెద్దది</button></div>
+</div>
+<div class="group">
+<div class="label"><span>రోబోట్ కనిపించే స్థలం (Stage)</span><span id="heightLabel">360px</span></div>
+<div class="row"><button data-stage="-">− తగ్గించు</button><button data-stage="+">＋ పెంచు</button></div>
+</div>
+<div class="group actions">
+<button id="reset">↻ Reset</button><button id="save" class="primary">Save CSS</button>
+<button id="copy" class="wide">కోడ్ Copy చేయి</button>
+</div>
+<div class="group"><div class="label">సరిచేసిన సెట్టింగ్స్ కోడ్</div><textarea id="output" readonly placeholder="Save CSS నొక్కితే ఇక్కడ కోడ్ వస్తుంది"></textarea><p class="note">గమనిక: ఇది మీ వెబ్‌సైట్‌లో శాశ్వతంగా ఆటోమేటిక్‌గా సేవ్ కాదు. సరైన రూపం చూసిన తర్వాత ఈ కోడ్‌ను custom-overrides.cssలో కలపాలి. ఈ పేజీని పని పూర్తయ్యాక తొలగించవచ్చు.</p></div>
+</aside>
+<script>
+(()=>{
+ const frame=document.getElementById('site'),out=document.getElementById('output');
+ let x=0,y=0,scale=1,stageHeight=360,ready=false,styleTag=null;
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ function inject(){
+  const d=frame.contentDocument;if(!d||!d.head)return false;
+  const stage=d.querySelector('#page-home .home-dance-stage'),robot=d.querySelector('#page-home .home-dance-robot');
+  if(!stage||!robot)return false;
+  if(!styleTag||!styleTag.isConnected){styleTag=d.createElement('style');styleTag.id='temporary-robot-controller-style';d.head.appendChild(styleTag)}
+  styleTag.textContent=`
+   #page-home .home-dance-stage{height:${stageHeight}px!important;min-height:${stageHeight}px!important;max-height:none!important;overflow:visible!important}
+   #page-home .home-dance-robot{width:min(100%,440px)!important;height:100%!important;max-width:440px!important;transform:translate(${x}px,${y}px) scale(${scale})!important;transform-origin:50% 50%!important}
+  `;
+  ready=true;updateReadout();return true;
+ }
+ function updateReadout(){document.getElementById('position').textContent='X: '+x+'px · Y: '+y+'px';document.getElementById('scaleLabel').textContent=Math.round(scale*100)+'%';document.getElementById('heightLabel').textContent=stageHeight+'px'}
+ function apply(){if(!inject())document.getElementById('position').textContent='రోబోట్ లోడ్ అవుతోంది…'}
+ frame.addEventListener('load',()=>{ready=false;let tries=0;const timer=setInterval(()=>{tries++;if(inject()||tries>30)clearInterval(timer)},500)});
+ document.querySelectorAll('[data-move]').forEach(b=>b.addEventListener('click',()=>{const step=5;switch(b.dataset.move){case'up':y-=step;break;case'down':y+=step;break;case'left':x-=step;break;case'right':x+=step;break;case'center':x=0;y=0;break}apply()}));
+ document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>{scale=clamp(scale+(b.dataset.size==='+'?.05:-.05),.5,1.6);apply()}));
+ document.querySelectorAll('[data-stage]').forEach(b=>b.addEventListener('click',()=>{stageHeight=clamp(stageHeight+(b.dataset.stage==='+'?20:-20),200,700);apply()}));
+ document.getElementById('reset').addEventListener('click',()=>{x=0;y=0;scale=1;stageHeight=360;apply();out.value=''});
+ document.getElementById('save').addEventListener('click',()=>{out.value=`/* Robot position values selected with temporary controller */\n#page-home .home-dance-stage {\n  height: ${stageHeight}px !important;\n  min-height: ${stageHeight}px !important;\n}\n#page-home .home-dance-robot {\n  transform: translate(${x}px, ${y}px) scale(${scale.toFixed(2)}) !important;\n  transform-origin: 50% 50% !important;\n}\n`;out.focus();out.select()});
+ document.getElementById('copy').addEventListener('click',async()=>{if(!out.value)document.getElementById('save').click();try{await navigator.clipboard.writeText(out.value);document.getElementById('copy').textContent='Copied ✓'}catch{out.focus();out.select();document.execCommand('copy');document.getElementById('copy').textContent='Copy ప్రయత్నించు ✓'}});
+ setTimeout(apply,700);
+})();
+</script>
+</body></html>
