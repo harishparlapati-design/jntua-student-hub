@@ -237,8 +237,10 @@
         tr.append(community);
         const edit=document.createElement("td");
         if(user){
-          const name=document.createElement("input");name.type="text";name.maxLength=180;name.value=mine?.suggested_subject_name||subject.subject_name;name.setAttribute("aria-label","Proposed subject name");
-          const credits=document.createElement("input");credits.type="number";credits.min="0.5";credits.max="30";credits.step="0.5";credits.value=String(mine?.suggested_credits??official);credits.setAttribute("aria-label","Proposed credits");
+          const name=document.createElement("input");name.type="text";name.id="proposal-name-"+subject.id;name.name="proposedSubjectName";name.maxLength=180;name.value=mine?.suggested_subject_name||subject.subject_name;name.setAttribute("aria-label","Proposed subject name");
+          const nameLabel=document.createElement("label");nameLabel.htmlFor=name.id;nameLabel.className="sr-only";nameLabel.textContent="Proposed subject name";
+          const credits=document.createElement("input");credits.type="number";credits.id="proposal-credits-"+subject.id;credits.name="proposedCredits";credits.min="0.5";credits.max="30";credits.step="0.5";credits.value=String(mine?.suggested_credits??official);credits.setAttribute("aria-label","Proposed credits");
+          const creditsLabel=document.createElement("label");creditsLabel.htmlFor=credits.id;creditsLabel.className="sr-only";creditsLabel.textContent="Proposed credits";
           const save=document.createElement("button");save.type="button";save.className="btn secondary mini";save.textContent=mine?"Update proposal":"Submit proposal";
           save.addEventListener("click",async()=>{
             const n=name.value.trim(),v=Number(credits.value);
@@ -247,7 +249,7 @@
             try{const result=await sb.from("academic_subject_suggestions").upsert({subject_id:subject.id,user_id:user.id,suggested_subject_name:n,suggested_credits:v,updated_at:new Date().toISOString()},{onConflict:"subject_id,user_id"});if(result.error)throw result.error;subjectCache.clear();note.textContent="Proposal saved. The official catalogue and other students’ calculators are unchanged.";await loadRegulationView();}
             catch(e){note.textContent="Could not submit proposal: "+e.message;save.disabled=false;save.textContent="Retry proposal";}
           });
-          edit.append(name,credits,save);
+          edit.append(nameLabel,name,creditsLabel,credits,save);
         }else edit.textContent="Sign in with Google to suggest an edit.";
         if(isAdmin&&count>=3&&stats.average_credits!==null){
           const publish=document.createElement("button");publish.type="button";publish.className="btn mini";publish.textContent="Publish consensus";
@@ -371,7 +373,7 @@
         state.extracted.forEach((x,i)=>{
           const tr=document.createElement("tr");
           [x.subject_code,x.subject_name,String(x.credits)].forEach((v,j)=>{
-            const td=document.createElement("td"),input=document.createElement("input");input.value=v;input.addEventListener("input",()=>state.extracted[i][["subject_code","subject_name","credits"][j]]=j===2?Number(input.value):input.value);td.append(input);tr.append(td);
+            const td=document.createElement("td"),input=document.createElement("input"),fieldKey=["subject_code","subject_name","credits"][j],fieldId="catalogue-extracted-"+i+"-"+fieldKey,label=document.createElement("label");input.id=fieldId;input.name="extracted_"+fieldKey+"[]";input.value=v;label.htmlFor=fieldId;label.className="sr-only";label.textContent=["Subject code","Subject name","Credits"][j];input.addEventListener("input",()=>state.extracted[i][fieldKey]=j===2?Number(input.value):input.value);td.append(label,input);tr.append(td);
           });body.append(tr);
         });table.append(body);box.append(table);
       }
