@@ -123,3 +123,72 @@ body { font-size: var(--jsh-body-font-size); }
     --jsh-card-padding: 14px;
   }
 }
+
+/* FULL-WIDTH VIEWPORT: use the available screen without horizontal scrolling */
+:root {
+  --jsh-page-max-width: 100%;
+  --jsh-robot-stage-width: 100%;
+  --jsh-robot-stage-height: clamp(280px, 42vh, 360px);
+  --jsh-robot-width: min(100%, 440px);
+}
+
+/* Keep the page inside the visible screen width */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+.shell {
+  width: 100%;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  margin-left: auto;
+  margin-right: auto;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Remove the robot frame border/background and let the whole model show */
+.home-dance-stage {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 280px;
+  height: var(--jsh-robot-stage-height) !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.home-dance-robot {
+  display: block !important;
+  width: min(100%, 440px) !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  overflow: visible !important;
+}
+
+/* Keep score cards and content within the viewport */
+.home-score-grid,
+.home-score-card,
+.card,
+.home-hero {
+  min-width: 0;
+  max-width: 100%;
+}
+.home-score-grid {
+  width: 100%;
+}
+img, video, canvas, model-viewer, svg {
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  :root {
+    --jsh-robot-stage-height: clamp(250px, 38vh, 310px);
+  }
+  .home-dance-stage {
+    min-height: 250px;
+  }
+}
+
