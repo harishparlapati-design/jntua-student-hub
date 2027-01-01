@@ -92,3 +92,25 @@ test('results archive filters R20 1-2 and opens individual official links', asyn
     expect(href).not.toBe('https://jntuacep.ac.in/results/');
   }
 });
+
+test('visible form fields have labels and stable identifiers', async ({ page }) => {
+  await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.locator('.nav-dock button[data-page="sgpa"]').click();
+  await page.locator('#sgpaSubjectsStep').evaluate(el => { el.hidden = false; });
+  await page.locator('#addSubject').click();
+  await page.locator('.nav-dock button[data-page="cgpa"]').click();
+  await page.locator('#addCgpaRow').click();
+  const problems = await page.locator('input, select, textarea').evaluateAll(nodes => nodes
+    .filter(node => node.getClientRects().length > 0)
+    .map(node => ({
+      tag: node.tagName.toLowerCase(),
+      id: node.id,
+      name: node.getAttribute('name'),
+      labels: node.labels ? node.labels.length : 0,
+      ariaLabel: node.getAttribute('aria-label'),
+      ariaLabelledby: node.getAttribute('aria-labelledby')
+    }))
+    .filter(field => (!field.id && !field.name) ||
+      (!field.labels && !field.ariaLabel && !field.ariaLabelledby)));
+  expect(problems, 'Every visible form field must have a label and a stable id or name').toEqual([]);
+});
