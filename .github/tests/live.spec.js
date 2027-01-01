@@ -35,6 +35,7 @@ test('live site loads and primary navigation works', async ({ page }, testInfo) 
     expect(activePages, `Navigation "${label}" must activate exactly one page`).toBe(1);
   }
 
+  expect(failedRequests.some(item => item.url.includes('robot-settings.css')), 'Missing robot-settings.css request must be removed').toBe(false);
   const dimensions = await page.evaluate(() => ({ viewportWidth: document.documentElement.clientWidth, documentWidth: document.documentElement.scrollWidth }));
   expect(dimensions.documentWidth, 'Desktop page has horizontal overflow').toBeLessThanOrEqual(dimensions.viewportWidth + 1);
   expect(pageErrors, 'Uncaught JavaScript errors were detected').toEqual([]);
