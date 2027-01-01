@@ -1,6 +1,13 @@
 name: Refresh official JNTUA results archive
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '35 2 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/sync-results.py'
+      - '.github/workflows/results-archive.yml'
 permissions:
   contents: write
 concurrency:
