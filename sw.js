@@ -1,5 +1,5 @@
 /* JNTUA Student Hub — network-first app shell with offline fallback. */
-const CACHE_NAME = "jntua-student-hub-v29";
+const CACHE_NAME = "jntua-student-hub-v30";
 const APP_SHELL = [
   "./",
   "./index.html",
