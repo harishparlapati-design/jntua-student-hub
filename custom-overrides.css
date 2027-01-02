@@ -8,7 +8,7 @@
 
 :root {
   /* Overall page and header */
-  --jsh-page-max-width: 1050;
+  --jsh-page-max-width: 1050000000;
   --jsh-body-font-size: 15px;
   --jsh-logo-size: 144px;
   --jsh-header-title-size: 18px;
@@ -32,7 +32,15 @@
   --jsh-robot-scale: 1;
   --jsh-robot-x: 0px;
   --jsh-robot-y: 0px;
-  /* Robot frame border: examples: 0px solid transparent; 1px solid #888; 2px solid #38bdf8 */
+
+  --jsh-robot-stage-height: 2000mm;
+  --jsh-robot-stage-x: 0mm;
+  --jsh-robot-stage-y: 0mm;
+  --jsh-robot-width: min(100%, 2000mm);
+  --jsh-robot-height: 100%;
+  --jsh-robot-scale: 1;
+  --jsh-robot-x: 0mm;
+  --jsh-robot-y: 0mm;  /* Robot frame border: examples: 0px solid transparent; 1px solid #888; 2px solid #38bdf8 */
   --jsh-robot-border: 0px solid transparent;
   --jsh-robot-radius: 0px;
   --jsh-robot-background: transparent;
@@ -132,13 +140,13 @@ body { font-size: var(--jsh-body-font-size); }
 /* Keep the complete dancing robot visible */
 .home-dance-stage {
   overflow: visible !important;
-  min-height: 280px;
+  min-height: 1000mm;
 }
 
 .home-dance-robot {
   width: 100% !important;
   height: 100% !important;
-  max-width: 440px !important;
+  max-width: 2000mm !important;
   overflow: visible !important;
 }
 
@@ -181,7 +189,7 @@ html, body {
 }
 .home-dance-robot {
   display: block !important;
-  width: min(100%, 440px) !important;
+  width: min(100%, 1000mm) !important;
   max-width: 100% !important;
   height: 100% !important;
   overflow: visible !important;
@@ -201,15 +209,30 @@ html, body {
 img, video, canvas, model-viewer, svg {
   max-width: 100%;
 }
-@media (max-width: 700px) {
+@media (max-width: 7000px) {
   :root {
-    --jsh-robot-stage-height: clamp(250px, 38vh, 310px);
+    --jsh-robot-stage-height: 8200mm;
   }
   .home-dance-stage {
-    min-height: 250px;
+    min-height: 6600mm;
   }
 }
-<<<<<<< HEAD
-=======
 
->>>>>>> 2e6956082994e8098f3e50750ef4331ad4726e44
+
+/* Robot controller saved settings: transparent overlay behind fixed score cards.
+   Stage dimensions are absolute and therefore do not change score-card layout. */
+#page-home .home-score-grid { position:relative!important; }
+#page-home .home-dance-stage {
+  position:absolute!important;
+  z-index:3!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+  pointer-events:none!important;
+}
+#page-home .home-dance-robot { z-index:3!important; }
+#page-home .home-score-grid > .home-score-card {
+  position:absolute!important;
+  z-index:8!important;
+}
