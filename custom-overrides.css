@@ -27,11 +27,16 @@
   --jsh-robot-stage-height: clamp(280px, 42vh, 360px);
   --jsh-robot-stage-x: 0px;
   --jsh-robot-stage-y: 0px;
-  --jsh-robot-width: min(10%, 4px);
+  --jsh-robot-width: min(100%, 440px);
   --jsh-robot-height: 100%;
-  --jsh-robot-scale:10;
+  --jsh-robot-scale: 1;
   --jsh-robot-x: 0px;
   --jsh-robot-y: 0px;
+  /* Robot frame border: examples: 0px solid transparent; 1px solid #888; 2px solid #38bdf8 */
+  --jsh-robot-border: 0px solid transparent;
+  --jsh-robot-radius: 0px;
+  --jsh-robot-background: transparent;
+  --jsh-robot-shadow: none;
 
   /* CGPA and SGPA cards */
   --jsh-score-grid-gap: 16px;
@@ -124,7 +129,6 @@ body { font-size: var(--jsh-body-font-size); }
     --jsh-card-padding: 14px;
   }
 }
-<<<<<<< HEAD
 /* Keep the complete dancing robot visible */
 .home-dance-stage {
   overflow: visible !important;
@@ -137,7 +141,6 @@ body { font-size: var(--jsh-body-font-size); }
   max-width: 440px !important;
   overflow: visible !important;
 }
-=======
 
 /* FULL-WIDTH VIEWPORT: use the available screen without horizontal scrolling */
 :root {
@@ -164,17 +167,17 @@ html, body {
   box-sizing: border-box;
 }
 
-/* Remove the robot frame border/background and let the whole model show */
+/* Robot frame appearance: edit the four --jsh-robot-* values near the top */
 .home-dance-stage {
   width: 100% !important;
   max-width: 100% !important;
   min-height: 280px;
   height: var(--jsh-robot-stage-height) !important;
   overflow: visible !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  border: var(--jsh-robot-border) !important;
+  border-radius: var(--jsh-robot-radius) !important;
+  background: var(--jsh-robot-background) !important;
+  box-shadow: var(--jsh-robot-shadow) !important;
 }
 .home-dance-robot {
   display: block !important;
@@ -206,5 +209,7 @@ img, video, canvas, model-viewer, svg {
     min-height: 250px;
   }
 }
+<<<<<<< HEAD
+=======
 
->>>>>>> ff80b3b02487af895fcc68a9b252b97185bab327
+>>>>>>> 2e6956082994e8098f3e50750ef4331ad4726e44
