@@ -1171,9 +1171,9 @@ body.theme-night .dance-caption{background:rgba(9,19,39,.55)}
       <model-viewer class="home-dance-robot"
         src="https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/models/gltf/RobotExpressive/RobotExpressive.glb"
         alt="Interactive friendly 3D robot; tap to trigger a gesture"
-        camera-orbit="0deg 75deg 350%"
+        camera-orbit="auto auto auto"
         camera-target="auto"
-        field-of-view="45deg"
+        field-of-view="65deg"
         autoplay
         loop
         animation-name="Dance"
@@ -1741,6 +1741,24 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
 <script>
 /* Home study/scroll emphasis: keep all home elements visible; animate only their finish. */
 (()=>{const start=()=>{const grid=document.querySelector('#page-home .home-score-grid');if(!grid)return;grid.classList.add('home-in-view');if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){grid.classList.add('home-in-view');observer.disconnect()}},{threshold:.08});observer.observe(grid)} };if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();window.addEventListener('pageshow',start);})();
+/* Automatic initial camera framing for the home robot.
+   Let model-viewer fit the complete model bounds instead of using a fixed orbit radius.
+   A wider field of view leaves extra room for animated arm movement. */
+(()=>{const setup=()=>{
+ const model=document.querySelector('#page-home .home-dance-robot');
+ if(!model||model.dataset.autoCameraFit)return;
+ model.dataset.autoCameraFit='1';
+ const fit=()=>{
+  if(!model.loaded)return;
+  model.cameraTarget='auto';
+  model.cameraOrbit='auto auto auto';
+  model.fieldOfView='65deg';
+  if(typeof model.jumpCameraToGoal==='function')model.jumpCameraToGoal();
+ };
+ model.addEventListener('load',fit);
+ if(model.loaded)fit();
+ window.addEventListener('resize',()=>{if(model.loaded)fit()},{passive:true});
+};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup()})();
 /* Full-body robot choreography: slow playback, gentle transitions, synced body movement. */
 (()=>{const setup=()=>{
  const stage=document.querySelector('#page-home .home-dance-stage');
