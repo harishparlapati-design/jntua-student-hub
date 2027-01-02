@@ -1760,6 +1760,7 @@ window.addEventListener('jsh-data-changed',refresh);window.addEventListener('jsh
   model.style.filter='brightness(.92)';
   model.animationName=next;
   model.classList.toggle('robot-running',next==='Running');
+  stage.classList.toggle('robot-running',next==='Running');
   model.autoplay=true;model.loop=true;model.timeScale=next==='Running'?.82:.68;
   if(typeof model.play==='function')model.play();
   requestAnimationFrame(()=>{model.style.filter='brightness(1)'});
